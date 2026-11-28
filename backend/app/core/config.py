@@ -33,6 +33,12 @@ class Settings(BaseSettings):
     wispr_client_token_ttl_seconds: int = 900
     wispr_allowed_languages: str = "en,hi,kn"
 
+    # Comma-separated exact origins allowed to call the API from another origin (e.g. the Vercel site).
+    # Same-origin Docker (Nginx proxy) needs no CORS at all; these defaults cover local dev.
+    cors_origins: str = "http://localhost:5173,http://localhost:3000"
+    # Optional regex for preview deployments, e.g. ^https://bolkeseekho-[a-z0-9-]+-myteam\.vercel\.app$
+    cors_origin_regex: str = ""
+
     voice_max_session_seconds: int = 90
     voice_token_rate_limit_per_10_minutes: int = 5
 
@@ -47,6 +53,12 @@ class Settings(BaseSettings):
     @property
     def gemini_configured(self) -> bool:
         return self.llm_provider.strip().lower() == "gemini" and bool(self.gemini_api_key.strip())
+
+    @property
+    def cors_origin_list(self) -> list[str]:
+        """Exact origins, trailing slashes removed. A wildcard is never accepted."""
+        origins = [o.strip().rstrip("/") for o in self.cors_origins.split(",")]
+        return [o for o in origins if o and o != "*"]
 
     @property
     def languages(self) -> list[str]:

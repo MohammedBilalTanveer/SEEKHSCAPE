@@ -58,6 +58,10 @@ What runs:
 
 Both services have health checks (`/healthz` on web, `/api/health` on api).
 
+## Optional cloud deployment (Vercel + Render)
+
+You can also host the frontend on **Vercel** (Root Directory `frontend`, config `frontend/vercel.json`) and the FastAPI backend on **Render** (Blueprint `render.yaml` at the repo root, built from `backend/Dockerfile`). Set the public `VITE_API_BASE_URL` in Vercel to the Render URL, and add the Vercel origin to `CORS_ORIGINS` on Render. Docker Compose is unchanged. Full steps and troubleshooting are in [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md). Live URL: _not deployed yet_.
+
 ## Voice input options
 
 All three modes write into the same editable **Explain your thinking** box. You always review and edit the text before you submit it.

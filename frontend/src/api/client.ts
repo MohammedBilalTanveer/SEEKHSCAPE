@@ -7,12 +7,31 @@ export class ApiError extends Error {
   }
 }
 
+/**
+ * The ONLY place that decides where API calls go.
+ *  - VITE_API_BASE_URL empty/unset (local Docker, Vite dev): relative "/api/..." (Nginx or Vite proxy).
+ *  - VITE_API_BASE_URL="https://<service>.onrender.com" (Vercel): absolute "https://<service>.onrender.com/api/...".
+ * It is a PUBLIC origin, never a secret. Trailing slashes and an accidental trailing "/api" are normalised.
+ */
+export function normaliseApiBase(raw: string | undefined): string {
+  return (raw ?? "").trim().replace(/\/+$/, "").replace(/\/api$/i, "");
+}
+
+export const API_BASE = normaliseApiBase(import.meta.env.VITE_API_BASE_URL);
+
+export function apiUrl(path: string, base: string = API_BASE): string {
+  return `${base}/api/${path.replace(/^\/+/, "")}`;
+}
+
+/** Remote (e.g. free-tier Render) servers may need time to wake up from sleep. */
+export const IS_REMOTE_API = API_BASE !== "";
+
 async function request<T>(path: string, init?: RequestInit, timeoutMs = 15000): Promise<T> {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
   let res: Response;
   try {
-    res = await fetch(`/api${path}`, {
+    res = await fetch(apiUrl(path), {
       ...init,
       signal: controller.signal,
       headers: { "Content-Type": "application/json", ...(init?.headers ?? {}) },
@@ -33,8 +52,9 @@ async function request<T>(path: string, init?: RequestInit, timeoutMs = 15000): 
 const post = <T>(path: string, data?: unknown) => request<T>(path, { method: "POST", body: JSON.stringify(data ?? {}) });
 
 export const api = {
-  publicConfig: () => request<PublicConfig>("/config/public"),
-  missions: () => request<Mission[]>("/missions"),
+  // First calls get a long timeout so a sleeping remote backend has time to cold-start.
+  publicConfig: () => request<PublicConfig>("/config/public", undefined, 75000),
+  missions: () => request<Mission[]>("/missions", undefined, 75000),
   tutorFeedback: (body: TutorRequest) => post<TutorFeedback>("/tutor/feedback", body),
   createAttempt: (anonymous_client_id: string, mission_id: string) => post<AttemptOut>("/attempts", { anonymous_client_id, mission_id }),
   completeAttempt: (

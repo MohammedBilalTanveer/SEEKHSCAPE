@@ -1,5 +1,6 @@
 import { ArrowRight, CheckCircle2, CloudOff, FlaskConical, Mic, RefreshCw, Sparkles } from "lucide-react";
 import type { Understanding } from "../../api/types";
+import { IS_REMOTE_API } from "../../api/client";
 import { useExperimentStore } from "../../store/experimentStore";
 
 export const UNDERSTANDING_TEXT: Record<Understanding, string> = {
@@ -21,7 +22,12 @@ export function LandingScreen() {
           <li className="flex gap-2"><Mic size={18} className="shrink-0 text-blue-600" aria-hidden /> Explain your thinking by voice (Wispr Flow dictation) or by typing.</li>
           <li className="flex gap-2"><Sparkles size={18} className="shrink-0 text-blue-600" aria-hidden /> Get guidance from Chirag, your lab companion.</li>
         </ul>
-        {loadStatus === "loading" && <p className="mt-6 animate-pulse text-sm text-slate-600">Connecting to the lab server...</p>}
+        {loadStatus === "loading" && (
+          <p className="mt-6 animate-pulse text-sm text-slate-600">
+            Connecting to the lab server...
+            {IS_REMOTE_API && <span className="block text-xs">If the server was asleep, waking it up can take up to a minute.</span>}
+          </p>
+        )}
         {loadStatus === "error" && (
           <div role="alert" className="mt-6 rounded-lg bg-red-50 p-3 text-sm text-red-800">
             <p className="flex items-center gap-2 font-semibold"><CloudOff size={16} aria-hidden /> The lab server is not reachable.</p>

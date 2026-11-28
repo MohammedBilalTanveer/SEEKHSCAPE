@@ -128,3 +128,40 @@ Non-blank, non-comment lines (`grep -cvE '^\s*$|^\s*(//|\*|/\*|#)'`): frontend a
 3. GitHub repo creation and push, YouTube upload, and the final submission need the developer's accounts.
 4. Blender GLB assets: not created (Blender not installed). The procedural scene is the shipped visual.
 5. Port 3000 is busy on this dev machine (another project). Use `WEB_PORT` to test locally, or stop that project before recording.
+
+---
+
+## Stage 14: Vercel + Render deployment preparation (2026-11-29)
+
+Config only. **Nothing has been deployed**; no live Vercel or Render URL exists yet.
+
+Files:
+- `frontend/vercel.json`: Vite, `npm ci`, `npm run build`, `dist`, SPA rewrite `/((?!api/|assets/).*)` → `/index.html`, immutable caching for `/assets`.
+- `render.yaml` (repo root): Docker web service `bolkeseekho-api`, free plan, Singapore, `rootDir: backend`, `dockerfilePath: ./Dockerfile`, `dockerContext: .`, `healthCheckPath: /api/health`. No secrets.
+- `frontend/src/api/client.ts`: `normaliseApiBase()` / `apiUrl()` driven by public `VITE_API_BASE_URL`. Empty means relative `/api`. A trailing `/` or `/api` is stripped. First calls wait up to 75 s for a Render cold start, and the landing page explains the wait.
+- `backend/Dockerfile`: `exec uvicorn ... --host 0.0.0.0 --port ${PORT:-8000}` with graceful shutdown and no reload.
+- `backend/app/main.py` + `core/config.py`: central CORS from `CORS_ORIGINS` (exact origins; `*` dropped) and optional `CORS_ORIGIN_REGEX` (an invalid regex is ignored rather than crashing). No credentials. Methods GET/POST/OPTIONS. Headers Content-Type/Authorization.
+- `docker-compose.yml`: passes `CORS_ORIGINS`/`CORS_ORIGIN_REGEX` with defaults. Everything else unchanged.
+- `.env.example`, `.dockerignore` files (exclude `.env*`), `docs/DEPLOYMENT.md`, README section.
+
+Verification:
+
+| Check | Result |
+|---|---|
+| `frontend/vercel.json` JSON syntax | valid |
+| `vercel.json` vs `https://openapi.vercel.sh/vercel.json` (jsonschema 4.23) | VALID. A negative control (a typo key) was rejected, so the schema is strict. |
+| `render.yaml` YAML syntax + `https://render.com/schema/render.yaml.json` | VALID. A negative control (bad runtime) was rejected. |
+| `rootDir`/`dockerfilePath`/`dockerContext` resolve to `backend/`, `backend/Dockerfile`, `backend/` with `app/main.py` | yes |
+| Backend image run with `PORT=10000` (Render simulation) | `Uvicorn running on http://0.0.0.0:10000`; `/api/health` 200; no secrets set |
+| CORS preflight from the allowed origin | 200 with `access-control-allow-origin` echoed; methods GET, POST, OPTIONS |
+| CORS from a disallowed origin | no ACAO header (blocked by the browser); preflight 400 |
+| `docker stop` (SIGTERM) | uvicorn "Shutting down … Finished server process [1]", exit 0 |
+| Vercel-mode build (`VITE_API_BASE_URL=http://localhost:8010/`) served by `vite preview` on :4173 | Every request went to `http://localhost:8010/api/...` (no `//`). Deep link `/some/deep/route` loaded the app. Mission 01 completed with tutor feedback and a server save. No console errors. |
+| Default build (no env) | `dist/` created; bundle contains no external API URL |
+| `npx vitest run` | **26 passed** (adds 3 API-URL tests) |
+| `pytest -q` | **41 passed** (adds 6 CORS tests) |
+| `docker compose config` | valid |
+| `docker compose up --build -d` (no `.env`, `WEB_PORT=3080`, because port 3000 is held by another local project's container) | both healthy; `/` = BolKeSeekho; `/api/health` 200; deep link 200; typed tutor = `understood/rules`; browser circuit flow "path complete, switch open" → "bulb ON" → mission complete; all API calls same-origin; no errors and no secret values in logs |
+| `docker compose down` | clean |
+
+Not verifiable locally: Vercel's own rewrite engine (the SPA fallback was checked with `vite preview` instead), Render's build environment, and real cold-start times. These need the live deploy (developer action, see `docs/DEPLOYMENT.md`).
