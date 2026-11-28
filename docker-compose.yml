@@ -1,0 +1,53 @@
+# One-command startup: `docker compose up --build`, then open http://localhost:3000
+# Works with NO .env file and NO API keys. Every optional value has a safe default.
+services:
+  api:
+    build:
+      context: ./backend
+    environment:
+      APP_ENV: ${APP_ENV:-production}
+      DEBUG: ${DEBUG:-false}
+      APP_NAME: ${APP_NAME:-BolKeSeekho}
+      DATABASE_URL: ${DATABASE_URL:-sqlite:////app/data/bolkeseekho.db}
+      LLM_PROVIDER: ${LLM_PROVIDER:-rules}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GEMINI_MODEL: ${GEMINI_MODEL:-}
+      LLM_TIMEOUT_SECONDS: ${LLM_TIMEOUT_SECONDS:-12}
+      WISPR_DESKTOP_MODE_ENABLED: ${WISPR_DESKTOP_MODE_ENABLED:-true}
+      WISPR_DESKTOP_SHORTCUT_LABEL: ${WISPR_DESKTOP_SHORTCUT_LABEL:-your configured Wispr Flow shortcut}
+      WISPR_API_ENABLED: ${WISPR_API_ENABLED:-false}
+      WISPR_ORG_API_KEY: ${WISPR_ORG_API_KEY:-}
+      WISPR_API_BASE_URL: ${WISPR_API_BASE_URL:-https://platform-api.wisprflow.ai/api/v1/dash}
+      WISPR_CLIENT_TOKEN_TTL_SECONDS: ${WISPR_CLIENT_TOKEN_TTL_SECONDS:-900}
+      WISPR_ALLOWED_LANGUAGES: ${WISPR_ALLOWED_LANGUAGES:-en,hi,kn}
+      VOICE_MAX_SESSION_SECONDS: ${VOICE_MAX_SESSION_SECONDS:-90}
+      VOICE_TOKEN_RATE_LIMIT_PER_10_MINUTES: ${VOICE_TOKEN_RATE_LIMIT_PER_10_MINUTES:-5}
+    volumes:
+      - bolkeseekho_data:/app/data
+    expose:
+      - "8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 10s
+    restart: unless-stopped
+
+  web:
+    build:
+      context: ./frontend
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - "${WEB_PORT:-3000}:80"
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1/healthz"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+volumes:
+  bolkeseekho_data:

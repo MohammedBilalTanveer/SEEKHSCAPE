@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>BolKeSeekho Pitch Deck</title>
+<style>
+  @page { size: 1280px 720px; margin: 0; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Segoe UI", Inter, system-ui, sans-serif; color: #0f1b2d; }
+  .slide { width: 1280px; height: 720px; padding: 56px 72px; position: relative; overflow: hidden; page-break-after: always; background: #f8fafc; }
+  .slide:last-child { page-break-after: auto; }
+  .kicker { font-size: 15px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: #2563eb; margin: 0 0 6px; }
+  h1 { font-size: 64px; margin: 0; letter-spacing: -.02em; }
+  h2 { font-size: 40px; margin: 0 0 22px; letter-spacing: -.01em; }
+  h3 { font-size: 20px; margin: 0 0 8px; color: #1e3a8a; }
+  p, li { font-size: 18px; line-height: 1.45; }
+  ul { margin: 0; padding-left: 22px; }
+  li { margin-bottom: 6px; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+  .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
+  .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 16px; padding: 20px 22px; }
+  .card p, .card li { font-size: 16px; }
+  .accent { position: absolute; left: 0; top: 0; bottom: 0; width: 12px; background: #2563eb; }
+  .footer { position: absolute; bottom: 22px; left: 72px; right: 72px; font-size: 12px; color: #64748b; display: flex; justify-content: space-between; }
+  .card .big, .big { font-size: 44px; font-weight: 800; color: #1d4ed8; margin: 0; }
+  .muted { color: #475569; }
+  .tag { display: inline-block; font-size: 13px; font-weight: 700; padding: 3px 10px; border-radius: 999px; margin-right: 6px; }
+  .now { background: #dcfce7; color: #166534; }
+  .next { background: #e0e7ff; color: #3730a3; }
+  table { border-collapse: collapse; width: 100%; font-size: 15px; }
+  th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid #e2e8f0; vertical-align: top; }
+  th { color: #1e3a8a; font-size: 14px; }
+  .title { background: linear-gradient(135deg, #0f1b2d 0%, #1e3a8a 100%); color: #fff; }
+  .title .kicker { color: #93c5fd; }
+  .title p { color: #e2e8f0; }
+  .loop { display: flex; gap: 10px; align-items: stretch; margin: 6px 0 22px; }
+  .step { flex: 1; background: #1d4ed8; color: #fff; border-radius: 12px; padding: 14px; font-size: 16px; font-weight: 600; text-align: center; }
+  .step small { display: block; font-weight: 400; font-size: 13px; color: #dbeafe; margin-top: 4px; }
+</style>
+</head>
+<body>
+
+<!-- 1 -->
+<section class="slide title">
+  <p class="kicker">Hackathon prototype · 2026</p>
+  <h1>BolKeSeekho</h1>
+  <p style="font-size:30px;font-weight:600;margin:6px 0 28px;color:#fcd34d">Speak. Experiment. Discover.</p>
+  <p style="font-size:24px;max-width:960px">A voice-first, interactive 3D science laboratory. Students build experiments, explain their thinking out loud, and get guided feedback from an AI lab companion.</p>
+  <p style="font-size:20px;max-width:960px;margin-top:26px">This prototype covers one subject: <strong>electricity and circuits</strong> for Classes 8–10. It has three working missions: build a circuit, find a fault, and explain the circuit.</p>
+  <div class="footer" style="color:#94a3b8"><span>Runs with one command: docker compose up --build → http://localhost:3000 (no API keys needed)</span><span>1 / 6</span></div>
+</section>
+
+<!-- 2 -->
+<section class="slide"><div class="accent"></div>
+  <p class="kicker">Problem</p>
+  <h2>Students memorise circuit diagrams but rarely get to experiment</h2>
+  <div class="grid2">
+    <div>
+      <ul>
+        <li><strong>Who has this problem:</strong> school students learning abstract science (here, electric circuits), and teachers who want more hands-on practice for their classes.</li>
+        <li>Reading a diagram does not train <strong>prediction, manipulation and explanation</strong>. Students do not get to wire a circuit, see it fail, find the fault and explain why.</li>
+        <li>Practical time is limited by equipment, class time, supervision, cost and safety.</li>
+        <li>Misconceptions such as "the bulb uses up the current" or "one wire is enough" go unnoticed without one-to-one feedback.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Evidence (UDISE+ 2025-26, Ministry of Education)</h3>
+      <p class="big">57.6%</p>
+      <p>of schools with secondary sections (1,70,256 of 2,95,698) have an <strong>integrated science lab</strong>. About 1.25 lakh such schools report none <span class="muted">(Table 7.23; difference calculated by us)</span>.</p>
+      <p style="margin-top:10px">Government schools: 52.2%. Government-aided: 64.2%. Private unaided: 62.2%.</p>
+      <p class="muted" style="font-size:13px;margin-top:10px">Having a lab does not guarantee enough practice time per student. We do not claim every student lacks lab access.</p>
+    </div>
+  </div>
+  <div class="footer"><span>Source: Report on UDISE+ 2025-26 (existing structure), Ministry of Education, Govt. of India, 2026, Table 7.23 p.152.</span><span>2 / 6</span></div>
+</section>
+
+<!-- 3 -->
+<section class="slide"><div class="accent"></div>
+  <p class="kicker">Solution and working prototype</p>
+  <h2>A mission loop: experiment, observe, explain, improve</h2>
+  <div class="loop">
+    <div class="step">1. Mission<small>"Light It Up"</small></div>
+    <div class="step">2. Build in 3D<small>battery, switch, bulb, wires</small></div>
+    <div class="step">3. Observe<small>bulb lights only if the circuit is truly complete</small></div>
+    <div class="step">4. Explain by voice<small>Wispr Flow dictation, or typing</small></div>
+    <div class="step">5. Feedback<small>Chirag spots misconceptions</small></div>
+  </div>
+  <div class="grid2">
+    <div class="card">
+      <h3><span class="tag now">Works today</span></h3>
+      <ul>
+        <li>3D electricity lab (React Three Fiber): click terminals to wire, animated knife switch, glowing bulb, current-flow animation</li>
+        <li><strong>Deterministic circuit engine</strong> (no AI): open circuit, short circuit, switch open, switch in series; unit-tested and re-checked on the server</li>
+        <li>3 missions with step guidance, hints, reset and a completion screen</li>
+        <li>Rules tutor that works offline and detects 4 common misconceptions; optional Gemini with schema validation and fallback</li>
+        <li>Keyboard and SVG-diagram controls; works without WebGL; anonymous progress in SQLite</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3><span class="tag next">Roadmap (not built yet)</span></h3>
+      <ul>
+        <li>Blender-authored GLB lab and components (the procedural scene is designed to be swapped out)</li>
+        <li>More experiments: resistors, series and parallel circuits, an ammeter</li>
+        <li>Tutor replies in Hindi and Kannada</li>
+        <li>Missions written by teachers</li>
+        <li>Direct Wispr API microphone mode is coded but waits for API approval</li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer"><span>AI never decides whether the circuit works. It only gives tutoring and feedback on explanations.</span><span>3 / 6</span></div>
+</section>
+
+<!-- 4 -->
+<section class="slide"><div class="accent"></div>
+  <p class="kicker">Target users and potential reach</p>
+  <h2>Classes 8–10 first, with teachers as the channel</h2>
+  <div class="grid2">
+    <div>
+      <ul>
+        <li><strong>Primary:</strong> students in Classes 8–10 learning electricity and circuits.</li>
+        <li><strong>Secondary:</strong> science teachers who want extra practice activities, and schools with limited practical equipment. Parents helping at home come later.</li>
+      </ul>
+      <h3 style="margin-top:20px">Sizing method (UDISE+ 2025-26)</h3>
+      <table>
+        <tr><th>Segment</th><th>Enrolment</th></tr>
+        <tr><td>All school enrolment (pre-primary to higher secondary)</td><td>24.72 crore</td></tr>
+        <tr><td>Secondary, Classes 9–10 (reported)</td><td>3.83 crore</td></tr>
+        <tr><td>Upper primary, Classes 6–8 (reported)</td><td>6.32 crore</td></tr>
+        <tr><td><em>Class 8 alone (our estimate: one-third of Classes 6–8; not reported separately)</em></td><td><em>≈ 2.1 crore</em></td></tr>
+        <tr><td><strong>Classes 8–10 target segment (estimate)</strong></td><td><strong>≈ 5.9 crore</strong></td></tr>
+      </table>
+    </div>
+    <div class="card">
+      <h3>A realistic first cohort</h3>
+      <ul>
+        <li>1–2 partner schools, each with one science-teacher champion</li>
+        <li>A small Class 8–10 pilot (one or two sections)</li>
+        <li>Run on existing school computers or laptops. UDISE+ reports computers in 69.9% and internet in 67.4% of all schools.</li>
+      </ul>
+      <p class="muted" style="font-size:14px;margin-top:12px"><strong>No pilot has been secured yet.</strong> This is the planned first step, not a claim of traction. The total market is enrolment, not addressable demand. Device and internet access will narrow it.</p>
+    </div>
+  </div>
+  <div class="footer"><span>Source: UDISE+ 2025-26 report (existing structure), Ministry of Education, Table 1 p.28–29; Tables 7.9 and 7.11. Class 8 split is our estimate.</span><span>4 / 6</span></div>
+</section>
+
+<!-- 5 -->
+<section class="slide"><div class="accent"></div>
+  <p class="kicker">Dependencies, cost and fallbacks</p>
+  <h2>Every external service is optional. The core lesson always works.</h2>
+  <table>
+    <tr><th style="width:24%">Dependency</th><th style="width:38%">How it is used</th><th>Fallback if unavailable</th></tr>
+    <tr><td>Three.js / React Three Fiber; Blender and GLB (planned)</td><td>3D lab rendered in the browser from bundled assets; no runtime model downloads</td><td>Interactive 2D circuit diagram when WebGL is unavailable; all missions still playable</td></tr>
+    <tr><td>Wispr Flow <strong>desktop app</strong> (demo laptop)</td><td>Installed app types speech into the focused explanation box using its hotkey (Caps Lock on the demo device). <em>Not an embedded SDK; needs no BolKeSeekho API key.</em> The developer has a one-month organisation-provided Pro entitlement. Judges and students may not have the app.</td><td>Typing always works. The page never claims the app is detected.</td></tr>
+    <tr><td>Wispr Flow <strong>Voice Interface API</strong> (optional)</td><td>Browser mic → Wispr WebSocket with a short-lived token minted by FastAPI. The org key stays on the server. Needs Wispr approval and an issued key. <strong>Not active today.</strong></td><td>Shown as "not configured". Desktop dictation and typing continue to work.</td></tr>
+    <tr><td>Gemini (optional)</td><td>Richer tutor wording from structured, schema-validated output; receives the simulator state</td><td>Built-in rules tutor, used for a missing key, timeout, invalid output, or a reply that contradicts the simulator</td></tr>
+    <tr><td>FastAPI + SQLite</td><td>Missions, tutor, anonymous progress on a Docker volume</td><td>Progress kept in browser localStorage; the lab keeps working</td></tr>
+  </table>
+  <p style="font-size:16px;margin-top:14px"><strong>Cost controls:</strong> short voice sessions (90 s max), token rate limit (5 per 10 minutes per client), no raw audio stored, compact tutor context, rules tutor by default, and usage review before any scale-up.</p>
+  <div class="footer"><span>No internet? The local circuit simulation, missions and typed rules tutor all run inside the Docker containers.</span><span>5 / 6</span></div>
+</section>
+
+<!-- 6 -->
+<section class="slide"><div class="accent"></div>
+  <p class="kicker">Launch plan and growth</p>
+  <h2>Validate one learning loop, then expand</h2>
+  <div class="grid3">
+    <div class="card">
+      <h3>Phase 1 · Pilot</h3>
+      <ul>
+        <li>Teacher-led demos in 1–2 schools</li>
+        <li>Small student pilot on the electricity missions</li>
+        <li>Measure: completion rate, misconceptions caught, explanation quality, device performance, how clear and age-appropriate it is</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Phase 2 · Improve</h3>
+      <ul>
+        <li>Polish the electricity missions from pilot feedback before adding any new topic</li>
+        <li>Blender GLB assets; low-spec device mode</li>
+        <li>Hindi and Kannada feedback; predict-then-test prompts</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Phase 3 · Grow</h3>
+      <ul>
+        <li>More physics labs (resistance, series and parallel, magnetism) after the first loop is validated</li>
+        <li>Missions written by teachers</li>
+        <li>Curriculum-aligned labs and school deployments; more Indian languages</li>
+      </ul>
+    </div>
+  </div>
+  <p style="font-size:20px;margin-top:26px"><strong>Ask:</strong> pilot schools and science teachers who want to try BolKeSeekho with their Class 8–10 students.</p>
+  <div class="footer"><span>BolKeSeekho: a practice and concept-understanding companion. It does not replace teachers or physical labs.</span><span>6 / 6</span></div>
+</section>
+
+</body>
+</html>
