@@ -1,5 +1,7 @@
 # One-command startup: `docker compose up --build`, then open http://localhost:3000
 # Works with NO .env file and NO API keys. Every optional value has a safe default.
+name: seekhscape
+
 services:
   api:
     build:
@@ -7,8 +9,8 @@ services:
     environment:
       APP_ENV: ${APP_ENV:-production}
       DEBUG: ${DEBUG:-false}
-      APP_NAME: ${APP_NAME:-BolKeSeekho}
-      DATABASE_URL: ${DATABASE_URL:-sqlite:////app/data/bolkeseekho.db}
+      APP_NAME: ${APP_NAME:-SEEKHSCAPE}
+      DATABASE_URL: ${DATABASE_URL:-sqlite:////app/data/seekhscape.db}
       LLM_PROVIDER: ${LLM_PROVIDER:-rules}
       GEMINI_API_KEY: ${GEMINI_API_KEY:-}
       GEMINI_MODEL: ${GEMINI_MODEL:-}
@@ -25,7 +27,7 @@ services:
       VOICE_MAX_SESSION_SECONDS: ${VOICE_MAX_SESSION_SECONDS:-90}
       VOICE_TOKEN_RATE_LIMIT_PER_10_MINUTES: ${VOICE_TOKEN_RATE_LIMIT_PER_10_MINUTES:-5}
     volumes:
-      - bolkeseekho_data:/app/data
+      - seekhscape_data:/app/data
     expose:
       - "8000"
     healthcheck:
@@ -52,4 +54,4 @@ services:
     restart: unless-stopped
 
 volumes:
-  bolkeseekho_data:
+  seekhscape_data:

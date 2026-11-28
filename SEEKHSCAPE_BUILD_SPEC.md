@@ -1,4 +1,4 @@
-# BolKeSeekho — Implementation Blueprint for the Hackathon Prototype
+# SEEKHSCAPE — Implementation Blueprint for the Hackathon Prototype
 
 > **Purpose of this document:** This is the source-of-truth build specification to give to a coding CLI/agent. Follow the stages in order, implement a working vertical slice, test it in Docker, and prepare the required submission artifacts.
 >
@@ -12,7 +12,7 @@
 
 ## 0. Instructions to the coding CLI — read this first
 
-You are acting as a senior full-stack engineer and technical lead. Build the BolKeSeekho hackathon prototype in the current repository.
+You are acting as a senior full-stack engineer and technical lead. Build the SEEKHSCAPE hackathon prototype in the current repository.
 
 ### Non-negotiable delivery requirements
 
@@ -21,7 +21,7 @@ You are acting as a senior full-stack engineer and technical lead. Build the Bol
 3. `docker-compose.yml` must exist at the repository root.
 4. `docker compose up --build` must work on a clean clone **without any `.env` file and without any secret/API key**.
 5. The containerised app must expose the main website on host port `3000` (or another single clearly documented port, but use `3000` unless there is a compelling conflict).
-6. The first screen must be the actual BolKeSeekho application, never a default Nginx, Vite, FastAPI, or framework welcome page.
+6. The first screen must be the actual SEEKHSCAPE application, never a default Nginx, Vite, FastAPI, or framework welcome page.
 7. Include `.env.example` with placeholder/blank optional integration values. Do not require it to start.
 8. Never put secret values in frontend code, `VITE_*` variables, source control, Docker build arguments, screenshots, logs, or pitch materials.
 9. Voice must work in three clearly distinguished modes: local Wispr desktop dictation into a focused text field (no API key), optional direct Wispr Voice Interface API (only after approval/key access), and typed input. Typed input must always work. Do not claim the desktop app is an embedded SDK or that the website can programmatically control its global hotkey.
@@ -34,7 +34,7 @@ You are acting as a senior full-stack engineer and technical lead. Build the Bol
 ### Exact hackathon submission contract (must all be checked)
 
 1. **Public GitHub repository:** set repository visibility to public. Include the complete source code and `docker-compose.yml` at the repository root.
-2. **One-command startup:** `docker compose up --build` must work from a clean clone. The site must be available at `http://localhost:3000` (or clearly documented alternative, but use port 3000 here). The first page must be the actual BolKeSeekho screen, not a default server page.
+2. **One-command startup:** `docker compose up --build` must work from a clean clone. The site must be available at `http://localhost:3000` (or clearly documented alternative, but use port 3000 here). The first page must be the actual SEEKHSCAPE screen, not a default server page.
 3. **No-key startup:** the app must show its main screen and complete the core electricity mission without Wispr API, Gemini or any other secret. It must also work when no `.env` file exists.
 4. **Environment template:** include `.env.example` with blank/placeholder values only. Do not commit `.env` or real keys. Compose must use defaults and must not require `env_file: .env`.
 5. **Original code:** produce at least approximately 300 lines of meaningful, project-specific code written for this hackathon. Do not pad with comments, generated files, copied templates, vendor bundles or lockfiles. Record an honest count method/result in the README or progress notes.
@@ -60,7 +60,7 @@ You are acting as a senior full-stack engineer and technical lead. Build the Bol
 
 ## 1.1 Product name
 
-**BolKeSeekho**
+**SEEKHSCAPE**
 
 Suggested tagline: **Speak. Experiment. Discover.**
 
@@ -68,11 +68,11 @@ Suggested tagline: **Speak. Experiment. Discover.**
 
 Many school students learn scientific concepts by reading explanations or memorising diagrams, but may not get enough opportunities to manipulate real equipment, test predictions, explain their reasoning, and learn from mistakes. Practical laboratory access can also be limited by equipment availability, class time, supervision, cost, or safety considerations.
 
-Do not claim that BolKeSeekho replaces physical laboratories or teachers. Position it as an interactive practice and concept-understanding companion.
+Do not claim that SEEKHSCAPE replaces physical laboratories or teachers. Position it as an interactive practice and concept-understanding companion.
 
 ## 1.3 Solution
 
-BolKeSeekho is a voice-first, interactive 3D science lab. A student receives an experiment mission, manipulates realistic 3D components, observes the result, explains their thinking aloud, and receives supportive feedback from an AI science companion.
+SEEKHSCAPE is a voice-first, interactive 3D science lab. A student receives an experiment mission, manipulates realistic 3D components, observes the result, explains their thinking aloud, and receives supportive feedback from an AI science companion.
 
 ## 1.4 First target audience
 
@@ -296,7 +296,7 @@ Build one main lab route with a 3D canvas and restrained UI overlays.
 
 ```text
 ┌─────────────────────────────────────────────────────────────────┐
-│ BolKeSeekho       Electricity Lab        Mission 01      Menu   │
+│ SEEKHSCAPE       Electricity Lab        Mission 01      Menu   │
 ├─────────────────────────────────────────────────────────────────┤
 │                                                                 │
 │  Mission panel                         3D LAB CANVAS             │
@@ -324,7 +324,7 @@ The exact layout can differ, but the first viewport must make the experiment obv
 Use this structure unless the existing repository already has a good equivalent. Do not create a second nested project unnecessarily.
 
 ```text
-bolkeseekho/
+seekhscape/
 ├── docker-compose.yml
 ├── .dockerignore
 ├── .gitignore
@@ -459,7 +459,7 @@ Use only modules that the project actually needs. Avoid empty placeholder direct
 ### Frontend tasks
 
 1. Create or verify the React + TypeScript + Vite app.
-2. Create the initial BolKeSeekho shell and branding.
+2. Create the initial SEEKHSCAPE shell and branding.
 3. Create a real loading/landing state that leads into the Electricity Lab.
 4. Add a responsive app layout.
 5. Make all API calls use relative `/api/...` paths.
@@ -494,7 +494,7 @@ curl -i http://localhost:3000/api/health
 curl -i http://localhost:3000/api/config/public
 ```
 
-The page must show BolKeSeekho, not a default server page. Health must return HTTP 200. Check `docker compose logs --tail=200` for errors.
+The page must show SEEKHSCAPE, not a default server page. Health must return HTTP 200. Check `docker compose logs --tail=200` for errors.
 
 ## Stage 2 — Visual identity and 3D lab scene
 
@@ -681,12 +681,12 @@ This stage must support the developer's existing Wispr Flow desktop installation
 
 ### 5.1 Understand the three voice modes
 
-BolKeSeekho must distinguish these modes in both code and UI.
+SEEKHSCAPE must distinguish these modes in both code and UI.
 
 | Mode | How it works | Needs API key? | Expected availability |
 |---|---|---:|---|
 | **A. Installed Wispr Flow desktop app** | Student focuses the explanation textarea, invokes the installed desktop app's configured push-to-talk shortcut, speaks, releases the shortcut, and Wispr inserts the transcript into the focused field. | No | Works on the developer's laptop where Wispr is installed, signed in, permitted to use the microphone, and has an active entitlement. Other users need their own compatible installation/account. |
-| **B. Direct Wispr Voice Interface API** | BolKeSeekho captures microphone audio in the browser and streams it to Wispr's API using a short-lived client token minted by FastAPI. | Yes; approved organisation API key | Optional; implement/enable only after the organisation is approved and a key is actually issued. |
+| **B. Direct Wispr Voice Interface API** | SEEKHSCAPE captures microphone audio in the browser and streams it to Wispr's API using a short-lived client token minted by FastAPI. | Yes; approved organisation API key | Optional; implement/enable only after the organisation is approved and a key is actually issued. |
 | **C. Typed input** | Student types their explanation directly into the same textarea. | No | Always available and required for clean-clone judging. |
 
 **Important account distinction:** The one-month Premium/Pro access granted by the organisation is useful for using the normal Wispr Flow desktop application while that entitlement is active. It does not, by itself, prove that the account has Voice Interface API access or create an organisation API key. Wispr's current API quickstart says Flow API access is exclusive and the organisation must be approved by the Flow team before the API Keys dashboard is available. Keep API access marked optional/pending until confirmed. [Quickstart](https://api-docs.wisprflow.ai/quickstart) and [plans](https://docs.wisprflow.ai/articles/9559327591-f).
@@ -750,7 +750,7 @@ Run this on the actual Windows laptop used for the demo:
 1. Confirm Wispr Flow is signed in and the organisation-provided plan is active in the app's Plans/Billing view.
 2. Confirm microphone permission and the chosen microphone in Wispr settings.
 3. Open the Windows tray menu → Shortcuts, or Settings → General → Shortcuts. Confirm the Push to talk row actually lists Caps Lock. If it does not, either configure it or update `WISPR_DESKTOP_SHORTCUT_LABEL` to the real shortcut.
-4. Run BolKeSeekho locally (preferably through Docker at `http://localhost:3000`).
+4. Run SEEKHSCAPE locally (preferably through Docker at `http://localhost:3000`).
 5. Start Mission 01 and click inside the explanation textarea until the caret is visible.
 6. Hold Caps Lock long enough to begin dictation (Wispr documents that a very short tap can be treated as a cancelled start), say: `The bulb glows because the battery, wires and bulb form a complete closed path.`, then release.
 7. Wait for the transcript to appear. Check punctuation/formatting, edit if necessary, then click Submit explanation.
@@ -904,7 +904,7 @@ Do not attempt to detect the desktop shortcut key in the website. The desktop mo
 
 ### 5.8 Privacy, cost and reliability
 
-- Desktop mode: the app receives text inserted into its focused textarea; BolKeSeekho does not capture or store raw audio from this path.
+- Desktop mode: the app receives text inserted into its focused textarea; SEEKHSCAPE does not capture or store raw audio from this path.
 - Direct API mode: request microphone permission only after explicit student action, display recording status, stop all tracks and close the socket on stop/cancel/navigation/error/timeout.
 - Do not store raw audio for this prototype.
 - Use anonymous attempt IDs. Avoid names, school details or other personal data in Wispr metadata.
@@ -1232,7 +1232,7 @@ Suggested script:
 | Time | Demo section | What to show |
 |---|---|---|
 | 0:00–0:25 | Problem | Students often memorise circuit diagrams without enough hands-on experimentation or explanation. |
-| 0:25–0:45 | Product introduction | Enter the realistic BolKeSeekho Electricity Lab and meet the AI science companion. |
+| 0:25–0:45 | Product introduction | Enter the realistic SEEKHSCAPE Electricity Lab and meet the AI science companion. |
 | 0:45–1:30 | Experiment | Pick/connect the battery, bulb, wires and switch; show the bulb changing state. |
 | 1:30–2:15 | Voice and understanding | On the developer laptop, click the explanation field and use the installed Wispr desktop hotkey (Caps Lock if that is the confirmed configured binding). Show the inserted transcript, edit it and submit. If desktop dictation fails or the recording is shown from a clean clone, use typed input. Demonstrate direct API only if actually approved and tested. |
 | 2:15–2:40 | Learning result | Complete the mission and show what the student understood/needs to practise. |
@@ -1253,7 +1253,7 @@ The organiser says the written content matters, not only pictures. Make the deck
 
 Suggested 6-slide deck:
 
-### Slide 1 — BolKeSeekho
+### Slide 1 — SEEKHSCAPE
 
 - Tagline: Speak. Experiment. Discover.
 - One-sentence description: A voice-first interactive 3D science laboratory where students build experiments, explain their thinking and receive guided feedback.
@@ -1285,7 +1285,7 @@ Suggested 6-slide deck:
 List:
 
 - Blender/GLB assets and Three.js/React Three Fiber for the 3D experience.
-- Wispr Flow desktop app for the developer-led local demo: the app is installed/signed in on the demo computer and inserts speech into the focused text field through its configured hotkey. This is not an embedded SDK and does not require a BolKeSeekho API key.
+- Wispr Flow desktop app for the developer-led local demo: the app is installed/signed in on the demo computer and inserts speech into the focused text field through its configured hotkey. This is not an embedded SDK and does not require a SEEKHSCAPE API key.
 - Optional Wispr Flow Voice Interface API for direct browser microphone transcription, only after developer-organisation approval and API-key issuance; org key stays on backend, and API usage/terms must be confirmed with Wispr/coordinators.
 - The developer currently has a one-month organisation-provided Premium/Pro entitlement for the desktop app; do not assume the same entitlement, installation or API access is available to every student or judge.
 - Gemini or another LLM as an optional tutor enhancement.
@@ -1399,10 +1399,10 @@ Create this file with placeholders only:
 # Application
 APP_ENV=development
 DEBUG=false
-APP_NAME=BolKeSeekho
+APP_NAME=SEEKHSCAPE
 
 # Database - use the Docker volume path in the container
-DATABASE_URL=sqlite:////app/data/bolkeseekho.db
+DATABASE_URL=sqlite:////app/data/seekhscape.db
 
 # AI tutor: rules is the safe default
 LLM_PROVIDER=rules
@@ -1440,7 +1440,7 @@ services:
     environment:
       APP_ENV: ${APP_ENV:-production}
       DEBUG: ${DEBUG:-false}
-      DATABASE_URL: ${DATABASE_URL:-sqlite:////app/data/bolkeseekho.db}
+      DATABASE_URL: ${DATABASE_URL:-sqlite:////app/data/seekhscape.db}
       LLM_PROVIDER: ${LLM_PROVIDER:-rules}
       GEMINI_API_KEY: ${GEMINI_API_KEY:-}
       GEMINI_MODEL: ${GEMINI_MODEL:-}
@@ -1455,7 +1455,7 @@ services:
       VOICE_MAX_SESSION_SECONDS: ${VOICE_MAX_SESSION_SECONDS:-90}
       VOICE_TOKEN_RATE_LIMIT_PER_10_MINUTES: ${VOICE_TOKEN_RATE_LIMIT_PER_10_MINUTES:-5}
     volumes:
-      - bolkeseekho_data:/app/data
+      - seekhscape_data:/app/data
     expose:
       - "8000"
     healthcheck:
@@ -1479,7 +1479,7 @@ services:
       retries: 5
 
 volumes:
-  bolkeseekho_data:
+  seekhscape_data:
 ```
 
 This is a reference configuration; the CLI should create and verify the exact working files. Ensure the Nginx configuration proxies `/api/` to `http://api:8000` and serves the React SPA route fallback.
@@ -1501,7 +1501,7 @@ At startup:
 
 ```json
 {
-  "app_name": "BolKeSeekho",
+  "app_name": "SEEKHSCAPE",
   "voice": {
     "desktop_instructions_enabled": true,
     "desktop_shortcut_label": "your configured Wispr Flow shortcut",
@@ -1590,7 +1590,7 @@ Use Pydantic models and consistent error responses. Do not return Python traceba
 
 Create a useful root `README.md` with these sections:
 
-1. BolKeSeekho introduction and tagline.
+1. SEEKHSCAPE introduction and tagline.
 2. Problem and solution.
 3. Prototype features (only what is implemented).
 4. Screenshots/GIF if available.
@@ -1605,7 +1605,7 @@ Create a useful root `README.md` with these sections:
    Then open `http://localhost:3000`.
 
 8. Voice input options:
-   - Local Wispr desktop app: focus the explanation textarea, then use the shortcut configured in the desktop app. This path does not need a BolKeSeekho API key and is not an embedded SDK.
+   - Local Wispr desktop app: focus the explanation textarea, then use the shortcut configured in the desktop app. This path does not need a SEEKHSCAPE API key and is not an embedded SDK.
    - Direct Wispr API: optional; copy `.env.example` to `.env` only after approved API access/key is provided, set `WISPR_ORG_API_KEY` and `WISPR_API_ENABLED=true`, then restart the backend.
    - Typed input: always available and required for clean-clone users.
    - Add a Gemini key only if using the optional Gemini tutor.
@@ -1616,7 +1616,7 @@ Create a useful root `README.md` with these sections:
 13. Pitch deck PDF path or release link.
 14. Limitations and roadmap.
 
-Describe the two Wispr paths separately: (a) local desktop Flow dictation inserts text into the focused field through the app hotkey and requires no BolKeSeekho API key; (b) direct Voice Interface API transcription is optional and only works after approved developer access and an organisation API key are configured. Do not describe the desktop/mobile app as an embedded SDK or imply the website controls its hotkey.
+Describe the two Wispr paths separately: (a) local desktop Flow dictation inserts text into the focused field through the app hotkey and requires no SEEKHSCAPE API key; (b) direct Voice Interface API transcription is optional and only works after approved developer access and an organisation API key are configured. Do not describe the desktop/mobile app as an embedded SDK or imply the website controls its hotkey.
 
 ---
 
@@ -1625,7 +1625,7 @@ Describe the two Wispr paths separately: (a) local desktop Flow dictation insert
 Paste the following prompt into the coding CLI from the repository root:
 
 ```text
-Read the entire BolKeSeekho_BUILD_SPEC.md before making changes. Treat it as the implementation source of truth.
+Read the entire SEEKHSCAPE_BUILD_SPEC.md before making changes. Treat it as the implementation source of truth.
 
 Act as a senior full-stack engineer. Inspect the current repository first and preserve useful existing code. Do not ask me broad product questions; make reasonable implementation decisions consistent with the spec.
 

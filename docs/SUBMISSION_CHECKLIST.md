@@ -36,7 +36,7 @@ Legend: ✅ verified by the build agent · ⬜ needs the developer (account acce
 
 ## Pitch deck
 
-- ✅ PDF exported: `docs/pitch/BolKeSeekho_Pitch_Deck.pdf` (text is selectable, not images)
+- ✅ PDF exported: `docs/pitch/SEEKHSCAPE_Pitch_Deck.pdf` (text is selectable, not images)
 - ✅ Problem and solution
 - ✅ Target users and potential reach (UDISE+ 2025-26 figures, cited)
 - ✅ Dependencies, cost controls and fallbacks

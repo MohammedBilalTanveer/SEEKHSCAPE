@@ -47,11 +47,11 @@ def _app(settings: Settings) -> TestClient:
 
 
 def test_configured_production_and_preview_origins():
-    c = _app(Settings(cors_origins="https://bolkeseekho.vercel.app", cors_origin_regex=r"^https://bolkeseekho-[a-z0-9-]+-team\.vercel\.app$"))
-    ok = ("https://bolkeseekho.vercel.app", "https://bolkeseekho-git-main-team.vercel.app")
+    c = _app(Settings(cors_origins="https://seekhscape.vercel.app", cors_origin_regex=r"^https://seekhscape-[a-z0-9-]+-team\.vercel\.app$"))
+    ok = ("https://seekhscape.vercel.app", "https://seekhscape-git-main-team.vercel.app")
     for origin in ok:
         assert c.get("/api/health", headers={"Origin": origin}).headers.get("access-control-allow-origin") == origin
-    for bad in ("https://bolkeseekho.vercel.app.evil.com", "https://other-team.vercel.app", "http://localhost:5173"):
+    for bad in ("https://seekhscape.vercel.app.evil.com", "https://other-team.vercel.app", "http://localhost:5173"):
         assert "access-control-allow-origin" not in c.get("/api/health", headers={"Origin": bad}).headers
 
 

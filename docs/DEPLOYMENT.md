@@ -1,6 +1,6 @@
-# Deploying BolKeSeekho (Vercel frontend + Render backend)
+# Deploying SEEKHSCAPE (Vercel frontend + Render backend)
 
-BolKeSeekho runs in **three ways** from the same code. No source changes are needed between them.
+SEEKHSCAPE runs in **three ways** from the same code. No source changes are needed between them.
 
 | Mode | Frontend | Backend | How the frontend reaches the API |
 |---|---|---|---|
@@ -36,12 +36,12 @@ Deploy the backend first, because the frontend needs its URL.
 
 1. In the Render dashboard choose **New → Blueprint** and connect the GitHub repository.
 2. Render reads the root-level `render.yaml`. Check the preview:
-   - Service `bolkeseekho-api`, runtime **Docker**, plan **free**, region **Singapore**.
+   - Service `seekhscape-api`, runtime **Docker**, plan **free**, region **Singapore**.
    - **Root Directory `backend`**, **Dockerfile path `./Dockerfile`**, **Docker context `.`** (both relative to `backend`).
    - **Health check path `/api/health`**.
 3. Apply. Render builds `backend/Dockerfile` and starts `uvicorn` on the `PORT` that Render provides.
 4. Wait until the deploy shows **Live** and the health check passes.
-5. Record the service URL, shown as `https://<service-name>.onrender.com`. Open `https://<service-name>.onrender.com/api/health` in a browser; it should return `{"status":"ok","service":"bolkeseekho-api"}`.
+5. Record the service URL, shown as `https://<service-name>.onrender.com`. Open `https://<service-name>.onrender.com/api/health` in a browser; it should return `{"status":"ok","service":"seekhscape-api"}`.
 
 ### Alternative method: manual Web Service
 
@@ -65,7 +65,7 @@ This method is separate from the Blueprint. Use one or the other, not both, or y
 | `CORS_ORIGIN_REGEX` | empty, or e.g. `^https://<project>-[a-z0-9-]+-<team>\.vercel\.app$` | Optional. Only if you want Vercel preview deployments to call the API. Keep it narrow. |
 | `LLM_PROVIDER` | `rules` | Offline rules tutor. Set to `gemini` only together with a key. |
 | `WISPR_API_ENABLED` | `false` | Keep `false` until Wispr approves API access and issues a key |
-| `DATABASE_URL` | `sqlite:////app/data/bolkeseekho.db` | See the storage note below |
+| `DATABASE_URL` | `sqlite:////app/data/seekhscape.db` | See the storage note below |
 | `GEMINI_API_KEY` | *(not set)* | **Secret.** Add it manually in Render → Environment only when you have a valid key. It is not in `render.yaml`. |
 | `WISPR_ORG_API_KEY` | *(not set)* | **Secret.** Add it manually only after Wispr API approval, then set `WISPR_API_ENABLED=true`. |
 
@@ -99,9 +99,9 @@ The backend starts with none of the secrets present.
 
 ## Storage on Render (read before relying on progress)
 
-- The Render free web service has an **ephemeral filesystem**. The SQLite file at `/app/data/bolkeseekho.db` is wiped on every redeploy, restart and spin-down. Do not expect server-side progress to persist there.
+- The Render free web service has an **ephemeral filesystem**. The SQLite file at `/app/data/seekhscape.db` is wiped on every redeploy, restart and spin-down. Do not expect server-side progress to persist there.
 - The demo still works when the database resets. Each browser keeps its own anonymous progress in `localStorage`, and the server database is only a best-effort record.
-- Local Docker is unaffected. It keeps data in the named volume `bolkeseekho_data`.
+- Local Docker is unaffected. It keeps data in the named volume `seekhscape_data`.
 - If durable shared server-side data is needed later, point `DATABASE_URL` at PostgreSQL (for example a Render PostgreSQL instance) and add the `psycopg` driver to `requirements.txt`. The SQLAlchemy layer already reads `DATABASE_URL`. This is not required for the prototype.
 
 ## Troubleshooting

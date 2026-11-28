@@ -6,7 +6,7 @@ from app.services.providers.base import TutorProvider
 from app.services.providers.gemini_provider import GeminiTutorProvider
 from app.services.providers.rules_provider import RulesTutorProvider
 
-log = logging.getLogger("bolkeseekho.tutor")
+log = logging.getLogger("seekhscape.tutor")
 
 
 def select_provider(settings: Settings) -> TutorProvider:

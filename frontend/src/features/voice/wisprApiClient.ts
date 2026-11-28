@@ -76,7 +76,7 @@ export class WisprApiSession {
           access_token: token,
           language: session.languages,
           context: {
-            app: { name: "BolKeSeekho", type: "other" },
+            app: { name: "SEEKHSCAPE", type: "other" },
             dictionary_context: ["circuit", "closed circuit", "open circuit", "filament", "terminal", "switch", "battery", "current"],
             textbox_contents: { before_text: this.context.textBefore, selected_text: "", after_text: "" },
           },

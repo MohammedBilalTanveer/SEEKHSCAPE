@@ -1,4 +1,4 @@
-# BolKeSeekho build progress
+# SEEKHSCAPE build progress
 
 Build date: 2026-11-29 (deadline 2026-11-30 23:59 IST). Environment: Windows 11, Node 22.13, Python 3.12.5, Docker 28.3 / Compose v2.39.
 
@@ -25,7 +25,7 @@ Build date: 2026-11-29 (deadline 2026-11-30 23:59 IST). Environment: Windows 11,
 ## Stage 0: Inventory
 
 - The repo had only empty `frontend/` and `backend/` folders. No git repo, no code, no assets. There was nothing to preserve.
-- Ran `git init -b main` and copied the spec in as `BolKeSeekho_BUILD_SPEC.md`.
+- Ran `git init -b main` and copied the spec in as `SEEKHSCAPE_BUILD_SPEC.md`.
 - Blender is **not installed**, so the procedural Three.js scene fallback allowed by the spec is used.
 - Port 3000 on this machine is held by another project's container (`monsoonmosaic-frontend-1`), and port 8000 by its backend. I did not stop them. The Compose port is `${WEB_PORT:-3000}`: 3000 is the default, and local verification ran on 3080/3090.
 - MVP agreed: realistic electricity lab, Mission 01 polished plus Missions 02 and 03, voice plus typed fallback, rules tutor, optional Gemini.
@@ -37,7 +37,7 @@ Files: `backend/` (FastAPI app, config, db, schemas, services, tests, Dockerfile
 Commands and results:
 - `docker compose config --quiet`: OK
 - `WEB_PORT=3080 docker compose up --build -d` with **no `.env`**: api healthy, web healthy
-- `curl http://localhost:3080/`: 200, `<title>BolKeSeekho - Electricity Lab</title>`
+- `curl http://localhost:3080/`: 200, `<title>SEEKHSCAPE - Electricity Lab</title>`
 - `curl /api/health`: 200 `{"status":"ok"}`
 - `curl /api/config/public`: flags only; `direct_api_available:false`, `tutor.provider:"rules"`
 - `curl -X POST /api/voice/session`: 503 `VOICE_API_NOT_CONFIGURED`
@@ -113,7 +113,7 @@ The frontend Docker build first failed with `TS2591: Cannot find name 'process'`
 git clone <local repo> scratchpad/clean        # no .env present (only .env.example)
 WEB_PORT=3090 docker compose -p bks-clean up --build -d
 ```
-Results: both containers healthy. `/` returned the BolKeSeekho page. `/api/health` 200, `/api/missions` 200, `/api/voice/session` 503 (as expected). An attempt completed with a correct circuit returned `completed:true`. Tutor "one wire is enough" returned `one_wire_enough` via `rules`. The 3D lab rendered in the browser with no console errors. API logs had no errors. The stack was torn down with `down -v`.
+Results: both containers healthy. `/` returned the SEEKHSCAPE page. `/api/health` 200, `/api/missions` 200, `/api/voice/session` 503 (as expected). An attempt completed with a correct circuit returned `completed:true`. Tutor "one wire is enough" returned `one_wire_enough` via `rules`. The 3D lab rendered in the browser with no console errors. API logs had no errors. The stack was torn down with `down -v`.
 
 Still to do: repeat the clean-clone test from the **public GitHub URL** after pushing.
 
@@ -137,7 +137,7 @@ Config only. **Nothing has been deployed**; no live Vercel or Render URL exists 
 
 Files:
 - `frontend/vercel.json`: Vite, `npm ci`, `npm run build`, `dist`, SPA rewrite `/((?!api/|assets/).*)` → `/index.html`, immutable caching for `/assets`.
-- `render.yaml` (repo root): Docker web service `bolkeseekho-api`, free plan, Singapore, `rootDir: backend`, `dockerfilePath: ./Dockerfile`, `dockerContext: .`, `healthCheckPath: /api/health`. No secrets.
+- `render.yaml` (repo root): Docker web service `seekhscape-api`, free plan, Singapore, `rootDir: backend`, `dockerfilePath: ./Dockerfile`, `dockerContext: .`, `healthCheckPath: /api/health`. No secrets.
 - `frontend/src/api/client.ts`: `normaliseApiBase()` / `apiUrl()` driven by public `VITE_API_BASE_URL`. Empty means relative `/api`. A trailing `/` or `/api` is stripped. First calls wait up to 75 s for a Render cold start, and the landing page explains the wait.
 - `backend/Dockerfile`: `exec uvicorn ... --host 0.0.0.0 --port ${PORT:-8000}` with graceful shutdown and no reload.
 - `backend/app/main.py` + `core/config.py`: central CORS from `CORS_ORIGINS` (exact origins; `*` dropped) and optional `CORS_ORIGIN_REGEX` (an invalid regex is ignored rather than crashing). No credentials. Methods GET/POST/OPTIONS. Headers Content-Type/Authorization.
@@ -161,7 +161,7 @@ Verification:
 | `npx vitest run` | **26 passed** (adds 3 API-URL tests) |
 | `pytest -q` | **41 passed** (adds 6 CORS tests) |
 | `docker compose config` | valid |
-| `docker compose up --build -d` (no `.env`, `WEB_PORT=3080`, because port 3000 is held by another local project's container) | both healthy; `/` = BolKeSeekho; `/api/health` 200; deep link 200; typed tutor = `understood/rules`; browser circuit flow "path complete, switch open" → "bulb ON" → mission complete; all API calls same-origin; no errors and no secret values in logs |
+| `docker compose up --build -d` (no `.env`, `WEB_PORT=3080`, because port 3000 is held by another local project's container) | both healthy; `/` = SEEKHSCAPE; `/api/health` 200; deep link 200; typed tutor = `understood/rules`; browser circuit flow "path complete, switch open" → "bulb ON" → mission complete; all API calls same-origin; no errors and no secret values in logs |
 | `docker compose down` | clean |
 
 Not verifiable locally: Vercel's own rewrite engine (the SPA fallback was checked with `vite preview` instead), Render's build environment, and real cold-start times. These need the live deploy (developer action, see `docs/DEPLOYMENT.md`).

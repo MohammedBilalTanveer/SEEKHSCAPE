@@ -17,5 +17,4 @@ backend/data/*.sqlite*
 *.tsbuildinfo
 *.db
 /data/
-.claude/
 .vercel

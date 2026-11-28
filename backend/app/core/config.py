@@ -14,10 +14,10 @@ DEFAULT_SHORTCUT_LABEL = "your configured Wispr Flow shortcut"
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=None, extra="ignore", case_sensitive=False)
 
-    app_name: str = "BolKeSeekho"
+    app_name: str = "SEEKHSCAPE"
     app_env: str = "production"
     debug: bool = False
-    database_url: str = "sqlite:///./data/bolkeseekho.db"
+    database_url: str = "sqlite:///./data/seekhscape.db"
 
     llm_provider: str = "rules"
     gemini_api_key: str = Field(default="", repr=False)
@@ -36,7 +36,7 @@ class Settings(BaseSettings):
     # Comma-separated exact origins allowed to call the API from another origin (e.g. the Vercel site).
     # Same-origin Docker (Nginx proxy) needs no CORS at all; these defaults cover local dev.
     cors_origins: str = "http://localhost:5173,http://localhost:3000"
-    # Optional regex for preview deployments, e.g. ^https://bolkeseekho-[a-z0-9-]+-myteam\.vercel\.app$
+    # Optional regex for preview deployments, e.g. ^https://seekhscape-[a-z0-9-]+-myteam\.vercel\.app$
     cors_origin_regex: str = ""
 
     voice_max_session_seconds: int = 90

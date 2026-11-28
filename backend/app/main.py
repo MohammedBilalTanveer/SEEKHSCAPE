@@ -12,7 +12,7 @@ from app.core.config import Settings, get_settings
 from app.db.database import init_db
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
-log = logging.getLogger("bolkeseekho")
+log = logging.getLogger("seekhscape")
 
 
 @asynccontextmanager
@@ -32,7 +32,7 @@ async def lifespan(_: FastAPI):
     yield
 
 
-app = FastAPI(title="BolKeSeekho API", version="0.1.0", lifespan=lifespan, docs_url="/api/docs", openapi_url="/api/openapi.json")
+app = FastAPI(title="SEEKHSCAPE API", version="0.1.0", lifespan=lifespan, docs_url="/api/docs", openapi_url="/api/openapi.json")
 
 
 def cors_options(settings: Settings) -> dict:

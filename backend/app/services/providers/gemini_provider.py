@@ -14,7 +14,7 @@ from app.services.providers.base import TutorProvider
 DEFAULT_MODEL = "gemini-2.5-flash"
 API_URL = "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
 
-SYSTEM_PROMPT = """You are the BolKeSeekho lab companion, a supportive science teacher for Classes 8-10.
+SYSTEM_PROMPT = """You are the SEEKHSCAPE lab companion, a supportive science teacher for Classes 8-10.
 Rules:
 - Use concise, age-appropriate language (max 3 sentences in "message").
 - Prefer a guiding question over giving the full answer.

@@ -15,7 +15,7 @@ export function LandingScreen() {
     <div className="fixed inset-0 z-40 grid place-items-center overflow-y-auto bg-gradient-to-b from-slate-900/40 via-slate-900/30 to-slate-900/60 p-4">
       <div className="w-full max-w-xl rounded-2xl bg-white/90 p-6 shadow-2xl backdrop-blur-md sm:p-8">
         <p className="text-sm font-semibold uppercase tracking-widest text-blue-700">Voice-first 3D science lab</p>
-        <h1 className="mt-1 text-4xl font-extrabold text-slate-900">BolKeSeekho</h1>
+        <h1 className="mt-1 text-4xl font-extrabold text-slate-900">SEEKHSCAPE</h1>
         <p className="mt-1 text-lg font-medium text-slate-700">Speak. Experiment. Discover.</p>
         <ul className="mt-5 space-y-2 text-sm text-slate-700">
           <li className="flex gap-2"><FlaskConical size={18} className="shrink-0 text-blue-600" aria-hidden /> Build real circuits on a 3D lab bench: battery, switch, bulb and wires.</li>

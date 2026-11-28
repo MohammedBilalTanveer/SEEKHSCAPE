@@ -30,7 +30,7 @@ export const MISSIONS: Mission[] = [
 ];
 
 export const CONFIG: PublicConfig = {
-  app_name: "BolKeSeekho",
+  app_name: "SEEKHSCAPE",
   voice: {
     desktop_instructions_enabled: true,
     desktop_shortcut_label: "Caps Lock",

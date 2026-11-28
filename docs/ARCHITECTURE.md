@@ -1,4 +1,4 @@
-# BolKeSeekho architecture
+# SEEKHSCAPE architecture
 
 ## Runtime
 
@@ -19,7 +19,7 @@ FastAPI  "api" container (internal port 8000, not published)
   ├─ /api/attempts, /api/attempts/{id}/complete, /api/progress/{client}
   │       └─ circuit_service.evaluate() re-validates the circuit before storing completion
   ├─ /api/voice/session                       (Wispr client-token minting; 503 when not configured)
-  └─ SQLite at /app/data/bolkeseekho.db       (named volume bolkeseekho_data)
+  └─ SQLite at /app/data/seekhscape.db       (named volume seekhscape_data)
 ```
 
 ## Frontend modules

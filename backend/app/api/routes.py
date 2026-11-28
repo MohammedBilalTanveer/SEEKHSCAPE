@@ -36,7 +36,7 @@ def error(status: int, code: str, message: str) -> JSONResponse:
 
 @router.get("/health")
 def health() -> dict:
-    return {"status": "ok", "service": "bolkeseekho-api"}
+    return {"status": "ok", "service": "seekhscape-api"}
 
 
 @router.get("/config/public")

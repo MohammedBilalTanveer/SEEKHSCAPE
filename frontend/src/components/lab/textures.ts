@@ -107,7 +107,7 @@ export const matTexture = () =>
     }
     ctx.fillStyle = "rgba(191,219,254,0.55)";
     ctx.font = "bold 14px sans-serif";
-    ctx.fillText("BOLKESEEKHO  ELECTRICITY BENCH  -  LOW VOLTAGE ONLY", 14, 244);
+    ctx.fillText("SEEKHSCAPE  ELECTRICITY BENCH  -  LOW VOLTAGE ONLY", 14, 244);
   });
 
 export const batteryLabel = () =>

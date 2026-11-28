@@ -1,12 +1,12 @@
-# BolKeSeekho
+# SEEKHSCAPE
 
 **Speak. Experiment. Discover.**
 
-BolKeSeekho is a voice-first, interactive 3D science laboratory. Students build real circuits on a 3D lab bench, watch what happens, explain their thinking out loud (or by typing), and get supportive feedback from **Chirag**, a small AI lab companion. This hackathon prototype focuses on **electricity and circuits** for Classes 8–10.
+SEEKHSCAPE is a voice-first, interactive 3D science laboratory. Students build real circuits on a 3D lab bench, watch what happens, explain their thinking out loud (or by typing), and get supportive feedback from **Chirag**, a small AI lab companion. This hackathon prototype focuses on **electricity and circuits** for Classes 8–10.
 
-![BolKeSeekho electricity lab with a glowing bulb](docs/screenshots/lab-bulb-on.jpg)
+![SEEKHSCAPE electricity lab with a glowing bulb](docs/screenshots/lab-bulb-on.jpg)
 
-> Demo video: _add YouTube link here after upload_ · Pitch deck: [`docs/pitch/BolKeSeekho_Pitch_Deck.pdf`](docs/pitch/BolKeSeekho_Pitch_Deck.pdf)
+> Demo video: _add YouTube link here after upload_ · Pitch deck: [`docs/pitch/SEEKHSCAPE_Pitch_Deck.pdf`](docs/pitch/SEEKHSCAPE_Pitch_Deck.pdf)
 
 ---
 
@@ -14,7 +14,7 @@ BolKeSeekho is a voice-first, interactive 3D science laboratory. Students build 
 
 Many students learn circuits by memorising diagrams. They rarely get to wire something up, predict what will happen, see it fail, and explain why. Lab time, equipment and supervision are limited. UDISE+ 2025-26 reports that 57.6% of schools with secondary sections have an integrated science lab (Table 7.23), so many students have no lab at all.
 
-BolKeSeekho gives students a practice lab they can open in a browser:
+SEEKHSCAPE gives students a practice lab they can open in a browser:
 
 1. **Get a mission**, for example "Light It Up".
 2. **Build it** on a 3D bench: click terminals to lay wires, then flip the knife switch.
@@ -54,7 +54,7 @@ What runs:
 | Service | Image | Role |
 |---|---|---|
 | `web` | Node 22 build, then Nginx 1.27 | Serves the React app on host port 3000 and proxies `/api/*` to `api:8000` (same origin, no CORS). |
-| `api` | Python 3.12-slim + FastAPI | Missions, tutor, attempts/progress, optional Wispr token minting. SQLite on the `bolkeseekho_data` volume. |
+| `api` | Python 3.12-slim + FastAPI | Missions, tutor, attempts/progress, optional Wispr token minting. SQLite on the `seekhscape_data` volume. |
 
 Both services have health checks (`/healthz` on web, `/api/health` on api).
 
@@ -122,7 +122,7 @@ These commands were run during the build. See [`docs/BUILD_PROGRESS.md`](docs/BU
 | `cd frontend && npm run build` | `tsc -b` strict typecheck and Vite production build succeed |
 | `cd backend && python -m pytest -q` | 35 tests passed: health, public config (no secrets), missions, circuit, tutor misconceptions, Gemini fallback (mocked), Wispr token service (mocked), attempts/progress |
 | `docker compose config` | valid |
-| `docker compose up --build -d` with no `.env` | both containers healthy; `/` serves BolKeSeekho; `/api/health` 200; `/api/voice/session` 503 `VOICE_API_NOT_CONFIGURED` |
+| `docker compose up --build -d` with no `.env` | both containers healthy; `/` serves SEEKHSCAPE; `/api/health` 200; `/api/voice/session` 503 `VOICE_API_NOT_CONFIGURED` |
 
 Tests never call Wispr or Gemini; external HTTP is mocked.
 

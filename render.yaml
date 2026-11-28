@@ -1,4 +1,4 @@
-# Render Blueprint for the BolKeSeekho FastAPI backend.
+# Render Blueprint for the SEEKHSCAPE FastAPI backend.
 # This file lives at the repository root. Paths below are relative to `rootDir`.
 # The same backend/Dockerfile is used by local Docker Compose.
 #
@@ -6,7 +6,7 @@
 # Add them later in the Render dashboard (Environment tab) only if you have valid credentials.
 services:
   - type: web
-    name: bolkeseekho-api
+    name: seekhscape-api
     runtime: docker
     plan: free
     region: singapore
@@ -37,7 +37,7 @@ services:
         value: "false"
       # Free-tier filesystem is ephemeral: this SQLite file resets on redeploy/restart/spin-down.
       - key: DATABASE_URL
-        value: sqlite:////app/data/bolkeseekho.db
+        value: sqlite:////app/data/seekhscape.db
       - key: VOICE_MAX_SESSION_SECONDS
         value: "90"
       - key: VOICE_TOKEN_RATE_LIMIT_PER_10_MINUTES

@@ -10,7 +10,7 @@ export function TopBar() {
           <Zap size={18} />
         </span>
         <div className="leading-tight">
-          <p className="text-base font-extrabold text-slate-900">BolKeSeekho</p>
+          <p className="text-base font-extrabold text-slate-900">SEEKHSCAPE</p>
           <p className="text-[11px] text-slate-500">Electricity Lab</p>
         </div>
       </div>

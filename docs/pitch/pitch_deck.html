@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8" />
-<title>BolKeSeekho Pitch Deck</title>
+<title>SEEKHSCAPE Pitch Deck</title>
 <style>
   @page { size: 1280px 720px; margin: 0; }
   * { box-sizing: border-box; }
@@ -43,7 +43,7 @@
 <!-- 1 -->
 <section class="slide title">
   <p class="kicker">Hackathon prototype · 2026</p>
-  <h1>BolKeSeekho</h1>
+  <h1>SEEKHSCAPE</h1>
   <p style="font-size:30px;font-weight:600;margin:6px 0 28px;color:#fcd34d">Speak. Experiment. Discover.</p>
   <p style="font-size:24px;max-width:960px">A voice-first, interactive 3D science laboratory. Students build experiments, explain their thinking out loud, and get guided feedback from an AI lab companion.</p>
   <p style="font-size:20px;max-width:960px;margin-top:26px">This prototype covers one subject: <strong>electricity and circuits</strong> for Classes 8–10. It has three working missions: build a circuit, find a fault, and explain the circuit.</p>
@@ -150,7 +150,7 @@
   <table>
     <tr><th style="width:24%">Dependency</th><th style="width:38%">How it is used</th><th>Fallback if unavailable</th></tr>
     <tr><td>Three.js / React Three Fiber; Blender and GLB (planned)</td><td>3D lab rendered in the browser from bundled assets; no runtime model downloads</td><td>Interactive 2D circuit diagram when WebGL is unavailable; all missions still playable</td></tr>
-    <tr><td>Wispr Flow <strong>desktop app</strong> (demo laptop)</td><td>Installed app types speech into the focused explanation box using its hotkey (Caps Lock on the demo device). <em>Not an embedded SDK; needs no BolKeSeekho API key.</em> The developer has a one-month organisation-provided Pro entitlement. Judges and students may not have the app.</td><td>Typing always works. The page never claims the app is detected.</td></tr>
+    <tr><td>Wispr Flow <strong>desktop app</strong> (demo laptop)</td><td>Installed app types speech into the focused explanation box using its hotkey (Caps Lock on the demo device). <em>Not an embedded SDK; needs no SEEKHSCAPE API key.</em> The developer has a one-month organisation-provided Pro entitlement. Judges and students may not have the app.</td><td>Typing always works. The page never claims the app is detected.</td></tr>
     <tr><td>Wispr Flow <strong>Voice Interface API</strong> (optional)</td><td>Browser mic → Wispr WebSocket with a short-lived token minted by FastAPI. The org key stays on the server. Needs Wispr approval and an issued key. <strong>Not active today.</strong></td><td>Shown as "not configured". Desktop dictation and typing continue to work.</td></tr>
     <tr><td>Gemini (optional)</td><td>Richer tutor wording from structured, schema-validated output; receives the simulator state</td><td>Built-in rules tutor, used for a missing key, timeout, invalid output, or a reply that contradicts the simulator</td></tr>
     <tr><td>FastAPI + SQLite</td><td>Missions, tutor, anonymous progress on a Docker volume</td><td>Progress kept in browser localStorage; the lab keeps working</td></tr>
@@ -189,8 +189,8 @@
       </ul>
     </div>
   </div>
-  <p style="font-size:20px;margin-top:26px"><strong>Ask:</strong> pilot schools and science teachers who want to try BolKeSeekho with their Class 8–10 students.</p>
-  <div class="footer"><span>BolKeSeekho: a practice and concept-understanding companion. It does not replace teachers or physical labs.</span><span>6 / 6</span></div>
+  <p style="font-size:20px;margin-top:26px"><strong>Ask:</strong> pilot schools and science teachers who want to try SEEKHSCAPE with their Class 8–10 students.</p>
+  <div class="footer"><span>SEEKHSCAPE: a practice and concept-understanding companion. It does not replace teachers or physical labs.</span><span>6 / 6</span></div>
 </section>
 
 </body>
