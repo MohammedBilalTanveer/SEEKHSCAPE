@@ -44,10 +44,10 @@
 <section class="slide title">
   <p class="kicker">Hackathon prototype · 2026</p>
   <h1>SEEKHSCAPE</h1>
-  <p style="font-size:30px;font-weight:600;margin:6px 0 28px;color:#fcd34d">Speak. Experiment. Discover.</p>
+  <p style="font-size:30px;font-weight:600;margin:6px 0 28px;color:#fcd34d">Speak. Explore. Understand.</p>
   <p style="font-size:24px;max-width:960px">A voice-first, interactive 3D science laboratory. Students build experiments, explain their thinking out loud, and get guided feedback from an AI lab companion.</p>
-  <p style="font-size:20px;max-width:960px;margin-top:26px">This prototype covers one subject: <strong>electricity and circuits</strong> for Classes 8–10. It has three working missions: build a circuit, find a fault, and explain the circuit.</p>
-  <div class="footer" style="color:#94a3b8"><span>Runs with one command: docker compose up --build → http://localhost:3000 (no API keys needed)</span><span>1 / 6</span></div>
+  <p style="font-size:20px;max-width:960px;margin-top:26px">The main demo is the <strong>Electricity Lab</strong> (Classes 8–10, three missions). It now also includes a Circuit Workshop, an Indus Valley city, Ancient Egypt with a walk inside the Great Pyramid, and a 3D Earth explorer.</p>
+  <div class="footer" style="color:#94a3b8"><span>Runs with one command: docker compose up --build → http://localhost:3000 (no API keys needed)</span><span>1 / 7</span></div>
 </section>
 
 <!-- 2 -->
@@ -71,7 +71,7 @@
       <p class="muted" style="font-size:13px;margin-top:10px">Having a lab does not guarantee enough practice time per student. We do not claim every student lacks lab access.</p>
     </div>
   </div>
-  <div class="footer"><span>Source: Report on UDISE+ 2025-26 (existing structure), Ministry of Education, Govt. of India, 2026, Table 7.23 p.152.</span><span>2 / 6</span></div>
+  <div class="footer"><span>Source: Report on UDISE+ 2025-26 (existing structure), Ministry of Education, Govt. of India, 2026, Table 7.23 p.152.</span><span>2 / 7</span></div>
 </section>
 
 <!-- 3 -->
@@ -100,14 +100,42 @@
       <h3><span class="tag next">Roadmap (not built yet)</span></h3>
       <ul>
         <li>Blender-authored GLB lab and components (the procedural scene is designed to be swapped out)</li>
-        <li>More experiments: resistors, series and parallel circuits, an ammeter</li>
+        <li>Breadboard and multimeter; physics, chemistry and biology stations; terrain/elevation view</li>
         <li>Tutor replies in Hindi and Kannada</li>
         <li>Missions written by teachers</li>
         <li>Direct Wispr API microphone mode is coded but waits for API approval</li>
       </ul>
     </div>
   </div>
-  <div class="footer"><span>AI never decides whether the circuit works. It only gives tutoring and feedback on explanations.</span><span>3 / 6</span></div>
+  <div class="footer"><span>AI never decides whether the circuit works. It only gives tutoring and feedback on explanations.</span><span>3 / 7</span></div>
+</section>
+
+
+<!-- 4 (new) -->
+<section class="slide"><div class="accent"></div>
+  <p class="kicker">Beyond the lab: built and tested</p>
+  <h2>One voice-first loop, several learning worlds</h2>
+  <div class="grid2">
+    <div class="card">
+      <h3><span class="tag now">Works today</span></h3>
+      <ul>
+        <li><strong>Circuit Workshop:</strong> LED polarity, series vs parallel, Ohm's law with an ammeter and voltmeter, a rheostat dimmer and a short-circuit hunt with a fuse. A deterministic solver decides the results and the server re-checks them.</li>
+        <li><strong>Indus Valley:</strong> an evidence-labelled Harappan city with artefacts, plus a timeline.</li>
+        <li><strong>Ancient Egypt:</strong> the Giza Plateau, a guided walk through the Great Pyramid's mapped passages with a section map, the Nile's seasons, and an evidence-sorting activity.</li>
+        <li><strong>Earth Explorer:</strong> a 3D globe built from public-domain Natural Earth data, with rivers, India's landforms, monsoon winds and a continent quiz.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>How we keep it honest</h3>
+      <ul>
+        <li>Every History and Geography fact carries a source and a label: evidence, interpretation, debated or reconstruction.</li>
+        <li>Chirag's feedback uses only reviewed lesson content. If a question is outside the lesson, he says so rather than guessing.</li>
+        <li>Uncertain spaces such as the pyramid's "Big Void" are shown as detected but unknown. There are no invented rooms.</li>
+        <li>Unfinished topics (physics, chemistry, biology stations, terrain view) are shown as "Coming next".</li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer"><span>All worlds run with no API keys inside the same Docker setup. Tutor replies are in English for now.</span><span>4 / 7</span></div>
 </section>
 
 <!-- 4 -->
@@ -140,7 +168,7 @@
       <p class="muted" style="font-size:14px;margin-top:12px"><strong>No pilot has been secured yet.</strong> This is the planned first step, not a claim of traction. The total market is enrolment, not addressable demand. Device and internet access will narrow it.</p>
     </div>
   </div>
-  <div class="footer"><span>Source: UDISE+ 2025-26 report (existing structure), Ministry of Education, Table 1 p.28–29; Tables 7.9 and 7.11. Class 8 split is our estimate.</span><span>4 / 6</span></div>
+  <div class="footer"><span>Source: UDISE+ 2025-26 report (existing structure), Ministry of Education, Table 1 p.28–29; Tables 7.9 and 7.11. Class 8 split is our estimate.</span><span>5 / 7</span></div>
 </section>
 
 <!-- 5 -->
@@ -149,6 +177,7 @@
   <h2>Every external service is optional. The core lesson always works.</h2>
   <table>
     <tr><th style="width:24%">Dependency</th><th style="width:38%">How it is used</th><th>Fallback if unavailable</th></tr>
+    <tr><td>Browser speech recognition (optional)</td><td>Feature-detected microphone mode in supported browsers; availability varies by browser</td><td>Wispr desktop dictation or typing; the mode is hidden if unsupported</td></tr>
     <tr><td>Three.js / React Three Fiber; Blender and GLB (planned)</td><td>3D lab rendered in the browser from bundled assets; no runtime model downloads</td><td>Interactive 2D circuit diagram when WebGL is unavailable; all missions still playable</td></tr>
     <tr><td>Wispr Flow <strong>desktop app</strong> (demo laptop)</td><td>Installed app types speech into the focused explanation box using its hotkey (Caps Lock on the demo device). <em>Not an embedded SDK; needs no SEEKHSCAPE API key.</em> The developer has a one-month organisation-provided Pro entitlement. Judges and students may not have the app.</td><td>Typing always works. The page never claims the app is detected.</td></tr>
     <tr><td>Wispr Flow <strong>Voice Interface API</strong> (optional)</td><td>Browser mic → Wispr WebSocket with a short-lived token minted by FastAPI. The org key stays on the server. Needs Wispr approval and an issued key. <strong>Not active today.</strong></td><td>Shown as "not configured". Desktop dictation and typing continue to work.</td></tr>
@@ -156,7 +185,7 @@
     <tr><td>FastAPI + SQLite</td><td>Missions, tutor, anonymous progress on a Docker volume</td><td>Progress kept in browser localStorage; the lab keeps working</td></tr>
   </table>
   <p style="font-size:16px;margin-top:14px"><strong>Cost controls:</strong> short voice sessions (90 s max), token rate limit (5 per 10 minutes per client), no raw audio stored, compact tutor context, rules tutor by default, and usage review before any scale-up.</p>
-  <div class="footer"><span>No internet? The local circuit simulation, missions and typed rules tutor all run inside the Docker containers.</span><span>5 / 6</span></div>
+  <div class="footer"><span>No internet? The local circuit simulation, missions and typed rules tutor all run inside the Docker containers.</span><span>6 / 7</span></div>
 </section>
 
 <!-- 6 -->
@@ -190,7 +219,7 @@
     </div>
   </div>
   <p style="font-size:20px;margin-top:26px"><strong>Ask:</strong> pilot schools and science teachers who want to try SEEKHSCAPE with their Class 8–10 students.</p>
-  <div class="footer"><span>SEEKHSCAPE: a practice and concept-understanding companion. It does not replace teachers or physical labs.</span><span>6 / 6</span></div>
+  <div class="footer"><span>SEEKHSCAPE: a practice and concept-understanding companion. It does not replace teachers or physical labs.</span><span>7 / 7</span></div>
 </section>
 
 </body>

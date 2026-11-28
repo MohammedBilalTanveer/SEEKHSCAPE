@@ -81,8 +81,21 @@ class AttemptOut(BaseModel):
     started_at: str
 
 
+class WorkshopPayload(BaseModel):
+    mission_id: str = Field(max_length=64)
+    parts: list[dict] = Field(default_factory=list, max_length=12)
+    wires: list[tuple[str, str]] = Field(default_factory=list, max_length=40)
+    observations: dict = Field(default_factory=dict)
+
+
+class GuidePayload(BaseModel):
+    visited: list[str] = Field(default_factory=list, max_length=60)
+
+
 class AttemptComplete(BaseModel):
-    circuit: CircuitSnapshot
+    circuit: CircuitSnapshot = Field(default_factory=CircuitSnapshot)
+    workshop: WorkshopPayload | None = None
+    guide: GuidePayload | None = None
     explanation_text: str | None = Field(default=None, max_length=2000)
     understanding_level: Understanding | None = None
     identified_concept: str | None = Field(default=None, max_length=64)

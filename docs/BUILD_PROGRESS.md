@@ -165,3 +165,75 @@ Verification:
 | `docker compose down` | clean |
 
 Not verifiable locally: Vercel's own rewrite engine (the SPA fallback was checked with `vite preview` instead), Render's build environment, and real cold-start times. These need the live deploy (developer action, see `docs/DEPLOYMENT.md`).
+
+---
+
+## Stage 15: Further improvements and multi-subject platform (2026-11-29)
+
+Specification: `SEEKHSCAPE_FURTHER_IMPROVEMENTS.md` (owner-supplied).
+
+### Baseline before changes (verified)
+- `npx vitest run`: **26 passed**. `pytest -q`: **41 passed**. `npm run build`: success.
+- No router, no GLB assets and no `.blend` files; all 3D is procedural. The Wispr API is not configured. Port 3000 is blocked locally by another project's container, so testing used `WEB_PORT=3080`.
+
+### Task table
+
+| Task | Priority | Status | Files | Tests / evidence | Known limitations |
+|---|---|---|---|---|---|
+| Preserve Electricity Lab (3 missions, engine, server revalidation, Chirag, tutor, fallback) | P0 | **Tested** | `App.tsx` (now at `/science/electricity`), `TopBar.tsx` | The original 26 frontend and 41 backend tests are unchanged and pass. Browser: Mission 01 completed at `/science/electricity` with a server save | none new |
+| Docker no-key startup | P0 | **Tested** | `docker-compose.yml` (unchanged) | `docker compose up --build` (no `.env`, `WEB_PORT=3080`): both healthy; all 7 routes return 200; subjects, content and guide APIs OK; voice 503; logs clean | Port 3000 untested here (occupied locally) |
+| Wispr desktop dictation on the real laptop | P0 | **Blocked (needs developer)** | `VoicePanel.tsx` | Unit tests cover inserted-text handling | Needs a manual on-device test |
+| Central brand config | P2 | **Tested** | `src/config/brand.ts` (used by home, layout, lab TopBar, landing, bench texture and Chirag panel) | `platform.test.tsx` | |
+| Subject registry, routes and lazy-loaded worlds | P2 | **Tested** | `features/subjects/registry.ts`, `AppRouter.tsx`, `pages/PlatformHome.tsx`, `pages/SubjectHub.tsx`, `components/platform/*`, backend `/api/subjects` | `platform.test.tsx` (coming-next topics are not links); the build output shows a separate chunk per world | |
+| Shared voice panel (Wispr desktop / browser mic / Wispr API / typing) with transcript review | P0/P2 | **Tested** (desktop/typed, mocked API); browser mic **Implemented** | `components/voice/VoicePanel.tsx`, `features/voice/browserSpeech.ts`, `voiceConfig.ts` | The existing `ExplanationInput.test.tsx` still passes; the mode switch shows "Browser mic" only when the browser supports it | Browser mic was not exercised with a real microphone in this session |
+| Chirag speaks (TTS) with captions, Play, Stop and a global mute | P2 | **Implemented** | `features/voice/speech.ts`, `components/platform/SpeechToggle.tsx` | Captions are always rendered; the mute setting persists | Audio not verified by ear (headless) |
+| Follow-up loop ("Chirag asks..." + Answer) | P0/P2 | **Tested** | `CompanionPanel.tsx`, `GuideCompanion.tsx` | Browser: follow-ups shown and answered | |
+| Hindi/Hinglish misconception patterns (electricity tutor) | P1 | **Tested** | `rules_provider.py` | 3 Hinglish tests in `test_modules.py` | Hindi and Kannada are **not advertised**; responses are in English only |
+| Circuit Workshop: deterministic DC solver (resistor, rheostat, LED with polarity, switch, fuse, ammeter, voltmeter) | P1 | **Tested** | `features/workshop/solver.ts`, backend `workshop_solver.py` | 12 frontend and 5 backend solver/mission tests; values checked by hand (6/6.5 A; series 6/12.5 A; LED (6-2)/155.5 A; V/I = R) | Simplified model; no breadboard or multimeter |
+| Workshop missions: LED polarity, series vs parallel, Ohm's law, dimmer, short-circuit detective | P1 | **Tested** | `features/workshop/missions.ts`, `workshopStore.ts`, `pages/CircuitWorkshopPage.tsx`, `components/workshop/*` | Browser: all 5 completed. LED: reverse-bias message, then lit at 25.7 mA. Series 0.48 A; parallel 0.86 A per bulb; Ohm's law table V/I = 20.0 ohm; dimmer 0.91 to 0.20 A; the fuse blows until the short is removed. The server re-verifies completion (tamper tests) | The series observation is client-reported |
+| Breadboard, multimeter | P1 | **Not started** (shown as "Coming next") | registry | | |
+| Guide tutor (rubric-based, offline, cites sources, refuses to guess) | P2 | **Tested** | `services/guide_service.py`, `content/schema.py`, `content/lessons.py`, `/api/guide/feedback`, `/api/content/{id}` | 13 guide tests covering levels, misconceptions, off-lesson questions and the failed-simulation guard | Keyword rubrics; Gemini is not wired for guides |
+| Server re-verification for the new missions | P2 | **Tested** | `routes.py` `_complete_guide_attempt`, `workshop_solver.build_parts` | Tests: workshop tampering rejected, fake Ohm's law readings rejected, missing visits rejected | Visits are client-reported (the rubric is re-checked on the server) |
+| Indian History: timeline and Indus Valley city (2 missions) | P2 | **Tested** | `pages/IndiaHistoryPage.tsx`, `components/history/IndusScene.tsx`, `features/history/india/timeline.ts` | Browser: both missions completed and server-verified; the script misconception is caught; timeline order test | Later periods are "coming next"; the reconstruction is schematic |
+| Ancient Egypt: Giza, pyramid section and interior walkthrough with minimap, Nile seasons, evidence sorting (4 missions) | P2 | **Tested** | `pages/AncientEgyptPage.tsx`, `components/history/EgyptScenes.tsx`, `features/history/egypt/pyramidData.ts` | Browser: all 4 completed; walked through the Entrance, Descending and Ascending Passages, Queen's Chamber, Grand Gallery, Antechamber and King's Chamber; the "queen was buried" misconception is caught; route-reachability test | Approximate (schematic) geometry; the relieving chambers are view-only in the section |
+| Geography globe (Natural Earth): layers, river tracing, India regions, monsoon, continent quiz and a 2D map fallback (4 missions) | P2 | **Tested** | `pages/GeographyPage.tsx`, `components/geography/Globe.tsx`, `features/geography/geoData.ts`, `content/geography/naturalEarth.json` | 6 data tests (country lookup including the antimeridian, regions, the Ganga path); browser: all 4 missions completed (quiz done on the 2D map) | Terrain/elevation view **Not started**; region outlines are approximate |
+| Asset manifest and credits | P2 | **Tested** | `features/assets/assetManifest.ts`, `ASSET_CREDITS.md` | Manifest test (unique ids, states honestly that there are no GLBs) | **Blender GLBs not created** (Blender is not installed) |
+| DATA_SOURCES.md | P2 | **Implemented** | `DATA_SOURCES.md` | The lesson schema requires a source for every fact | Facts from "search snippet" sources need human checking |
+| Scene error boundaries (a 3D failure never blanks the page) | P0 | **Tested** | `LabCanvas.tsx` (exported boundary), all world pages | Browser testing found a `NileScene` hook bug; it was fixed and the page re-tested | |
+
+### Bugs found in browser testing and fixed
+1. `NileScene` called `useFrame` outside its `<Canvas>`, which blanked the page. I split it into a wrapper and inner content, and added error boundaries to every scene.
+2. The rotation of the Grand Gallery and passages pointed their local "up" downwards, so the corbelled walls rendered below the floor. Fixed by correcting the angle sign.
+3. The chamber viewpoints faced a nearby wall. They now look along the 10.5 m east-west axis, so the coffer is visible.
+4. 3D labels drew over the side panels. Their z-index is now lower.
+5. Geography: visiting the Ganga's source cleared the river, so the student could not then go to the mouth. Added an "active river" state.
+6. A sorting-card claim (the endoscope inspection) was not in the verified sources, so I removed it.
+
+### Commands and results (final run)
+| Command | Result |
+|---|---|
+| `npx tsc -b` | clean |
+| `npx vitest run` | **48 passed** (7 files) |
+| `npm run build` | success; one chunk per world (Geography 236 KB / 79 KB gzipped, including the map data) |
+| `pytest -q` | **67 passed** |
+| `docker compose config` | valid |
+| `WEB_PORT=3080 docker compose up --build -d` (no `.env`) | api and web healthy. `/`, `/science`, `/science/electricity`, `/science/circuit-workshop`, `/history/india`, `/history/ancient-egypt` and `/geography/explorer` all return 200. `/api/subjects`, `/api/content/history-ancient-egypt` (26 facts, 9 sources) and `/api/guide/feedback` work; `/api/voice/session` returns 503. No errors or secrets in the logs; the browser console is clean |
+| `docker compose down` | clean |
+
+### Remaining work
+- **Hackathon-critical (developer):**
+  - test Wispr desktop dictation on the laptop;
+  - record the demo video;
+  - check every "search snippet" source;
+  - do a final read-through of the deck;
+  - push the repo and confirm it is public;
+  - optionally deploy a live version.
+- **Finale roadmap:**
+  - Blender GLB hero assets;
+  - breadboard and multimeter;
+  - terrain/elevation view;
+  - physics, chemistry and biology stations;
+  - more periods of Indian history;
+  - Hindi and Kannada tutor responses (after testing);
+  - a Gemini adapter for the guide tutor;
+  - a browser-speech test with a real microphone.

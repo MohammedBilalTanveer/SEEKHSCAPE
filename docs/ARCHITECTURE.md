@@ -67,3 +67,33 @@ The backend repeats the experiment check in `circuit_service.py` before it store
 - There are no names, emails or schools. Progress is keyed by a random anonymous ID in localStorage.
 - No raw audio is stored. In direct API mode, microphone tracks and the socket close on stop, error or timeout (90 s max by default).
 - Token minting is rate-limited per client IP (default 5 per 10 minutes).
+
+
+## Multi-subject platform (Stage 15)
+
+```text
+/ (PlatformHome)  ->  /science | /history | /geography (SubjectHub, from features/subjects/registry.ts)
+  /science/electricity        App.tsx (original lab, unchanged engine and store)
+  /science/circuit-workshop   CircuitWorkshopPage -> workshop/solver.ts (DC nodal analysis) + missions.ts
+  /history/india              IndiaHistoryPage -> IndusScene + timeline.ts
+  /history/ancient-egypt      AncientEgyptPage -> GizaScene / PyramidScene (pyramidData.ts) / NileScene
+  /geography/explorer         GeographyPage -> Globe (Natural Earth texture + rivers) / FlatMap (2D fallback)
+```
+
+- **One lazy chunk per world.** Entering a world never downloads the others; the map data ships only with Geography.
+- **Shared layers:**
+  - `config/brand.ts` (all visible brand text);
+  - `components/voice/VoicePanel.tsx` (four input modes, one editable transcript);
+  - `features/voice/speech.ts` (Chirag's text-to-speech with captions and mute);
+  - `components/companion/GuideCompanion.tsx` (feedback, sources and the follow-up loop);
+  - `components/learning/LessonKit.tsx` (lesson loading, evidence-labelled fact cards, visit checklist, mission hook, scene error fallback).
+- **Content packs** live in `backend/app/content/lessons.py` and are validated by `content/schema.py`:
+  - every fact must cite a known source and carry a status (evidence / interpretation / debated / reconstruction / approximate);
+  - `/api/content/{lesson}` serves the facts, missions and required visits, while the rubrics stay on the server.
+- **Guide tutor** (`services/guide_service.py`): a deterministic rubric with misconception rules.
+  - It refuses to guess off-lesson questions and notes when the simulation has not reached the goal.
+  - Each reply cites the sources of the facts it uses.
+- **Server re-verification** (`POST /api/attempts/{id}/complete`):
+  - **Workshop:** the server rebuilds the parts from its own definitions (`workshop_solver.MISSION_PARTS`), ignoring client-supplied kinds and ratings, re-solves the circuit and checks the mission condition. Ohm's law readings must satisfy V/I = R within 5%.
+  - **History and Geography:** required visits must be present, and the explanation is re-scored by the same rubric.
+- **Electricity Lab APIs are unchanged** (`/api/missions` still returns exactly the three electricity missions).

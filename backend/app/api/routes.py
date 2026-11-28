@@ -23,7 +23,9 @@ from app.schemas.models import (
     TutorRequest,
     VoiceSessionOut,
 )
-from app.services import circuit_service, mission_service, tutor_service, wispr_api_service
+from app.content.lessons import LESSONS, MISSION_INDEX
+from app.services import circuit_service, guide_service, mission_service, tutor_service, wispr_api_service, workshop_solver
+from app.services.subjects import SUBJECTS
 
 router = APIRouter(prefix="/api")
 
@@ -79,7 +81,7 @@ async def tutor_feedback(body: TutorRequest, settings: Settings = Depends(get_se
 
 @router.post("/attempts", response_model=AttemptOut, status_code=201)
 def create_attempt(body: AttemptCreate, db: Session = Depends(get_db)):
-    if not mission_service.get_mission(body.mission_id):
+    if not mission_service.get_mission(body.mission_id) and body.mission_id not in MISSION_INDEX:
         return error(404, "MISSION_NOT_FOUND", "Unknown mission")
     try:
         attempt = MissionAttempt(anonymous_client_id=body.anonymous_client_id, mission_id=body.mission_id)
@@ -100,7 +102,8 @@ def complete_attempt(attempt_id: str, body: AttemptComplete, db: Session = Depen
     if attempt is None:
         return error(404, "ATTEMPT_NOT_FOUND", "Unknown attempt")
     found = mission_service.get_mission(attempt.mission_id)
-    assert found is not None
+    if found is None:
+        return _complete_guide_attempt(attempt, body, db)
 
     # Never trust a client "success" flag: re-evaluate the submitted circuit here.
     result = circuit_service.evaluate(
@@ -172,3 +175,76 @@ async def voice_session(request: Request, settings: Settings = Depends(get_setti
         languages=settings.languages,
         max_session_seconds=settings.voice_max_session_seconds,
     )
+
+
+def _complete_guide_attempt(attempt: MissionAttempt, body: AttemptComplete, db: Session):
+    """Circuit Workshop / History / Geography missions: re-verify on the server before storing completion."""
+    lesson_mission = MISSION_INDEX.get(attempt.mission_id)
+    if lesson_mission is None:
+        return error(404, "MISSION_NOT_FOUND", "Unknown mission")
+    _, mission = lesson_mission
+    reasons: list[str] = []
+
+    experiment_success = True
+    if attempt.mission_id in workshop_solver.MISSION_PARTS:
+        parts = workshop_solver.build_parts(attempt.mission_id, body.workshop.parts if body.workshop else [])
+        if parts is None:
+            return error(422, "INVALID_REQUEST", "Invalid component settings")
+        wires = [(a, b) for a, b in (body.workshop.wires if body.workshop else [])]
+        experiment_success, reason = workshop_solver.check(attempt.mission_id, parts, wires, body.workshop.observations if body.workshop else {})
+        if not experiment_success:
+            reasons.append(reason)
+    else:
+        visited = set(body.guide.visited if body.guide else [])
+        missing = [v for v in mission.required_visits if v not in visited]
+        experiment_success = not missing
+        if missing:
+            reasons.append("missing_visits")
+
+    # Re-evaluate the explanation on the server with the same deterministic rubric.
+    level = None
+    if body.explanation_text:
+        fb = guide_service.evaluate(guide_service.GuideRequest(mission_id=attempt.mission_id, student_text=body.explanation_text))
+        level = fb.understanding if fb else None
+    if level is None:
+        reasons.append("explanation_not_reviewed")
+
+    completed = experiment_success
+    attempt.experiment_success = experiment_success
+    attempt.understanding_level = level
+    attempt.identified_concept = body.identified_concept
+    attempt.explanation_text = (body.explanation_text or None) and body.explanation_text[:2000]
+    if completed:
+        attempt.completed_at = datetime.now(timezone.utc)
+    try:
+        db.commit()
+    except SQLAlchemyError:
+        db.rollback()
+        return error(503, "STORAGE_UNAVAILABLE", "Progress could not be saved right now")
+    return AttemptResult(
+        attempt_id=attempt.id, mission_id=attempt.mission_id, experiment_success=experiment_success,
+        completed=completed, reason="ok" if completed else ",".join(reasons),
+    )
+
+
+@router.get("/subjects")
+def subjects() -> list[dict]:
+    return SUBJECTS
+
+
+@router.get("/content/{lesson_id}")
+def content(lesson_id: str):
+    lesson = LESSONS.get(lesson_id)
+    if not lesson:
+        return error(404, "CONTENT_NOT_FOUND", "Unknown lesson")
+    data = lesson.model_dump()
+    data["missions"] = [{"id": m.id, "title": m.title, "prompt": m.prompt, "objective": m.objective, "required_visits": m.required_visits} for m in lesson.missions]
+    return data
+
+
+@router.post("/guide/feedback", response_model=guide_service.GuideFeedback)
+def guide_feedback(body: guide_service.GuideRequest):
+    fb = guide_service.evaluate(body)
+    if fb is None:
+        return error(404, "MISSION_NOT_FOUND", "Unknown mission")
+    return fb

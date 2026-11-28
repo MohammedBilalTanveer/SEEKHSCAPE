@@ -1,0 +1,31 @@
+import { render, screen } from "@testing-library/react";
+import { MemoryRouter } from "react-router-dom";
+import { describe, expect, it } from "vitest";
+import PlatformHome from "../pages/PlatformHome";
+import SubjectHub from "../pages/SubjectHub";
+import { availableTopics, SUBJECTS } from "../features/subjects/registry";
+import { BRAND } from "../config/brand";
+
+describe("subject platform", () => {
+  it("home shows the brand from central config and every subject", () => {
+    render(<MemoryRouter><PlatformHome /></MemoryRouter>);
+    expect(screen.getAllByText(BRAND.name).length).toBeGreaterThan(0);
+    for (const s of SUBJECTS) expect(screen.getAllByText(s.title).length).toBeGreaterThan(0);
+  });
+
+  it("available topics link to routes; coming-next topics are not links", () => {
+    render(<MemoryRouter><SubjectHub subjectId="science" /></MemoryRouter>);
+    expect(screen.getByRole("link", { name: /Electricity Lab/ })).toHaveAttribute("href", "/science/electricity");
+    expect(screen.getByRole("link", { name: /Circuit Workshop/ })).toHaveAttribute("href", "/science/circuit-workshop");
+    expect(screen.queryByRole("link", { name: /Physics Stations/ })).toBeNull();
+    expect(screen.getByText("Physics Stations").closest("[aria-disabled]")).not.toBeNull();
+  });
+
+  it("every available topic has a route, objectives and a tested language", () => {
+    for (const { topic } of availableTopics()) {
+      expect(topic.route).toBeTruthy();
+      expect(topic.objectives.length).toBeGreaterThan(0);
+      expect(topic.languages).toEqual(["en"]); // Hindi/Kannada are not advertised until tested
+    }
+  });
+});

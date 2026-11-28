@@ -3,6 +3,7 @@
  * Temporary stand-ins until Blender-baked GLB assets replace the procedural scene.
  */
 import * as THREE from "three";
+import { BRAND } from "../../config/brand";
 
 const cache = new Map<string, THREE.Texture>();
 
@@ -107,7 +108,7 @@ export const matTexture = () =>
     }
     ctx.fillStyle = "rgba(191,219,254,0.55)";
     ctx.font = "bold 14px sans-serif";
-    ctx.fillText("SEEKHSCAPE  ELECTRICITY BENCH  -  LOW VOLTAGE ONLY", 14, 244);
+    ctx.fillText(`${BRAND.name.toUpperCase()}  ELECTRICITY BENCH  -  LOW VOLTAGE ONLY`, 14, 244);
   });
 
 export const batteryLabel = () =>

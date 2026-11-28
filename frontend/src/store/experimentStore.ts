@@ -4,6 +4,7 @@ import type { Mission, PublicConfig, TutorFeedback, Understanding } from "../api
 import { addWire, evaluateCircuit, isExperimentSuccess, removeWire } from "../features/circuit/circuitEngine";
 import type { CircuitResult, TerminalId, Wire } from "../features/circuit/circuitTypes";
 import type { VoiceState } from "../features/voice/voiceTypes";
+import { useVoiceConfig } from "../features/voice/voiceConfig";
 
 export type Phase = "landing" | "briefing" | "experiment" | "complete";
 type LoadStatus = "loading" | "ready" | "error";
@@ -138,6 +139,7 @@ export const useExperimentStore = create<ExperimentState>((set, get) => ({
     try {
       const [config, missions] = await Promise.all([api.publicConfig(), api.missions()]);
       set({ config, missions, loadStatus: "ready" });
+      useVoiceConfig.setState({ config, status: "ready" });
     } catch {
       set({ loadStatus: "error" });
       return;

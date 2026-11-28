@@ -1,0 +1,20 @@
+"""Subject / topic registry (mirrors frontend/src/features/subjects/registry.ts statuses)."""
+
+SUBJECTS: list[dict] = [
+    {"id": "science", "title": "Science", "topics": [
+        {"id": "electricity", "status": "available", "missions": ["electricity_01", "electricity_02", "electricity_03"]},
+        {"id": "circuit-workshop", "status": "available", "lesson": "science-circuit-workshop"},
+        {"id": "breadboard", "status": "coming_next"},
+        {"id": "physics", "status": "coming_next"},
+        {"id": "chemistry", "status": "coming_next"},
+        {"id": "biology", "status": "coming_next"},
+    ]},
+    {"id": "history", "title": "History", "topics": [
+        {"id": "india", "status": "available", "lesson": "history-india-indus"},
+        {"id": "ancient-egypt", "status": "available", "lesson": "history-ancient-egypt"},
+    ]},
+    {"id": "geography", "title": "Geography", "topics": [
+        {"id": "globe", "status": "available", "lesson": "geography-explorer"},
+        {"id": "terrain", "status": "coming_next"},
+    ]},
+]

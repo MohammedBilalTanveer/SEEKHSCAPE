@@ -1,0 +1,90 @@
+"""Typed content-pack schema. Every fact must cite at least one known source (validated at import)."""
+from typing import Literal
+
+from pydantic import BaseModel, Field, model_validator
+
+FactStatus = Literal["evidence", "interpretation", "debated", "reconstruction", "approximate"]
+Verification = Literal["page read", "search snippet - check before publishing", "dataset licence read", "standard reference - check"]
+
+
+class Source(BaseModel):
+    id: str
+    title: str
+    publisher: str
+    url: str
+    accessed: str = "2026-11-29"
+    verification: Verification
+
+
+class Fact(BaseModel):
+    id: str
+    text: str
+    status: FactStatus
+    sources: list[str] = Field(min_length=1)
+
+
+class Idea(BaseModel):
+    id: str
+    label: str
+    patterns: list[str]
+    #: how many distinct patterns must match (for list-style ideas such as naming continents)
+    min_matches: int = 1
+
+
+class MisconceptionRule(BaseModel):
+    id: str
+    patterns: list[str]
+    response: str
+
+
+class GuideMission(BaseModel):
+    id: str
+    title: str
+    objective: str
+    prompt: str
+    ideas: list[Idea]
+    required: int
+    misconceptions: list[MisconceptionRule] = []
+    follow_ups: dict[str, str] = {}
+    #: scene items the student must visit before completion (checked on /complete)
+    required_visits: list[str] = []
+    #: facts the feedback cites
+    fact_ids: list[str] = []
+    praise: str
+
+    @model_validator(mode="after")
+    def _check(self):
+        if not 1 <= self.required <= len(self.ideas):
+            raise ValueError(f"{self.id}: required must be within 1..{len(self.ideas)}")
+        missing = set(self.follow_ups) - {i.id for i in self.ideas}
+        if missing:
+            raise ValueError(f"{self.id}: follow_ups reference unknown ideas {missing}")
+        return self
+
+
+class Lesson(BaseModel):
+    id: str
+    subject: Literal["science", "history", "geography"]
+    topic: str
+    title: str
+    grades: str
+    briefing: str
+    status: Literal["draft", "reviewed", "published"] = "reviewed"
+    language: Literal["en"] = "en"
+    facts: list[Fact]
+    missions: list[GuideMission]
+    sources: list[Source]
+
+    @model_validator(mode="after")
+    def _refs(self):
+        known = {s.id for s in self.sources}
+        facts = {f.id for f in self.facts}
+        for f in self.facts:
+            bad = set(f.sources) - known
+            if bad:
+                raise ValueError(f"{self.id}/{f.id}: unknown source ids {bad}")
+        for m in self.missions:
+            bad = set(m.fact_ids) - facts
+            if bad:
+                raise ValueError(f"{self.id}/{m.id}: unknown fact ids {bad}")
+        return self

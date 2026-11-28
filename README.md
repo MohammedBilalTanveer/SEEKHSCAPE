@@ -24,7 +24,22 @@ SEEKHSCAPE gives students a practice lab they can open in a browser:
 
 It is a practice and concept-understanding companion. It does not replace teachers or physical labs.
 
-## What works in this prototype
+## Learning worlds
+
+The home page (`/`) offers three worlds. Each topic is labelled **Available** or **Coming next**; unfinished topics are not clickable. Every world is lazily loaded.
+
+| Route | World | What you do | Status |
+|---|---|---|---|
+| `/science/electricity` | **Electricity Lab** (the main hackathon demo) | Wire a battery, knife switch and bulb; 3 missions | Available |
+| `/science/circuit-workshop` | **Circuit Workshop** | LED polarity, series vs parallel, Ohm's law with an ammeter and voltmeter, a rheostat dimmer, and a short-circuit hunt with a fuse; 5 missions | Available |
+| `/history/india` | **Indian History: Indus Valley** | Explore an evidence-labelled Harappan city (grid streets, covered drains, Great Bath, artefacts); timeline of later periods; 2 missions | Available |
+| `/history/ancient-egypt` | **Ancient Egypt** | Giza Plateau; a guided walk inside the Great Pyramid with a section map, "you are here", Next/Back, Return to entrance and quick checks; Nile seasons; evidence vs interpretation; 4 missions | Available |
+| `/geography/explorer` | **Earth Explorer** | A 3D globe drawn from Natural Earth data: countries, rivers, India's physical regions, monsoon winds, a continent quiz and a 2D map fallback; 4 missions | Available |
+| (cards) | Breadboard, Physics, Chemistry, Biology stations, Terrain view, later Indian history periods | | Coming next |
+
+Every mission follows the same voice-first loop: a spoken briefing (Chirag reads it aloud, with captions and a mute switch), exploring or experimenting, predicting, explaining by voice or typing, reviewing and editing the transcript, then feedback and Chirag's follow-up question. Simulation results always come from deterministic code. History and Geography feedback is grounded in reviewed facts, and each fact is labelled **Evidence / Interpretation / Debated / Reconstruction / Approximate**, with its source (see [`DATA_SOURCES.md`](DATA_SOURCES.md)). The server re-checks every mission completion.
+
+## What works in the Electricity Lab
 
 - **Modern 3D electricity lab** (React Three Fiber): workbench, shelves with glassware, windows, a whiteboard, soft daylight lighting. The room is procedural and loads from the bundle, with no runtime downloads.
 - **Interactive components**: a 6 V lab cell (+/− posts), a knife switch with an animated blade, and a bulb with a glass envelope, a filament that warms up, a glow and a point light.
@@ -118,9 +133,9 @@ These commands were run during the build. See [`docs/BUILD_PROGRESS.md`](docs/BU
 
 | Command | Result |
 |---|---|
-| `cd frontend && npm test` (Vitest) | 23 tests passed: circuit engine, store wiring/switch/completion rules, explanation input, voice not-configured |
+| `cd frontend && npm test` (Vitest) | 48 tests passed: circuit engine, store/completion rules, explanation input, voice not-configured, API base URL, workshop solver and missions, geography data (antimeridian, regions, Ganga), timeline order, pyramid route, asset manifest, platform registry |
 | `cd frontend && npm run build` | `tsc -b` strict typecheck and Vite production build succeed |
-| `cd backend && python -m pytest -q` | 35 tests passed: health, public config (no secrets), missions, circuit, tutor misconceptions, Gemini fallback (mocked), Wispr token service (mocked), attempts/progress |
+| `cd backend && python -m pytest -q` | 67 tests passed: health, public config (no secrets), missions, circuit, tutor misconceptions (including Hinglish), Gemini fallback (mocked), Wispr token service (mocked), CORS, attempts/progress, content integrity (every fact sourced), guide rubric tutor, workshop solver parity, and server re-verification with tamper tests |
 | `docker compose config` | valid |
 | `docker compose up --build -d` with no `.env` | both containers healthy; `/` serves SEEKHSCAPE; `/api/health` 200; `/api/voice/session` 503 `VOICE_API_NOT_CONFIGURED` |
 
@@ -133,6 +148,11 @@ Tests never call Wispr or Gemini; external HTTP is mocked.
 All 3D geometry and textures in this prototype are procedural and original: Three.js primitives and canvas-drawn textures. No third-party models, HDRIs or images are bundled. See [`ASSET_CREDITS.md`](ASSET_CREDITS.md). The code is MIT-licensed ([`LICENSE`](LICENSE)).
 
 ## Limitations and roadmap
+
+- All 3D is procedural: no Blender GLBs yet (see `frontend/src/features/assets/assetManifest.ts`). The pyramid, Indus city and Nile are schematic reconstructions, and region outlines on the globe are approximate.
+- Voice modes: Wispr desktop dictation still needs the on-device test; the browser-microphone mode has not been tested with a real microphone; direct Wispr API mode has not been tested live. Tutor responses are English only. Hindi and Hinglish misconception phrases are recognised in the Electricity Lab, but Hindi and Kannada are not advertised.
+- Facts marked "search snippet" in `DATA_SOURCES.md` need a human check before classroom use.
+
 
 **Current limitations**
 - The 3D room and components are procedural stand-ins for Blender GLB assets. The anchor-based layout (`frontend/src/features/circuit/layout.ts`) lets GLBs replace them without engine changes.

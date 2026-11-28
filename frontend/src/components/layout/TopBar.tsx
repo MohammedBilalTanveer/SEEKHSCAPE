@@ -1,16 +1,22 @@
-import { CheckCircle2, Crosshair, Zap } from "lucide-react";
+import { ArrowLeft, CheckCircle2, Crosshair, Zap } from "lucide-react";
+import { Link } from "react-router-dom";
+import { BRAND } from "../../config/brand";
+import { SpeechToggle } from "../platform/SpeechToggle";
 import { useExperimentStore } from "../../store/experimentStore";
 
 export function TopBar() {
   const { missions, missionId, progress, phase, startMission, resetView } = useExperimentStore();
   return (
     <header className="relative z-20 flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-slate-200/70 bg-white/85 px-4 py-2 backdrop-blur">
+      <Link to="/science" className="btn-ghost px-2" aria-label="Back to Science topics">
+        <ArrowLeft size={16} aria-hidden />
+      </Link>
       <div className="flex items-center gap-2">
         <span className="grid h-8 w-8 place-items-center rounded-lg bg-slate-900 text-amber-300" aria-hidden>
           <Zap size={18} />
         </span>
         <div className="leading-tight">
-          <p className="text-base font-extrabold text-slate-900">SEEKHSCAPE</p>
+          <p className="text-base font-extrabold text-slate-900">{BRAND.name}</p>
           <p className="text-[11px] text-slate-500">Electricity Lab</p>
         </div>
       </div>
@@ -31,11 +37,14 @@ export function TopBar() {
           ))}
         </nav>
       )}
-      {phase !== "landing" && (
-        <button className="btn-ghost ml-auto hidden lg:inline-flex" onClick={resetView}>
-          <Crosshair size={14} aria-hidden /> Reset view
-        </button>
-      )}
+      <div className="ml-auto flex items-center gap-1">
+        {phase !== "landing" && (
+          <button className="btn-ghost hidden lg:inline-flex" onClick={resetView}>
+            <Crosshair size={14} aria-hidden /> Reset view
+          </button>
+        )}
+        <SpeechToggle compact />
+      </div>
     </header>
   );
 }

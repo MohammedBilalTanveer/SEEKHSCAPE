@@ -5,9 +5,10 @@ import type { OrbitControls as OrbitControlsImpl } from "three-stdlib";
 import { useExperimentStore } from "../../store/experimentStore";
 
 /** Constrained orbit around the workbench: no panning, no flipping under the bench. */
-export function LabCamera() {
+export function LabCamera({ resetToken }: { resetToken?: number }) {
   const controls = useRef<OrbitControlsImpl>(null);
-  const token = useExperimentStore((s) => s.viewResetToken);
+  const storeToken = useExperimentStore((s) => s.viewResetToken);
+  const token = resetToken ?? storeToken;
   const { camera, size } = useThree();
   const narrow = size.width < size.height;
 

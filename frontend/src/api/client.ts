@@ -1,4 +1,4 @@
-import type { AttemptOut, AttemptResult, Mission, ProgressOut, PublicConfig, TutorFeedback, TutorRequest, VoiceSession, WireDTO } from "./types";
+import type { AttemptOut, AttemptResult, GuideFeedback, GuideRequest, Lesson, Mission, ProgressOut, PublicConfig, TutorFeedback, TutorRequest, VoiceSession, WireDTO } from "./types";
 
 /** Error carrying the backend's structured error code (never a stack trace). */
 export class ApiError extends Error {
@@ -59,8 +59,17 @@ export const api = {
   createAttempt: (anonymous_client_id: string, mission_id: string) => post<AttemptOut>("/attempts", { anonymous_client_id, mission_id }),
   completeAttempt: (
     attemptId: string,
-    body: { circuit: { wires: WireDTO[]; switch_on: boolean }; explanation_text?: string; understanding_level?: string | null; identified_concept?: string | null },
+    body: {
+      circuit: { wires: WireDTO[]; switch_on: boolean };
+      workshop?: unknown;
+      guide?: { visited: string[] };
+      explanation_text?: string;
+      understanding_level?: string | null;
+      identified_concept?: string | null;
+    },
   ) => post<AttemptResult>(`/attempts/${encodeURIComponent(attemptId)}/complete`, body),
   progress: (clientId: string) => request<ProgressOut>(`/progress/${encodeURIComponent(clientId)}`),
   voiceSession: () => post<VoiceSession>("/voice/session"),
+  guideFeedback: (body: GuideRequest) => post<GuideFeedback>("/guide/feedback", body),
+  lesson: (lessonId: string) => request<Lesson>(`/content/${encodeURIComponent(lessonId)}`, undefined, 75000),
 };

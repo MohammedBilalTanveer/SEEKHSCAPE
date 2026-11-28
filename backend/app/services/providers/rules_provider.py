@@ -13,14 +13,16 @@ from app.services.providers.base import TutorProvider
 MISCONCEPTION_RULES: list[tuple[str, list[str], str, str]] = [
     (
         "one_wire_enough",
-        [r"\b(?:one|single|a) wire is enough\b", r"\b(?:only|just) (?:one|a single) wire\b", r"\bonly need (?:one|a) wire\b"],
+        [r"\b(?:one|single|a) wire is enough\b", r"\b(?:only|just) (?:one|a single) wire\b", r"\bonly need (?:one|a) wire\b",
+         r"\bek (?:hi )?wire (?:kaafi|kafi)", r"\bek wire se (?:hi )?(?:jal|glow)"],
         "The battery provides the push (potential difference), but one wire is not enough. "
         "Current needs a complete path that leaves the battery and comes back to it.",
         "Trace a path from the + terminal all the way back to the - terminal. How many wires does it take?",
     ),
     (
         "current_used_up",
-        [r"used up", r"uses up", r"use up", r"consum\w* (?:the |all )?current", r"current (?:is |gets )?(?:lost|finished)"],
+        [r"used up", r"uses up", r"use up", r"consum\w* (?:the |all )?current", r"current (?:is |gets )?(?:lost|finished)",
+         r"current (?:khatam|kha (?:jata|leta|jaata)|use ho ja)", r"bulb (?:saara |sara )?current (?:kha|le) (?:leta|jata)"],
         "The bulb transfers electrical energy into light and heat, but the current is not used up. "
         "The same current flows all the way round the loop and back to the battery.",
         "If current were used up, what would happen in the wire after the bulb? Let's trace the complete loop.",
@@ -31,6 +33,7 @@ MISCONCEPTION_RULES: list[tuple[str, list[str], str, str]] = [
             r"switch (?:is|was) (?:only |just )?(?:decoration|decorative|useless|not needed|pointless)",
             r"switch (?:does nothing|doesn't (?:do|matter)|does not (?:do anything|matter))",
             r"don'?t need (?:the|a) switch",
+            r"switch (?:ka koi kaam nahi|bekaa?r|faltu|ki zaroorat nahi)",
         ],
         "The switch is not decoration. When it is open it makes a gap in the path, so current cannot flow.",
         "Try opening and closing the switch. What changes in the circuit and in the bulb?",
@@ -42,6 +45,7 @@ MISCONCEPTION_RULES: list[tuple[str, list[str], str, str]] = [
             r"still glow\w* (?:if|when|with|even)",
             r"(?:disconnect|remove|unplug)\w* .{0,30}(?:still|will) glow",
             r"doesn'?t need (?:a )?(?:complete|closed|full) (?:path|circuit|loop)",
+            r"wire (?:nikal|hata).{0,30}(?:bhi|phir bhi) (?:jalega|glow kare)",
         ],
         "A bulb cannot glow when one wire is disconnected, because the circuit becomes open and current stops everywhere in the loop.",
         "Try disconnecting one side and observe what happens. What does that tell you about the path?",
@@ -52,9 +56,9 @@ CONCEPT_PATTERNS: dict[str, list[str]] = {
     "closed_circuit": [
         r"complete (?:path|circuit|loop)", r"closed (?:path|circuit|loop)", r"full (?:path|loop|circle|circuit)",
         r"\bloop\b", r"round (?:the|a) (?:circuit|loop)", r"back to the (?:battery|negative|- terminal)",
-        r"poora rasta", r"band circuit",
+        r"poora rasta", r"pura rasta", r"band circuit", r"poora loop",
     ],
-    "current_flow": [r"\bcurrent\b", r"\belectrons?\b", r"\bcharges?\b", r"\bflows?\b", r"\bflowing\b"],
+    "current_flow": [r"\bcurrent\b", r"\belectrons?\b", r"\bcharges?\b", r"\bflows?\b", r"\bflowing\b", r"\bbeh(?:ta|ti)\b", r"\bbahta\b"],
     "switch_role": [
         r"switch .{0,40}(?:open|close|closed|break|gap|on|off)",
         r"(?:open|close|closed|break|gap) .{0,30}switch",

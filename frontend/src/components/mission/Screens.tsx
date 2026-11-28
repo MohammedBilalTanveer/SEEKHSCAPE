@@ -1,6 +1,9 @@
 import { ArrowRight, CheckCircle2, CloudOff, FlaskConical, Mic, RefreshCw, Sparkles } from "lucide-react";
 import type { Understanding } from "../../api/types";
 import { IS_REMOTE_API } from "../../api/client";
+import { useEffect } from "react";
+import { speak } from "../../features/voice/speech";
+import { BRAND } from "../../config/brand";
 import { useExperimentStore } from "../../store/experimentStore";
 
 export const UNDERSTANDING_TEXT: Record<Understanding, string> = {
@@ -15,8 +18,8 @@ export function LandingScreen() {
     <div className="fixed inset-0 z-40 grid place-items-center overflow-y-auto bg-gradient-to-b from-slate-900/40 via-slate-900/30 to-slate-900/60 p-4">
       <div className="w-full max-w-xl rounded-2xl bg-white/90 p-6 shadow-2xl backdrop-blur-md sm:p-8">
         <p className="text-sm font-semibold uppercase tracking-widest text-blue-700">Voice-first 3D science lab</p>
-        <h1 className="mt-1 text-4xl font-extrabold text-slate-900">SEEKHSCAPE</h1>
-        <p className="mt-1 text-lg font-medium text-slate-700">Speak. Experiment. Discover.</p>
+        <h1 className="mt-1 text-4xl font-extrabold text-slate-900">{BRAND.name}</h1>
+        <p className="mt-1 text-lg font-medium text-slate-700">{BRAND.labTagline}</p>
         <ul className="mt-5 space-y-2 text-sm text-slate-700">
           <li className="flex gap-2"><FlaskConical size={18} className="shrink-0 text-blue-600" aria-hidden /> Build real circuits on a 3D lab bench: battery, switch, bulb and wires.</li>
           <li className="flex gap-2"><Mic size={18} className="shrink-0 text-blue-600" aria-hidden /> Explain your thinking by voice (Wispr Flow dictation) or by typing.</li>
@@ -53,6 +56,10 @@ export function LandingScreen() {
 export function MissionBriefing() {
   const { missions, missionId, beginExperiment } = useExperimentStore();
   const mission = missions.find((m) => m.id === missionId);
+  // Spoken mission briefing (shown as text too).
+  useEffect(() => {
+    if (mission) speak(`Mission ${mission.order}: ${mission.title}. ${mission.intro_text}`);
+  }, [mission]);
   if (!mission) return null;
   return (
     <div className="fixed inset-0 z-40 grid place-items-center overflow-y-auto bg-slate-900/30 p-4" role="dialog" aria-modal="true" aria-labelledby="briefing-title">

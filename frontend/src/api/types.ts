@@ -86,3 +86,49 @@ export interface VoiceSession {
   languages: string[];
   max_session_seconds: number;
 }
+
+/** Shared rubric-based tutor used by the Circuit Workshop, History and Geography modules. */
+export interface GuideRequest {
+  mission_id: string;
+  student_text: string;
+  language?: "en";
+  /** Deterministic scene/simulation state (never decided by AI). */
+  context?: Record<string, unknown>;
+}
+
+export interface SourceRef {
+  id: string;
+  title: string;
+  publisher: string;
+  url: string;
+}
+
+export interface GuideFeedback {
+  message: string;
+  understanding: Understanding;
+  matched_ideas: string[];
+  missing_ideas: string[];
+  misconception: string | null;
+  follow_up: string | null;
+  provider: string;
+  sources: SourceRef[];
+}
+
+export interface LessonFact {
+  id: string;
+  text: string;
+  status: "evidence" | "interpretation" | "debated" | "reconstruction" | "approximate";
+  sources: string[];
+}
+
+export interface Lesson {
+  id: string;
+  subject: string;
+  topic: string;
+  title: string;
+  grades: string;
+  briefing: string;
+  facts: LessonFact[];
+  missions: { id: string; title: string; prompt: string; objective: string; required_visits: string[] }[];
+  sources: (SourceRef & { accessed: string; verification: string })[];
+}

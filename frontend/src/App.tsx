@@ -5,6 +5,7 @@ import { CircuitDiagram } from "./components/mission/CircuitDiagram";
 import { MissionPanel } from "./components/mission/MissionPanel";
 import { LandingScreen, MissionBriefing, MissionComplete } from "./components/mission/Screens";
 import { useExperimentStore } from "./store/experimentStore";
+import { pageTitle } from "./config/brand";
 
 // The 3D lab (three.js + R3F) is lazy-loaded so the shell and API calls start immediately.
 const LabCanvas = lazy(() => import("./components/lab/LabCanvas").then((m) => ({ default: m.LabCanvas })));
@@ -27,6 +28,7 @@ export default function App() {
 
   useEffect(() => {
     void loadInitial();
+    document.title = pageTitle("Electricity Lab");
   }, [loadInitial]);
 
   const inLab = phase !== "landing";
