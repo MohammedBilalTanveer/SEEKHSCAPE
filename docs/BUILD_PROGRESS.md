@@ -237,3 +237,49 @@ Specification: `SEEKHSCAPE_FURTHER_IMPROVEMENTS.md` (owner-supplied).
   - Hindi and Kannada tutor responses (after testing);
   - a Gemini adapter for the guide tutor;
   - a browser-speech test with a real microphone.
+
+## Stage 16: Visual realism and world upgrade (2026-11-29)
+
+Specification: `SEEKHSCAPE_VISUAL_REALISM_AND_WORLD_UPGRADE.md` (owner-supplied).
+
+### Baseline before changes (verified)
+- `npx vitest run`: 48 passed. `pytest -q`: 67 passed. `npm run build`: success.
+- All 3D was procedural with canvas textures. No GLBs, no HDRI and no elevation data.
+- Mohenjo-daro was presented as a generic "Indus city". Geography had no terrain.
+
+### Task table
+
+| Task | Priority | Status | Files | Evidence | Known limitations |
+|---|---|---|---|---|---|
+| UI foundation: shared world shell (mission chips, progress, floating toolbar, collapsible mission rail, Chirag drawer, bottom voice dock), design tokens per world | 1 | **Tested** | `components/world/WorldShell.tsx`, `CompanionKit.tsx`, `MissionOutcome.tsx`, `styles/index.css`, `tailwind.config.js` | Browser: Geography, Egypt and India all run in the shell. The voice dock starts minimised on short screens (found in QA at 800x600) | Electricity Lab and Circuit Workshop keep their own layouts (deliberately unchanged); the home page was not redesigned |
+| Asset pipeline: CC0 PBR textures + HDRI, real-scale UVs | 1 | **Tested** | `tools/assets/fetch_polyhaven.py`, `public/assets/textures/*`, `public/assets/hdri/*`, `components/world/realism.tsx` | 9 texture sets + 1 HDRI bundled (about 14 MB) with a manifest. Fixed a texture re-clone on every render (array literal as a memo dependency) | **No GLB models** (Blender not installed); see `docs/BLENDER_ASSET_BRIEF.md` |
+| Egypt exterior: Giza on real terrain, published coordinates, Today vs Old Kingdom | 2 | **Tested** | `features/history/egypt/giza.ts`, `components/history/GizaWorld.tsx`, `pages/AncientEgyptPage.tsx` | Unit tests (layout, round trip, footprint levelling, no capstone, today/old features). Browser: both views, site focus, viewpoints, north arrow and 100 m scale bar | Causeway bearing, mastaba fields, temples and the Lost City outline are approximate; the Sphinx is block massing |
+| Egypt interior: solid textured slabs (no BackSide), passages cut around chambers, materials mission, void overlay, arrow-key walking | 2 | **Tested** | `EgyptScenes.tsx`, `pyramidData.ts` (`openIntervals`) | Browser: descending passage, Grand Gallery corbels, King's Chamber (granite, coffer). The tests found a real bug: the antechamber passage sat 0.4 m below the chamber floor, so it was never cut; fixed by checking the full passage height | Doorways are on the chamber centre line (schematic); lighting is a stated modern visualisation light |
+| Egypt timeline and Nile cross-section | 2 | **Tested** (timeline order test) / **Implemented** (section SVG) | `giza.ts` (`EGYPT_TIMELINE`), page | Unit test | Conventional chronology, approximate |
+| Mohenjo-daro / Dholavira separation | 3 | **Tested** | backend `lessons.py`, `lessons_india.py`; `features/history/india/sites.ts` | Backend tests: separate lessons/sites, Dholavira "Great Bath" misconception. Frontend: separate site ids/lessons | |
+| Dholavira scene (stone zones, streams, check dams, reservoirs, monsoon/dry) | 3 | **Tested** | `components/history/SiteScenes.tsx`, `pages/IndiaHistoryPage.tsx` | Layout test (castle south, bailey west, ground between, lower town east); browser: season toggle drains/fills the reservoirs and records visits | Reservoir positions differ between sources (labelled); water levels are illustrative |
+| Sanchi scene (Ashoka / Shunga / Satavahana phases) | 3 | **Tested** | `SiteScenes.tsx`, `sites.ts` | Phase test; browser: brick dome with today's outline for scale, stone dome with medhi, vedika, harmika, four toranas, pillar stump | Carvings not reproduced; medhi height and railing radius approximate |
+| Mohenjo-daro realism | 3 | **Tested** (browser) | `IndusScene.tsx` | CC0 brick at a 2 m tile scale, HDRI light | |
+| Multi-track site timeline | 3 | **Tested** | `sites.ts` (`SITE_TIMELINE`), India page | Test: Sanchi is more than 1,500 years after the Harappan bands; Dholavira marked debated | |
+| Geography terrain engine (India, Himalaya, Western Ghats), profiles, NE2 globe imagery | 4 | **Tested** | `tools/geodata/build_terrain.py`, `features/geography/terrain.ts`, `components/geography/TerrainScene.tsx`, `Globe.tsx`, `GeographyPage.tsx` | Sampling and km/m profile tests; browser: terrain view, Himalaya transect chart (0-5,882 m over 667 km), `geo_profile` mission completed and **saved on the server** | Resampled grids (6.5 km / 3 km / 3.4 km); surface model; datum not stated |
+| Visit events and server validation | 5 | **Tested** | `routes.py` `POST /api/attempts/{id}/events`, `AttemptEvent`, `LessonKit.useGuideMission` | Backend tests (unknown visit 422, idempotent, event-based completion, electricity rejected). Browser QA found that visits from another mission (terrain while on the Ganga mission) were sent and rejected; the client now only reports ids the mission knows | Visits are still client-initiated; the server only accepts known ids |
+| Voice-first in every world | 5 | **Tested** (typed path), **Implemented** (dictation/TTS in the new worlds) | `CompanionKit.tsx` | Browser: typed answer -> rubric feedback "Understood" -> server-verified save on Geography | Wispr desktop dictation still needs the on-device test |
+| Provenance (fact status `unknown`, confidence, reconstruction notes, `last_reviewed`, site, period) | 5 | **Tested** | `content/schema.py`, `LessonKit.tsx` | Backend content tests; fact cards show confidence and model notes | |
+| Home page redesign with "Continue learning" | - | **Not started** | | | Registry and hub cards are updated (terrain is now Available, India shows three sites) |
+
+### Commands and results
+| Command | Result |
+|---|---|
+| `npx tsc -b` | clean |
+| `npx vitest run` | **61 passed** (8 files; 13 new in `features/history/worlds.test.ts`) |
+| `npm run build` | success; per-world chunks (Egypt 31 KB, India 32 KB, Geography 246 KB including map data); `public/assets` about 17 MB |
+| `pytest -q` | **79 passed** (12 new) |
+
+Screenshots from browser QA (800x600) are in `docs/screenshots/` (`egypt-*`, `india-*`, `geography-*`).
+| `docker compose up --build` (no `.env`) | **Not re-run in Stage 16.** Docker Desktop was started but its Linux engine did not come up within about 10 minutes (`dockerDesktopLinuxEngine` pipe missing). The Dockerfiles and compose file were not changed in this stage; the new assets are static files under `frontend/public`, which the web image copies with the build. Re-run before the demo |
+
+### Known limitations after Stage 16
+- No GLB models (see `docs/BLENDER_ASSET_BRIEF.md`). The home page was not redesigned.
+- Wispr desktop dictation still needs the on-device test; browser speech and TTS were not tested with real audio.
+- Docker was not re-verified in this stage (see above).
+- The scenes were checked at 800x600 in the in-app browser. No mobile device test and no frame-rate measurement were done.

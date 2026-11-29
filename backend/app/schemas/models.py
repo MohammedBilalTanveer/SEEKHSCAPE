@@ -101,6 +101,18 @@ class AttemptComplete(BaseModel):
     identified_concept: str | None = Field(default=None, max_length=64)
 
 
+class AttemptEventIn(BaseModel):
+    kind: Literal["visit"] = "visit"
+    target: str = Field(min_length=1, max_length=64)
+
+
+class AttemptEventOut(BaseModel):
+    attempt_id: str
+    target: str
+    recorded: bool
+    visited: list[str]
+
+
 class AttemptResult(BaseModel):
     attempt_id: str
     mission_id: str

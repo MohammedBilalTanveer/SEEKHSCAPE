@@ -10,10 +10,12 @@ from sqlalchemy.orm import Session
 
 from app.core.config import Settings, get_settings
 from app.db.database import get_db
-from app.db.models import MissionAttempt
+from app.db.models import AttemptEvent, MissionAttempt
 from app.schemas.models import (
     AttemptComplete,
     AttemptCreate,
+    AttemptEventIn,
+    AttemptEventOut,
     AttemptOut,
     AttemptResult,
     Mission,
@@ -195,7 +197,16 @@ def _complete_guide_attempt(attempt: MissionAttempt, body: AttemptComplete, db: 
         if not experiment_success:
             reasons.append(reason)
     else:
-        visited = set(body.guide.visited if body.guide else [])
+        allowed = set(mission.required_visits) | set(mission.allowed_visits)
+        claimed = set(body.guide.visited if body.guide else [])
+        unknown = claimed - allowed
+        if unknown:
+            return error(422, "UNKNOWN_VISIT", "The completion included scene locations that do not belong to this mission")
+        try:
+            recorded = {e.target for e in db.scalars(select(AttemptEvent).where(AttemptEvent.attempt_id == attempt.id)).all()}
+        except SQLAlchemyError:
+            recorded = set()
+        visited = claimed | recorded
         missing = [v for v in mission.required_visits if v not in visited]
         experiment_success = not missing
         if missing:
@@ -238,7 +249,10 @@ def content(lesson_id: str):
     if not lesson:
         return error(404, "CONTENT_NOT_FOUND", "Unknown lesson")
     data = lesson.model_dump()
-    data["missions"] = [{"id": m.id, "title": m.title, "prompt": m.prompt, "objective": m.objective, "required_visits": m.required_visits} for m in lesson.missions]
+    data["missions"] = [
+        {"id": m.id, "title": m.title, "prompt": m.prompt, "objective": m.objective, "required_visits": m.required_visits, "allowed_visits": m.allowed_visits}
+        for m in lesson.missions
+    ]
     return data
 
 
@@ -248,3 +262,31 @@ def guide_feedback(body: guide_service.GuideRequest):
     if fb is None:
         return error(404, "MISSION_NOT_FOUND", "Unknown mission")
     return fb
+
+
+@router.post("/attempts/{attempt_id}/events", response_model=AttemptEventOut)
+def record_event(attempt_id: str, body: AttemptEventIn, db: Session = Depends(get_db)):
+    """Record a scene visit for a guide mission. Only ids defined for the mission are accepted."""
+    try:
+        attempt = db.get(MissionAttempt, attempt_id)
+    except SQLAlchemyError:
+        return error(503, "STORAGE_UNAVAILABLE", "Progress could not be loaded right now")
+    if attempt is None:
+        return error(404, "ATTEMPT_NOT_FOUND", "Unknown attempt")
+    found = MISSION_INDEX.get(attempt.mission_id)
+    if found is None:
+        return error(422, "NOT_A_GUIDE_MISSION", "Events are only recorded for exploration missions")
+    _, mission = found
+    if body.target not in set(mission.required_visits) | set(mission.allowed_visits):
+        return error(422, "UNKNOWN_VISIT", "That location does not belong to this mission")
+    try:
+        existing = {e.target for e in db.scalars(select(AttemptEvent).where(AttemptEvent.attempt_id == attempt_id)).all()}
+        recorded = body.target not in existing
+        if recorded:
+            db.add(AttemptEvent(attempt_id=attempt_id, kind=body.kind, target=body.target))
+            db.commit()
+            existing.add(body.target)
+    except SQLAlchemyError:
+        db.rollback()
+        return error(503, "STORAGE_UNAVAILABLE", "Progress could not be saved right now")
+    return AttemptEventOut(attempt_id=attempt_id, target=body.target, recorded=recorded, visited=sorted(existing))

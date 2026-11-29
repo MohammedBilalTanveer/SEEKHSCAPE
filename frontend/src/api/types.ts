@@ -117,7 +117,9 @@ export interface GuideFeedback {
 export interface LessonFact {
   id: string;
   text: string;
-  status: "evidence" | "interpretation" | "debated" | "reconstruction" | "approximate";
+  status: "evidence" | "interpretation" | "debated" | "reconstruction" | "approximate" | "unknown";
+  confidence?: "high" | "medium" | "low" | null;
+  reconstruction_notes?: string | null;
   sources: string[];
 }
 
@@ -129,6 +131,7 @@ export interface Lesson {
   grades: string;
   briefing: string;
   facts: LessonFact[];
-  missions: { id: string; title: string; prompt: string; objective: string; required_visits: string[] }[];
+  missions: { id: string; title: string; prompt: string; objective: string; required_visits: string[]; allowed_visits?: string[] }[];
+  site?: string | null;
   sources: (SourceRef & { accessed: string; verification: string })[];
 }

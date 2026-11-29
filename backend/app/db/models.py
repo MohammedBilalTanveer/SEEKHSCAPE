@@ -11,6 +11,19 @@ def _now() -> datetime:
     return datetime.now(timezone.utc)
 
 
+class AttemptEvent(Base):
+    """A scene interaction reported during an attempt (e.g. a visited station). Only ids allowed for the
+    attempt's mission are stored; anything else is rejected by the API."""
+
+    __tablename__ = "attempt_events"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=lambda: str(uuid.uuid4()))
+    attempt_id: Mapped[str] = mapped_column(String(36), index=True)
+    kind: Mapped[str] = mapped_column(String(16))
+    target: Mapped[str] = mapped_column(String(64))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
+
+
 class MissionAttempt(Base):
     """Anonymous prototype progress. No names, schools, emails or locations."""
 

@@ -18,6 +18,19 @@ Research date for every entry: **2026-11-29**. The authoritative list, with fact
 
 The bundled file is `frontend/src/content/geography/naturalEarth.json` (about 219 KB). The app makes no runtime map-tile or API requests. This is an educational map, not survey-grade or navigation-grade.
 
+## Elevation and imagery (Stage 16)
+
+| Dataset | Provider | Licence | Resolution used | Transformations |
+|---|---|---|---|---|
+| Terrain Tiles (terrarium PNG) | Tilezen/Mapzen on AWS Open Data (registry.opendata.aws/terrain-tiles), accessed 2026-11-29 | Open; attribution required: SRTM and GMTED2010 (USGS), ETOPO1 (NOAA) | India z6 (~6.5 km grid, 512 x 512), Himalaya z7 (~3 km, 640 x 352), Western Ghats z7 (~3.4 km, 256 x 416), Giza z14 (~28 m, 104 x 84) | Decoded (R*256 + G + B/256 - 32768), bilinearly resampled to an equirectangular lat/lon grid, stored as int16 metres, row 0 = north. Script: `tools/geodata/build_terrain.py`; metadata (bounds, min/max, spacing, limitations, attribution) in each `.json` |
+| Natural Earth II with Shaded Relief and Water, 1:50m | Natural Earth | Public domain | 4096 px globe texture; regional crops for terrain draping | Resized/cropped only |
+
+**Limitations shown in the app:**
+- The elevation is a surface model: it can include vegetation and buildings. At Giza it includes the pyramids themselves, so their footprints are levelled before the 3D pyramids are placed (`gizaGround` in `features/history/egypt/giza.ts`, tested).
+- The data is resampled, so individual peaks are smoothed. The highest Himalayan cell is 7,976 m, not Everest's 8,849 m.
+- The vertical datum is not stated by the tile service. The data is not survey or navigation grade.
+- Terrain views state their vertical exaggeration (India 25x, Himalaya 6x, Western Ghats 15x by default, adjustable 1-40x). Profile charts give distance in km (haversine) and height in metres, with the chart's own exaggeration stated.
+
 ## Geography facts
 
 | Source | Publisher | Verification |
@@ -53,9 +66,23 @@ The NCERT web pages could not be opened (SSL certificate errors). So the NCERT-s
 - King's Chamber: 10.5 x 5.2 x 5.8 m is used; PBS appears to swap the length and height.
 - Where sources give different figures, ranges are shown: Descending Passage 91-105 m, Grand Gallery 46-49 m long, entrance 17-18 m above the base.
 
-**Not used because unverified:** the endoscope inspection of the north-face corridor, and the exact heights of Khafre's and Menkaure's pyramids. The 3D models use approximate sizes, labelled "schematic".
+**Not used because unverified:** the endoscope inspection of the north-face corridor.
 
-## Indus Valley facts
+### Giza plateau layout (Stage 16)
+
+| Item | Value used | Source (verification) |
+|---|---|---|
+| Khufu centre | 29.97917 N, 31.13417 E; base 230.33 m; height 146.6 m originally, 138.5 m today; sides within 3'38" of the cardinal directions | Wikipedia "Great Pyramid of Giza" (page read) |
+| Khafre | 29.97611 N, 31.13083 E; base about 215.25 m; height 143.5 m originally, 136.4 m today; casing survives near the top | Wikipedia "Pyramid of Khafre" (page read) |
+| Menkaure | 29.97250 N, 31.12833 E; base about 102-105 m; height about 65 m originally, 61 m today; the lowest 16 courses were red granite, 7 remain | Wikipedia "Pyramid of Menkaure" (page read) |
+| Great Sphinx | 29.97526 N, 31.13758 E; faces east; about 73 m long, 20 m high, 19 m wide | Wikipedia "Great Sphinx of Giza" (page read) |
+| Khafre's causeway | about 494.6 m to the Valley Temple beside the Sphinx; the alignment in 3D is **approximate** | Wikipedia "Pyramid of Khafre" (page read) |
+| Mastaba fields (East and West Fields) | Positions **approximate** (teaching outlines) | Wikipedia "Great Pyramid of Giza" (page read) |
+| Heit el-Ghurab ("Lost City") | About 400 m south of the Sphinx, over 7 ha; the outline is **approximate** | AERA "The Lost City of the Pyramid Builders" (page read) |
+| Pyramidion of Khufu | Lost; its material and form are **unknown**, so it is never modelled as a capstone | Wikipedia "Great Pyramid of Giza" (page read) |
+| Dynasty dates | Conventional (Shaw) chronology, approximate | Standard reference - check |
+
+## Indus Valley facts (Mohenjo-daro lesson)
 
 | Source | Publisher | Verification |
 |---|---|---|
@@ -65,6 +92,31 @@ The NCERT web pages could not be opened (SSL certificate errors). So the NCERT-s
 | "In the Earliest Cities" (Class 6) | NCERT via IIT Kanpur SATHEE mirror | search snippet - check before publishing |
 | Mystery of Mound F: Granary Fantasy | Harappa.com | search snippet - check before publishing |
 | History of India (timeline) | Wikipedia (tertiary) | page read |
+
+## Dholavira (Stage 16)
+
+| Source | Publisher | Verification |
+|---|---|---|
+| Dholavira | Wikipedia (tertiary; check R. S. Bisht's excavation reports) | page read |
+| Dholavira: a Harappan City (WHC 1645) and nomination dossier | UNESCO | search snippet - check before publishing |
+| "Aqua Harappa" news brief (2000) | Archaeology Magazine | page read |
+
+The layout used: castle in the south, bailey to its west, open ground to its north, middle town further north, lower town to the east. Seasonal streams are the Mansar (north) and Manhar (south). The positions of reservoirs differ between sources, and the scene labels them as approximate. Water levels are illustrative. Dholavira is a separate site, lesson and scene from Mohenjo-daro; the "Great Bath at Dholavira" mix-up is caught as a misconception.
+
+## Sanchi (Stage 16)
+
+| Source | Publisher | Verification |
+|---|---|---|
+| Sanchi | Wikipedia (tertiary; check cited works) | page read |
+| Buddhist Monuments at Sanchi (WHC 524) | UNESCO | search snippet - check before publishing |
+| Great Stupa (Sanchi) | Encyclopaedia Britannica | search snippet - check before publishing |
+
+Phases used:
+- Ashoka's brick stupa: 3rd century BCE, about half today's diameter. Its height is scaled in proportion, which is an approximation.
+- Shunga stone enlargement and ground railing: 2nd century BCE, railing c. 150 BCE.
+- Satavahana gateways: the south gate is the oldest, c. 50 BCE-0 CE.
+
+Today's dome is 36.6 x 16.46 m. The Ashokan pillar stump stands to the right of the south gate. The height of the medhi and the radius of the railing are approximate; gateway carvings are not reproduced.
 
 ## Circuit Workshop
 

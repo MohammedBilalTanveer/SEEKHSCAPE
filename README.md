@@ -32,12 +32,12 @@ The home page (`/`) offers three worlds. Each topic is labelled **Available** or
 |---|---|---|---|
 | `/science/electricity` | **Electricity Lab** (the main hackathon demo) | Wire a battery, knife switch and bulb; 3 missions | Available |
 | `/science/circuit-workshop` | **Circuit Workshop** | LED polarity, series vs parallel, Ohm's law with an ammeter and voltmeter, a rheostat dimmer, and a short-circuit hunt with a fuse; 5 missions | Available |
-| `/history/india` | **Indian History: Indus Valley** | Explore an evidence-labelled Harappan city (grid streets, covered drains, Great Bath, artefacts); timeline of later periods; 2 missions | Available |
-| `/history/ancient-egypt` | **Ancient Egypt** | Giza Plateau; a guided walk inside the Great Pyramid with a section map, "you are here", Next/Back, Return to entrance and quick checks; Nile seasons; evidence vs interpretation; 4 missions | Available |
-| `/geography/explorer` | **Earth Explorer** | A 3D globe drawn from Natural Earth data: countries, rivers, India's physical regions, monsoon winds, a continent quiz and a 2D map fallback; 4 missions | Available |
-| (cards) | Breadboard, Physics, Chemistry, Biology stations, Terrain view, later Indian history periods | | Coming next |
+| `/history/india?site=mohenjo-daro\|dholavira\|sanchi` | **Indian History: Three Sites** | Three separate sites, each with its own lesson and scene: Mohenjo-daro (brick grid, covered drains, Great Bath, artefacts; 2 missions), Dholavira (stone city, streams, check dams and reservoirs with a monsoon/dry toggle; 1 mission) and the Sanchi Great Stupa (Ashoka, Shunga and Satavahana phases; 1 mission). A multi-track timeline keeps the sites apart | Available |
+| `/history/ancient-egypt` | **Ancient Egypt** | The Giza Plateau on real elevation data, with monuments at published coordinates and a Today vs Old Kingdom view (the apex is shown as unknown, never a capstone); a textured, solid-walled walk inside the Great Pyramid (arrow keys, section map, a non-walkable overlay of detected voids); materials; Nile seasons with a cross-section; evidence vs interpretation; 5 missions | Available |
+| `/geography/explorer` | **Earth Explorer** | A 3D globe with Natural Earth II imagery and vector overlays: countries, rivers, India's physical regions, monsoon winds, a continent quiz and a 2D map fallback. A **terrain view** (`?view=terrain`) shows India, the Himalaya and the Western Ghats from SRTM-derived Terrain Tiles, with stated vertical exaggeration and elevation profiles in metres; 5 missions | Available |
+| (cards) | Breadboard, Physics, Chemistry, Biology stations, later Indian history periods | | Coming next |
 
-Every mission follows the same voice-first loop: a spoken briefing (Chirag reads it aloud, with captions and a mute switch), exploring or experimenting, predicting, explaining by voice or typing, reviewing and editing the transcript, then feedback and Chirag's follow-up question. Simulation results always come from deterministic code. History and Geography feedback is grounded in reviewed facts, and each fact is labelled **Evidence / Interpretation / Debated / Reconstruction / Approximate**, with its source (see [`DATA_SOURCES.md`](DATA_SOURCES.md)). The server re-checks every mission completion.
+Every mission follows the same voice-first loop: a spoken briefing (Chirag reads it aloud, with captions and a mute switch), exploring or experimenting, predicting, explaining by voice or typing, reviewing and editing the transcript, then feedback and Chirag's follow-up question. Simulation results always come from deterministic code. History and Geography feedback is grounded in reviewed facts, and each fact is labelled **Evidence / Interpretation / Debated / Reconstruction / Approximate / Unknown**, with its source (see [`DATA_SOURCES.md`](DATA_SOURCES.md)). The server re-checks every mission completion.
 
 ## What works in the Electricity Lab
 
@@ -112,7 +112,8 @@ See [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) for details.
 | GET | `/api/config/public` | Public feature flags only (never secrets) |
 | GET | `/api/missions`, `/api/missions/{id}` | Mission definitions |
 | POST | `/api/attempts` | Start an anonymous attempt |
-| POST | `/api/attempts/{id}/complete` | Complete an attempt; the server re-evaluates the circuit |
+| POST | `/api/attempts/{id}/events` | Record a visited place for a guide mission (only ids allowed for that mission; idempotent) |
+| POST | `/api/attempts/{id}/complete` | Complete an attempt; the server re-evaluates the circuit, workshop or visits |
 | GET | `/api/progress/{anonymous_client_id}` | Progress summary |
 | POST | `/api/tutor/feedback` | Tutor feedback (rules or Gemini) |
 | POST | `/api/voice/session` | Short-lived Wispr client token (direct API mode only) |
@@ -133,9 +134,9 @@ These commands were run during the build. See [`docs/BUILD_PROGRESS.md`](docs/BU
 
 | Command | Result |
 |---|---|
-| `cd frontend && npm test` (Vitest) | 48 tests passed: circuit engine, store/completion rules, explanation input, voice not-configured, API base URL, workshop solver and missions, geography data (antimeridian, regions, Ganga), timeline order, pyramid route, asset manifest, platform registry |
+| `cd frontend && npm test` (Vitest) | 61 tests passed: circuit engine, store/completion rules, explanation input, voice not-configured, API base URL, workshop solver and missions, geography data, terrain sampling and km/m profiles, Giza layout and levelled footprints, "no capstone", unknown voids never walkable, passages cut around chambers, Dholavira layout, Sanchi phases, separate site timelines, asset manifest, platform registry |
 | `cd frontend && npm run build` | `tsc -b` strict typecheck and Vite production build succeed |
-| `cd backend && python -m pytest -q` | 67 tests passed: health, public config (no secrets), missions, circuit, tutor misconceptions (including Hinglish), Gemini fallback (mocked), Wispr token service (mocked), CORS, attempts/progress, content integrity (every fact sourced), guide rubric tutor, workshop solver parity, and server re-verification with tamper tests |
+| `cd backend && python -m pytest -q` | 79 tests passed: health, public config (no secrets), missions, circuit, tutor misconceptions (including Hinglish), Gemini fallback (mocked), Wispr token service (mocked), CORS, attempts/progress, content integrity (every fact sourced), guide rubric tutor, workshop solver parity, server re-verification with tamper tests, site separation (Mohenjo-daro/Dholavira/Sanchi), visit-event validation and idempotency |
 | `docker compose config` | valid |
 | `docker compose up --build -d` with no `.env` | both containers healthy; `/` serves SEEKHSCAPE; `/api/health` 200; `/api/voice/session` 503 `VOICE_API_NOT_CONFIGURED` |
 
@@ -145,11 +146,11 @@ Tests never call Wispr or Gemini; external HTTP is mocked.
 
 ## Assets and licences
 
-All 3D geometry and textures in this prototype are procedural and original: Three.js primitives and canvas-drawn textures. No third-party models, HDRIs or images are bundled. See [`ASSET_CREDITS.md`](ASSET_CREDITS.md). The code is MIT-licensed ([`LICENSE`](LICENSE)).
+All 3D geometry is procedural and original (Three.js primitives); **no GLB models are bundled**. The history worlds use bundled CC0 Poly Haven textures and a CC0 HDRI; Geography and Giza use Natural Earth II imagery (public domain) and elevation from Terrain Tiles (SRTM/GMTED2010/ETOPO1; attribution shown in the app). Nothing is hot-linked at runtime. See [`ASSET_CREDITS.md`](ASSET_CREDITS.md). The code is MIT-licensed ([`LICENSE`](LICENSE)).
 
 ## Limitations and roadmap
 
-- All 3D is procedural: no Blender GLBs yet (see `frontend/src/features/assets/assetManifest.ts`). The pyramid, Indus city and Nile are schematic reconstructions, and region outlines on the globe are approximate.
+- All 3D is procedural: no Blender GLBs yet (see `docs/BLENDER_ASSET_BRIEF.md`). The pyramid interior, the three Indian sites and the Nile are simplified reconstructions; region outlines on the globe and some Giza outlines (causeway, mastaba fields, workers' town) are approximate. Terrain is resampled (India about 6.5 km, Himalaya about 3 km, Giza about 28 m) and is not survey grade.
 - Voice modes: Wispr desktop dictation still needs the on-device test; the browser-microphone mode has not been tested with a real microphone; direct Wispr API mode has not been tested live. Tutor responses are English only. Hindi and Hinglish misconception phrases are recognised in the Electricity Lab, but Hindi and Kannada are not advertised.
 - Facts marked "search snippet" in `DATA_SOURCES.md` need a human check before classroom use.
 

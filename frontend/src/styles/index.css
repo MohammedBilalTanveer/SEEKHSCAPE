@@ -13,7 +13,56 @@ body {
   @apply bg-slate-100 font-sans text-slate-900 antialiased;
 }
 
+/* ---------------------------------------------------------------- design tokens
+   Shell: deep ink with warm off-white text. Content cards: warm "paper".
+   Each world sets its own accent through data-world on the WorldShell root. */
+:root {
+  --world-accent: 37 99 235; /* default blue */
+  --world-accent-2: 245 158 11;
+  --type-xs: 0.75rem;
+  --type-sm: 0.875rem;
+  --type-base: 1rem;
+  --type-lg: 1.25rem;
+  --type-xl: 1.75rem;
+  --reading-width: 62ch;
+}
+[data-world="science"] { --world-accent: 37 99 235; --world-accent-2: 14 165 233; }
+[data-world="egypt"] { --world-accent: 30 79 163; --world-accent-2: 200 161 106; } /* lapis + sandstone */
+[data-world="mohenjo-daro"] { --world-accent: 154 52 18; --world-accent-2: 214 140 98; } /* baked brick */
+[data-world="dholavira"] { --world-accent: 87 83 78; --world-accent-2: 14 116 144; } /* stone + water */
+[data-world="sanchi"] { --world-accent: 120 90 60; --world-accent-2: 170 150 110; } /* buff sandstone */
+[data-world="geography"] { --world-accent: 14 116 144; --world-accent-2: 22 101 52; } /* ocean + land */
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+
 @layer components {
+  /* World shell surfaces */
+  .drawer {
+    @apply rounded-2xl border border-white/10 bg-ink-900/[0.93] text-warm shadow-2xl;
+  }
+  .card-paper {
+    @apply rounded-xl border border-paper-line bg-paper p-3 text-slate-900;
+  }
+  .chip {
+    @apply inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-xs font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-world;
+  }
+  .chip-on {
+    @apply border-world bg-world text-white;
+  }
+  .chip-off {
+    @apply border-white/15 bg-white/5 text-warm hover:bg-white/10;
+  }
+  .btn-world {
+    @apply inline-flex items-center gap-1.5 rounded-lg bg-world px-3 py-2 text-sm font-semibold text-white shadow transition hover:brightness-110 focus:outline-none focus-visible:ring-2 focus-visible:ring-white disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .btn-shell {
+    @apply inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-white/5 px-3 py-2 text-sm font-semibold text-warm transition hover:bg-white/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-world disabled:opacity-50;
+  }
+  .tool-btn {
+    @apply grid h-9 w-9 place-items-center rounded-lg text-warm transition hover:bg-white/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-world;
+  }
   .panel {
     @apply rounded-2xl border border-white/60 bg-white/90 p-4 shadow-xl backdrop-blur-md;
   }

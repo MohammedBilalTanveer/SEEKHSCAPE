@@ -1,9 +1,10 @@
-/** Simplified, evidence-labelled reconstruction of a Harappan city block (inspired by Mohenjo-daro plans). */
+/** Simplified, evidence-labelled reconstruction of part of Mohenjo-daro (site-specific; Dholavira has its own scene). */
 import { OrbitControls } from "@react-three/drei";
 import { useFrame, useThree } from "@react-three/fiber";
-import { useEffect, useMemo, useRef } from "react";
+import { Suspense, useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 import type { OrbitControls as OrbitControlsImpl } from "three-stdlib";
+import { SceneLoader, SkyLighting, usePbr, WorldBox } from "../world/realism";
 import { Hotspot, SceneCanvas } from "./EgyptScenes";
 
 const brickTex = (() => {
@@ -58,11 +59,13 @@ export const INDUS_SPOTS: IndusSpot[] = [
   { id: "pottery", label: "Painted pottery (artefact)", pos: [10.5, 2.6, 20], facts: ["model"], view: [12, 4, 24] },
 ];
 
+/** Fired-brick masonry: CC0 brick texture at real-world scale (one texture tile = 2 m). */
 function BrickBox({ size, position, color = "#c27a4f" }: { size: [number, number, number]; position: [number, number, number]; color?: string }) {
+  const pbr = usePbr("red_bricks_04");
   return (
     <mesh position={position} castShadow receiveShadow>
-      <boxGeometry args={size} />
-      <meshStandardMaterial map={brickTex()} color={color} roughness={0.95} />
+      <WorldBox args={size} tile={2} />
+      <meshStandardMaterial {...pbr} color={color} roughness={0.95} />
     </mesh>
   );
 }
@@ -199,7 +202,20 @@ function CameraTo({ view, target, controls }: { view: [number, number, number]; 
   return null;
 }
 
-export function IndusScene({ selected, visited, onSelect, covered, plan }: { selected: string | null; visited: Set<string>; onSelect: (id: string) => void; covered: boolean; plan: boolean }) {
+type IndusProps = { selected: string | null; visited: Set<string>; onSelect: (id: string) => void; covered: boolean; plan: boolean };
+
+/** Mohenjo-daro (not Dholavira or Harappa): citadel mound to the west, lower town to the east. */
+export function IndusScene(props: IndusProps) {
+  return (
+    <SceneCanvas background="#f1dcb8" fog={[150, 400]}>
+      <Suspense fallback={<SceneLoader label="Loading Mohenjo-daro" />}>
+        <IndusContent {...props} />
+      </Suspense>
+    </SceneCanvas>
+  );
+}
+
+function IndusContent({ selected, visited, onSelect, covered, plan }: IndusProps) {
   const controls = useRef<OrbitControlsImpl>(null);
   const spot = INDUS_SPOTS.find((s) => s.id === selected);
   const view: [number, number, number] = plan ? [0, 120, 0.1] : spot ? spot.view : [70, 55, 70];
@@ -207,7 +223,8 @@ export function IndusScene({ selected, visited, onSelect, covered, plan }: { sel
   const houses: [number, number][] = [];
   for (const x of [22, 32, 42]) for (const z of [-28, -12, 12, 28]) houses.push([x, z]);
   return (
-    <SceneCanvas background="#f1dcb8" fog={[150, 400]}>
+    <>
+      <SkyLighting intensity={0.6} />
       <hemisphereLight args={["#fff7e6", "#a98458", 0.9]} />
       <directionalLight position={[60, 90, 40]} intensity={2} castShadow shadow-mapSize={[2048, 2048]} shadow-camera-left={-80} shadow-camera-right={80} shadow-camera-top={80} shadow-camera-bottom={-80} />
       <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
@@ -255,6 +272,6 @@ export function IndusScene({ selected, visited, onSelect, covered, plan }: { sel
       ))}
       <OrbitControls ref={controls} makeDefault maxPolarAngle={1.45} minDistance={3} maxDistance={260} />
       <CameraTo view={view} target={target} controls={controls} />
-    </SceneCanvas>
+    </>
   );
 }

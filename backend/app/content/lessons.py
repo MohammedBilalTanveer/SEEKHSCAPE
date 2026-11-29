@@ -80,11 +80,12 @@ WORKSHOP = Lesson.model_validate({
 # --------------------------------------------------------------------------- Indus Valley
 INDUS = Lesson.model_validate({
     "id": "history-india-indus",
+    "site": "mohenjo-daro",
     "subject": "history",
     "topic": "india",
-    "title": "Indus Valley: A Planned City",
+    "title": "Mohenjo-daro: A Planned Harappan City",
     "grades": "Classes 6-8",
-    "briefing": "Walk through a simplified reconstruction of a Harappan city like Mohenjo-daro. Inspect streets, drains, houses, the Great Bath and artefacts, and decide what is evidence and what is interpretation.",
+    "briefing": "Walk through a simplified reconstruction of Mohenjo-daro, a Harappan city in today's Pakistan. Inspect streets, drains, houses, the Great Bath and artefacts, and decide what is evidence and what is interpretation.",
     "sources": [
         S(id="wiki-ivc", title="Indus Valley Civilisation (cites Kenoyer, Possehl and others)", publisher="Wikipedia (tertiary; check cited works)", url="https://en.wikipedia.org/wiki/Indus_Valley_Civilisation", verification="page read"),
         S(id="wiki-bath", title="Great Bath, Mohenjo-daro", publisher="Wikipedia (tertiary; check cited works)", url="https://en.wikipedia.org/wiki/Great_Bath,_Mohenjo-daro", verification="page read"),
@@ -112,7 +113,7 @@ INDUS = Lesson.model_validate({
         S(id="lothal", text="A large brick basin at Lothal (about 215 x 35 m) was interpreted as a dockyard; other scholars argue it was a water tank. This is still debated.", status="debated", sources=["wiki-lothal"]),
         S(id="dholavira", text="Dholavira in Gujarat had an elaborate water-management system and was inscribed as a UNESCO World Heritage Site in 2021 (Mohenjo-daro in 1980).", status="evidence", sources=["unesco-dholavira", "unesco-138"]),
         S(id="decline", text="From about 1900 BCE the cities declined. Suggested causes include climate change, weaker monsoons and shifting rivers; historians still debate them.", status="debated", sources=["wiki-ivc"]),
-        S(id="model", text="The 3D town here is a simplified reconstruction based on excavated plans. Building heights, roofs and colours are inferred, not known.", status="reconstruction", sources=["wiki-ivc"]),
+        S(id="model", text="This scene represents Mohenjo-daro only: a raised citadel mound on the west with the Great Bath, and the lower town on the east. It is a simplified reconstruction; building heights, roofs and colours are inferred, not known. Features of other sites (such as Dholavira's reservoirs) are not mixed in.", status="reconstruction", site="mohenjo-daro", sources=["wiki-ivc", "unesco-138"]),
     ],
     "missions": [
         S(id="indus_plan", title="Read the City Plan", objective="Use evidence from the city to explain Harappan town planning.",
@@ -159,6 +160,11 @@ EGYPT = Lesson.model_validate({
         S(id="smithsonian-merer", title="The Ancient Egyptian Economy (Wadi al-Jarf papyri)", publisher="Smithsonian Magazine", url="https://www.smithsonianmag.com/history/ancient-egypt-shipping-mining-farming-economy-pyramids-180956619/", verification="search snippet - check before publishing"),
         S(id="carnegie-nile", title="Egypt and the Nile", publisher="Carnegie Museum of Natural History", url="https://carnegiemnh.org/egypt-and-the-nile", verification="search snippet - check before publishing"),
         S(id="unesco-86", title="Memphis and its Necropolis - the Pyramid Fields from Giza to Dahshur", publisher="UNESCO World Heritage Centre", url="https://whc.unesco.org/en/list/86/", verification="search snippet - check before publishing"),
+        S(id="wiki-khafre", title="Pyramid of Khafre", publisher="Wikipedia (tertiary; check cited works)", url="https://en.wikipedia.org/wiki/Pyramid_of_Khafre", verification="page read"),
+        S(id="wiki-menkaure", title="Pyramid of Menkaure", publisher="Wikipedia (tertiary; check cited works)", url="https://en.wikipedia.org/wiki/Pyramid_of_Menkaure", verification="page read"),
+        S(id="wiki-sphinx", title="Great Sphinx of Giza", publisher="Wikipedia (tertiary; check cited works)", url="https://en.wikipedia.org/wiki/Great_Sphinx_of_Giza", verification="page read"),
+        S(id="aera-lostcity", title="The Lost City of the Pyramid Builders (Heit el-Ghurab)", publisher="Ancient Egypt Research Associates (AERA)", url="https://www.aeraweb.org/lost-city/", verification="page read"),
+        S(id="terrain-tiles", title="Terrain Tiles (SRTM, GMTED2010, ETOPO1 derived)", publisher="Tilezen / AWS Open Data Registry", url="https://registry.opendata.aws/terrain-tiles/", verification="dataset licence read"),
     ],
     "facts": [
         S(id="khufu", text="The Great Pyramid was built for the pharaoh Khufu in Egypt's Fourth Dynasty, about 4,500 years ago (around 2600-2560 BCE; dates vary by source).", status="evidence", sources=["pmc-2023", "memphis-edu", "wiki-gp"]),
@@ -187,6 +193,17 @@ EGYPT = Lesson.model_validate({
         S(id="seasons", text="The Egyptian year had three seasons: Akhet (the flood), Peret (growing) and Shemu (harvest).", status="evidence", sources=["carnegie-nile"]),
         S(id="unesco", text="The pyramid fields from Giza to Dahshur are part of the UNESCO World Heritage Site 'Memphis and its Necropolis', inscribed in 1979.", status="evidence", sources=["unesco-86"]),
         S(id="model", text="The 3D plateau, pyramid section and Nile valley are simplified educational reconstructions. Proportions are approximate and based on published section drawings.", status="reconstruction", sources=["wiki-gp"]),
+        S(id="casing", text="The Great Pyramid was originally cased in fine white Tura limestone, quarried about 10 km away and brought by boat. Only a few lowest casing stones survive in place, best preserved on the north side.", status="evidence", confidence="high", site="great-pyramid-of-khufu", sources=["wiki-gp"]),
+        S(id="khafre_casing", text="Khafre's pyramid (originally about 143.5 m tall, about 215 m base) still keeps part of its casing near the top.", status="evidence", confidence="high", site="pyramid-of-khafre", sources=["wiki-khafre"]),
+        S(id="menkaure_granite", text="Menkaure's much smaller pyramid (about 65 m originally) had its lowest 16 courses cased in red Aswan granite; 7 of those courses remain.", status="evidence", confidence="high", site="pyramid-of-menkaure", sources=["wiki-menkaure"]),
+        S(id="capstone", text="The Great Pyramid's top stone (pyramidion) was already missing in classical times. What it was made of is not known, so the model does not show one.", status="unknown", confidence="high", site="great-pyramid-of-khufu", sources=["wiki-gp"]),
+        S(id="orientation", text="The Great Pyramid's sides line up with north, south, east and west to within about 0.06 degrees on average.", status="evidence", confidence="high", site="great-pyramid-of-khufu", sources=["wiki-gp"]),
+        S(id="sphinx_facts", text="The Great Sphinx faces east. It is about 73 m long and about 20 m high, carved from the bedrock.", status="evidence", confidence="high", site="great-sphinx", sources=["wiki-sphinx"]),
+        S(id="causeway", text="A causeway about 495 m long runs from Khafre's pyramid temple east to his Valley Temple, beside the Sphinx.", status="evidence", confidence="medium", site="khafre-complex", sources=["wiki-khafre", "wiki-sphinx"], reconstruction_notes="Drawn as a straight raised path; its exact bearing in the model is approximate."),
+        S(id="cemeteries", text="Fields of mastaba tombs for relatives and officials lie east and west of Khufu's pyramid (the East Field and West Field).", status="evidence", confidence="high", site="giza", sources=["wiki-gp"], reconstruction_notes="Shown as grouped low blocks, not individual tomb positions."),
+        S(id="lost_city", text="The workers' settlement at Heit el-Ghurab lies about 400 m south of the Sphinx, covers more than 7 hectares and dates to the Fourth Dynasty; AERA has excavated it since 1988.", status="evidence", confidence="high", site="heit-el-ghurab", sources=["aera-lostcity"], reconstruction_notes="Marked as an area outline only."),
+        S(id="giza_terrain", text="The plateau's ground shape comes from SRTM-derived elevation data (about 30 m spacing). Because this is a surface model, the pyramids themselves appear in the raw data, so their footprints were flattened to the surrounding ground.", status="approximate", confidence="medium", site="giza", sources=["terrain-tiles"]),
+        S(id="old_kingdom_view", text="The 'Old Kingdom' view shows smooth casing as described by the evidence above. It is an interpretive reconstruction, not a picture of the past: colours, surface finish and the missing top are uncertain.", status="reconstruction", confidence="medium", site="giza", sources=["wiki-gp", "wiki-khafre"]),
     ],
     "missions": [
         S(id="egypt_giza", title="Enter the Giza Plateau", objective="Identify the Great Pyramid and its neighbours.",
@@ -196,7 +213,7 @@ EGYPT = Lesson.model_validate({
               S(id="largest", label="the largest of the three", patterns=[r"largest", r"biggest", r"tallest", r"highest", r"largest of", r"huge"]),
               S(id="tomb", label="a royal tomb / monument", patterns=[r"tomb", r"burial", r"buried", r"pharaoh", r"king"]),
               S(id="evidence", label="evidence such as Khufu's name painted inside", patterns=[r"name", r"marks", r"painted", r"inscri", r"evidence", r"cartouche", r"papyr", r"merer"]),
-          ], required=3, required_visits=["great", "khafre", "menkaure", "sphinx"], fact_ids=["khufu", "size", "relieving", "merer"],
+          ], required=3, required_visits=["great", "khafre", "menkaure", "sphinx"], allowed_visits=["workers", "causeway", "cemeteries", "view:today", "view:old-kingdom"], fact_ids=["khufu", "size", "relieving", "merer"],
           misconceptions=[S(id="slaves", patterns=[r"slaves? built", r"built by slaves"], response="The evidence from the workers' town and cemetery suggests organised, fed work crews rather than slaves.")],
           follow_ups={"evidence": "How do archaeologists know the pyramid was built for Khufu? Think about what was found in the relieving chambers.", "khufu": "Which pharaoh was the Great Pyramid built for?"},
           praise="You identified the Great Pyramid and backed it with evidence."),
@@ -207,7 +224,7 @@ EGYPT = Lesson.model_validate({
               S(id="location", label="says where it is", patterns=[r"above", r"below", r"under", r"bedrock", r"leads", r"climb", r"end of", r"top of", r"north", r"between", r"inside"]),
               S(id="known", label="a known detail", patterns=[r"granite", r"corbel", r"sarcophag", r"coffer", r"khufu", r"painted", r"unfinished", r"plug", r"portcullis", r"\d+ ?m", r"metres", r"meters", r"slope", r"muon"]),
               S(id="uncertain", label="what is uncertain", patterns=[r"unknown", r"debat", r"uncertain", r"not sure", r"don'?t know", r"name was given", r"later name", r"purpose", r"mystery", r"not proven"]),
-          ], required=3, required_visits=["entrance", "descending", "ascending", "queens", "gallery", "kings"], fact_ids=["gallery", "kings", "queens_name", "bigvoid"],
+          ], required=3, required_visits=["entrance", "descending", "ascending", "queens", "gallery", "kings"], allowed_visits=["subterranean", "ante", "overlay:voids"], fact_ids=["gallery", "kings", "queens_name", "bigvoid"],
           misconceptions=[
               S(id="queen_buried", patterns=[r"queen (was|is) buried", r"tomb of (the|a) queen", r"for the queen"], response="The 'Queen's Chamber' name was given much later. Egyptologists do not think a queen was buried there."),
               S(id="treasure", patterns=[r"treasure", r"trap", r"secret room", r"curse", r"aliens?"], response="There is no evidence of traps or treasure rooms. The only newly detected spaces, the Big Void and the north-face corridor, were found with muon imaging, and their purpose is unknown."),
@@ -233,6 +250,16 @@ EGYPT = Lesson.model_validate({
           ], required=2, required_visits=["sort-complete"], fact_ids=["relieving", "queens_name", "bigvoid", "ramps"],
           follow_ups={"reason": "What makes you sure it is evidence and not an interpretation?"},
           praise="You can tell evidence from interpretation, which is how historians reason."),
+        S(id="egypt_materials", title="Materials and Engineering", objective="Compare the limestone, granite and bedrock spaces inside the Great Pyramid.",
+          prompt="Compare the materials you saw in the Grand Gallery, the King's Chamber and the Subterranean Chamber. What is different, and why might it matter?",
+          ideas=[
+              S(id="limestone", label="limestone passages / gallery", patterns=[r"limestone", r"sandstone", r"blocks? of stone", r"tura"]),
+              S(id="granite", label="granite King's Chamber", patterns=[r"granite"]),
+              S(id="bedrock", label="rough bedrock below", patterns=[r"bedrock", r"\brock\b", r"cut into", r"unfinished", r"rough"]),
+              S(id="reason", label="a reason or consequence", patterns=[r"because", r"strong", r"hard", r"heavy", r"weight", r"protect", r"so ", r"durab", r"last"]),
+          ], required=3, required_visits=["gallery", "kings", "subterranean"], allowed_visits=["entrance", "descending", "ascending", "queens", "ante", "overlay:voids"], fact_ids=["kings", "subterranean", "gallery", "casing"],
+          follow_ups={"bedrock": "What did the Subterranean Chamber's walls look like compared with the granite room?", "reason": "Why might builders choose granite for one special room?"},
+          praise="You compared the building materials and thought about why they differ."),
     ],
 })
 
@@ -261,6 +288,7 @@ GEOGRAPHY = Lesson.model_validate({
         S(id="natgeo-rivers", title="Understanding Rivers", publisher="National Geographic Education", url="https://education.nationalgeographic.org/resource/understanding-rivers/", verification="page read"),
         S(id="natgeo-asia", title="Asia: Physical Geography", publisher="National Geographic Education", url="https://education.nationalgeographic.org/resource/asia/", verification="page read"),
         S(id="unesco-sundarban", title="Sunderban Biosphere Reserve", publisher="UNESCO Man and the Biosphere", url="https://www.unesco.org/en/mab/sunderban", verification="page read"),
+        S(id="terrain-tiles", title="Terrain Tiles (SRTM, GMTED2010, ETOPO1 derived)", publisher="Tilezen / AWS Open Data Registry", url="https://registry.opendata.aws/terrain-tiles/", verification="dataset licence read"),
     ],
     "facts": [
         S(id="himalayas", text="The Himalayas are young fold mountains, among the highest in the world, running about 2,400-2,500 km from west to east.", status="evidence", sources=["nios-16", "natgeo-asia"]),
@@ -284,6 +312,7 @@ GEOGRAPHY = Lesson.model_validate({
         S(id="oceans", text="There are five oceans: the Pacific, Atlantic, Indian, Southern and Arctic. The Pacific is the largest and deepest.", status="evidence", sources=["noaa-oceans", "noaa-biggest"]),
         S(id="nile_amazon", text="The Nile (about 6,650 km) and the Amazon (about 6,437 km) are the longest rivers; which is longer is debated, but the Amazon carries by far the most water.", status="debated", sources=["natgeo-rivers"]),
         S(id="map_note", text="Map data come from Natural Earth (public domain). India's region outlines here are approximate educational shapes, not survey boundaries; this is not a navigation map.", status="approximate", sources=["ne"]),
+        S(id="terrain_data", text="The terrain view is built from elevation data (SRTM, GMTED2010 and ETOPO1 via Terrain Tiles), resampled to grids of about 3 to 6.5 km. Heights are in metres above mean sea level; peaks are smoothed, and the relief is vertically exaggerated so it is readable. It is not survey grade.", status="approximate", confidence="high", sources=["terrain-tiles"]),
     ],
     "missions": [
         S(id="geo_ganga", title="Trace the Ganga", objective="Trace a river from source to mouth and link it to the landform it builds.",
@@ -302,7 +331,7 @@ GEOGRAPHY = Lesson.model_validate({
               S(id="winds", label="moist monsoon winds from the Arabian Sea", patterns=[r"wind", r"monsoon", r"arabian sea", r"south-?west", r"moist", r"moisture", r"humid"]),
               S(id="rise", label="the air is forced to rise over the Ghats", patterns=[r"rise", r"climb", r"forced up", r"block", r"barrier", r"mountain", r"ghats", r"cool"]),
               S(id="shadow", label="the far side is a rain shadow", patterns=[r"rain ?shadow", r"leeward", r"less rain", r"dry", r"drier", r"other side", r"beyond"]),
-          ], required=3, required_visits=["layer:monsoon", "region:western-ghats", "region:deccan"], fact_ids=["orographic", "sw_monsoon", "ghats"],
+          ], required=3, required_visits=["layer:monsoon", "region:western-ghats", "region:deccan"], allowed_visits=["terrain:western-ghats", "profile:ghats-ew", "terrain:india"], fact_ids=["orographic", "sw_monsoon", "ghats"],
           misconceptions=[S(id="deccan_wetter", patterns=[r"deccan (gets|receives) more rain"], response="Check the monsoon layer: the moist winds drop most of their rain on the western slopes, so the Deccan beyond the Ghats is drier.")],
           follow_ups={"shadow": "What happens to the air after it crosses the Ghats?", "rise": "What do the mountains do to the moist air?"},
           praise="That is orographic rainfall and the rain-shadow effect."),
@@ -312,7 +341,7 @@ GEOGRAPHY = Lesson.model_validate({
               S(id="young", label="Himalayas: young, high fold mountains", patterns=[r"young", r"fold", r"collision", r"highest", r"high", r"snow", r"glacier"]),
               S(id="old", label="Deccan: old, stable plateau", patterns=[r"old", r"ancient", r"gondwana", r"plateau", r"lower", r"granite", r"stable", r"flat"]),
               S(id="compare", label="makes a direct comparison", patterns=[r"than", r"whereas", r"while", r"but", r"compared", r"unlike", r"on the other hand"]),
-          ], required=3, required_visits=["region:himalayas", "region:deccan"], fact_ids=["himalayas", "deccan", "collision"],
+          ], required=3, required_visits=["region:himalayas", "region:deccan"], allowed_visits=["terrain:india", "terrain:himalaya", "profile:india-ns", "profile:himalaya-ns"], fact_ids=["himalayas", "deccan", "collision"],
           follow_ups={"compare": "Can you put the two side by side in one sentence?", "old": "How old is the Deccan Plateau compared with the Himalayas?"},
           praise="A clear comparison of age, height and shape."),
         S(id="geo_world", title="Continents and Oceans", objective="Locate and name the continents and oceans.",
@@ -323,8 +352,20 @@ GEOGRAPHY = Lesson.model_validate({
           ], required=2, required_visits=["quiz:continents"], fact_ids=["continents", "oceans"],
           follow_ups={"pacific": "Which ocean is the largest and deepest?", "continents": "Can you name all seven continents?"},
           praise="You named the continents and the largest ocean."),
+        S(id="geo_profile", title="Read the Himalayan Profile", objective="Use a real elevation profile to describe how land rises from the Ganga plain into the Himalaya.",
+          prompt="Describe how the elevation changes from the Ganga plain to the high Himalaya on your profile. Use the numbers you see.",
+          ideas=[
+              S(id="plain", label="the plain is low and flat", patterns=[r"plain", r"\blow\b", r"flat", r"\b[1-4]\d\d ?m", r"hundred"]),
+              S(id="rise", label="the land rises steeply in the foothills", patterns=[r"rise", r"steep", r"climb", r"increase", r"goes up", r"foothill", r"shiwalik", r"siwalik"]),
+              S(id="high", label="very high mountains", patterns=[r"thousand", r"\b[5-8],?\d{3}", r"\bhigh", r"peak", r"snow", r"himadri"]),
+              S(id="units", label="uses units or distance", patterns=[r"\bm\b", r"metre", r"meter", r"\bkm\b", r"kilomet"]),
+          ], required=3, required_visits=["terrain:himalaya", "profile:himalaya-ns"], allowed_visits=["terrain:india", "terrain:western-ghats", "profile:ghats-ew", "profile:india-ns"], fact_ids=["terrain_data", "himalayas", "himalaya_ranges"],
+          follow_ups={"high": "About how high does the profile reach at its highest point?", "rise": "Where on the profile does the land start to climb steeply?"},
+          praise="You read a real elevation profile and described the change from plain to mountains."),
     ],
 })
 
-LESSONS: dict[str, Lesson] = {lesson.id: lesson for lesson in (WORKSHOP, INDUS, EGYPT, GEOGRAPHY)}
+from app.content.lessons_india import DHOLAVIRA, SANCHI  # noqa: E402
+
+LESSONS: dict[str, Lesson] = {lesson.id: lesson for lesson in (WORKSHOP, INDUS, EGYPT, GEOGRAPHY, DHOLAVIRA, SANCHI)}
 MISSION_INDEX = {m.id: (lesson, m) for lesson in LESSONS.values() for m in lesson.missions}

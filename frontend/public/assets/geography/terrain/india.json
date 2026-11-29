@@ -1,0 +1,23 @@
+{
+  "id": "india",
+  "title": "India overview",
+  "bounds": {
+    "west": 66.0,
+    "east": 98.0,
+    "south": 5.0,
+    "north": 37.0
+  },
+  "width": 512,
+  "height": 512,
+  "format": "int16 little-endian, metres, row 0 = north, equirectangular lat/lon grid",
+  "min_m": -5293,
+  "max_m": 7670,
+  "grid_spacing_deg": 0.0625,
+  "grid_spacing_m_approx": 6495,
+  "source_zoom": 6,
+  "elevation_source": "Terrain Tiles (Tilezen/Mapzen) via AWS Open Data, terrarium encoding. Underlying data for this area: SRTM and GMTED2010 (USGS), ETOPO1 (NOAA).",
+  "elevation_limitations": "Radar-derived/compiled elevation (surface-model type: may include vegetation/buildings); resampled; heights in metres relative to mean sea level as delivered by the source; vertical datum not stated by the tile service; not survey or navigation grade.",
+  "imagery_source": "Natural Earth II with Shaded Relief and Water, 1:50m (public domain)",
+  "attribution": "SRTM and GMTED2010 terrain data courtesy of the U.S. Geological Survey; ETOPO1 terrain data U.S. National Oceanic and Atmospheric Administration; Terrain Tiles accessed 2026-11-29 from https://registry.opendata.aws/terrain-tiles; imagery Natural Earth.",
+  "processed": "2026-11-29 by tools/geodata/build_terrain.py"
+}

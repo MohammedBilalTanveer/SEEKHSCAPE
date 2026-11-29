@@ -1,7 +1,7 @@
 /** Shared building blocks for content-driven worlds (History, Geography): lesson loading, evidence-labelled
  *  fact cards, sources, visit checklists and the guide-mission loop with server-verified completion. */
 import { BookOpen, CheckCircle2, Circle, ExternalLink } from "lucide-react";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { api, ApiError } from "../../api/client";
 import type { GuideFeedback, Lesson, LessonFact } from "../../api/types";
 import { anonymousClientId } from "../../store/experimentStore";
@@ -12,6 +12,7 @@ export const FACT_STATUS: Record<LessonFact["status"], { label: string; cls: str
   debated: { label: "Debated", cls: "bg-amber-100 text-amber-900", hint: "Scholars disagree, or it is not yet known." },
   reconstruction: { label: "Reconstruction", cls: "bg-violet-100 text-violet-800", hint: "Our 3D model: shapes and details are inferred." },
   approximate: { label: "Approximate", cls: "bg-slate-200 text-slate-700", hint: "Simplified for learning; not exact." },
+  unknown: { label: "Unknown / not established", cls: "bg-rose-100 text-rose-800", hint: "Not established by the evidence; the model does not invent it." },
 };
 
 export function FactStatusBadge({ status }: { status: LessonFact["status"] }) {
@@ -45,7 +46,9 @@ export function FactCards({ lesson, ids }: { lesson: Lesson; ids: string[] }) {
       {facts.map((f) => (
         <li key={f.id} className="rounded-lg border border-slate-200 bg-white p-2 text-sm">
           <FactStatusBadge status={f.status} />
+          {f.confidence && <span className="ml-1 text-[10px] uppercase tracking-wide text-slate-500">confidence: {f.confidence}</span>}
           <p className="mt-1 text-slate-800">{f.text}</p>
+          {f.reconstruction_notes && <p className="mt-1 text-[11px] italic text-violet-700">Model note: {f.reconstruction_notes}</p>}
           <p className="mt-1 text-[11px] text-slate-500">
             Source:{" "}
             {f.sources.map((sid, i) => {
@@ -105,7 +108,14 @@ export function VisitChecklist({ items, visited }: { items: { id: string; label:
 }
 
 /** Guide mission loop: tutor feedback from the shared rubric endpoint; completion re-verified by the server. */
-export function useGuideMission(missionId: string, requiredVisits: string[], visited: Set<string>, context: Record<string, unknown> = {}) {
+export function useGuideMission(missionId: string, requiredVisits: string[], visitedAll: Set<string>, context: Record<string, unknown> = {}, allowedVisits: string[] = []) {
+  // Only ids this mission knows about are reported: the server rejects anything outside required + allowed,
+  // and visits made for other missions (e.g. opening a terrain view) must not block saving.
+  const knownKey = [...requiredVisits, ...allowedVisits].join("|");
+  const visited = useMemo(() => {
+    const known = new Set(knownKey.split("|"));
+    return new Set([...visitedAll].filter((v) => known.has(v)));
+  }, [visitedAll, knownKey]);
   const [explanation, setExplanation] = useState("");
   const [feedback, setFeedback] = useState<GuideFeedback | null>(null);
   const [status, setStatus] = useState<"idle" | "loading" | "error">("idle");
@@ -130,6 +140,20 @@ export function useGuideMission(missionId: string, requiredVisits: string[], vis
   }, [missionId]);
 
   const explored = requiredVisits.every((v) => visited.has(v));
+
+  // Report each new visit to the server as it happens (the server only accepts this mission's locations).
+  const posted = useRef(new Set<string>());
+  useEffect(() => {
+    posted.current = new Set();
+  }, [attemptId]);
+  useEffect(() => {
+    if (!attemptId) return;
+    for (const v of visited) {
+      if (posted.current.has(v)) continue;
+      posted.current.add(v);
+      api.attemptEvent(attemptId, v).catch(() => undefined);
+    }
+  }, [attemptId, visited]);
 
   const complete = useCallback(
     async (text: string, level: GuideFeedback["understanding"] | null) => {

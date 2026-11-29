@@ -15,7 +15,7 @@ def test_every_fact_has_a_known_source_and_status():
         assert lesson.facts, lesson.id
         for fact in lesson.facts:
             assert fact.sources and set(fact.sources) <= sources, (lesson.id, fact.id)
-            assert fact.status in {"evidence", "interpretation", "debated", "reconstruction", "approximate"}
+            assert fact.status in {"evidence", "interpretation", "debated", "reconstruction", "approximate", "unknown"}
         for s in lesson.sources:
             assert s.url.startswith("https://") and s.verification
 
@@ -38,7 +38,7 @@ def test_content_and_subject_endpoints(client):
     assert [s["id"] for s in subjects] == ["science", "history", "geography"]
     lesson = client.get("/api/content/history-ancient-egypt").json()
     assert lesson["title"].startswith("Ancient Egypt")
-    assert {"id", "title", "prompt", "objective", "required_visits"} == set(lesson["missions"][0])
+    assert {"id", "title", "prompt", "objective", "required_visits", "allowed_visits"} == set(lesson["missions"][0])
     assert "ideas" not in lesson["missions"][0]  # rubric stays server-side
     assert client.get("/api/content/nope").status_code == 404
 
@@ -174,3 +174,76 @@ def test_guide_completion_requires_required_visits(client):
 
 def test_existing_electricity_missions_unchanged(client):
     assert [m["id"] for m in client.get("/api/missions").json()] == ["electricity_01", "electricity_02", "electricity_03"]
+
+
+# ---------------------------------------------------------------- visual-realism upgrade content and contracts
+def test_site_specific_indian_lessons_do_not_mix_features():
+    dholavira = " ".join(f.text for f in LESSONS["history-india-dholavira"].facts).lower()
+    mohenjo = " ".join(f.text for f in LESSONS["history-india-indus"].facts).lower()
+    assert "great bath" not in dholavira
+    assert "reservoir" in dholavira and "stone" in dholavira
+    assert "mohenjo-daro" in mohenjo and "great bath" in mohenjo
+    assert LESSONS["history-india-indus"].site == "mohenjo-daro"
+    assert LESSONS["history-india-dholavira"].site == "dholavira"
+
+
+def test_indus_script_never_translated():
+    for lid in ("history-india-indus", "history-india-dholavira"):
+        texts = " ".join(f.text for f in LESSONS[lid].facts).lower()
+        assert "undeciphered" in texts or "not been deciphered" in texts or "cannot read" in texts
+        assert "translat" not in texts
+
+
+def test_sanchi_phases_are_distinguished():
+    facts = {f.id: f for f in LESSONS["history-india-sanchi"].facts}
+    assert {"ashoka_phase", "shunga_phase", "toranas"} <= set(facts)
+    assert facts["ashoka_phase"].period and facts["toranas"].period
+
+
+def test_unknown_status_used_for_missing_capstone():
+    egypt = {f.id: f for f in LESSONS["history-ancient-egypt"].facts}
+    assert egypt["capstone"].status == "unknown"
+    assert egypt["old_kingdom_view"].status == "reconstruction"
+
+
+@pytest.mark.parametrize(
+    "mission,text",
+    [
+        ("dholavira_water", "Kachchh is dry and rain is seasonal, so dams on the Mansar and Manhar streams diverted water into reservoirs to store it for the dry season."),
+        ("sanchi_phases", "Ashoka first built a smaller brick stupa, later the Shungas enlarged it and cased it in stone, and the Satavahanas added the gateways; inscriptions record donors."),
+        ("egypt_materials", "The Grand Gallery is limestone, the King's Chamber is granite and the Subterranean Chamber is rough bedrock, because granite is very hard and strong."),
+        ("geo_profile", "The Ganga plain is low and flat at about 100 m, then the land rises steeply in the foothills to peaks over 7,000 m within about 300 km."),
+    ],
+)
+def test_new_missions_understood(mission, text):
+    assert evaluate(GuideRequest(mission_id=mission, student_text=text)).understanding == "understood"
+
+
+def test_dholavira_great_bath_misconception():
+    fb = evaluate(GuideRequest(mission_id="dholavira_water", student_text="People bathed in the Great Bath to store water"))
+    assert fb.misconception == "mixed_bath"
+
+
+def test_events_only_accept_mission_locations(client):
+    aid = _attempt(client, "egypt_materials")
+    assert client.post(f"/api/attempts/{aid}/events", json={"target": "secret-treasure-room"}).status_code == 422
+    r = client.post(f"/api/attempts/{aid}/events", json={"target": "kings"})
+    assert r.status_code == 200 and r.json()["recorded"] is True
+    assert client.post(f"/api/attempts/{aid}/events", json={"target": "kings"}).json()["recorded"] is False  # idempotent
+    for t in ("gallery", "subterranean"):
+        client.post(f"/api/attempts/{aid}/events", json={"target": t})
+    text = "The Grand Gallery is limestone, the King's Chamber is granite and the Subterranean Chamber is rough bedrock, because granite is strong."
+    # completion relies on the recorded events, not on a client-supplied list
+    r = client.post(f"/api/attempts/{aid}/complete", json={"explanation_text": text})
+    assert r.json()["completed"] is True
+
+
+def test_completion_rejects_unknown_claimed_visits(client):
+    aid = _attempt(client, "egypt_interior")
+    r = client.post(f"/api/attempts/{aid}/complete", json={"guide": {"visited": ["entrance", "big-void-room"]}, "explanation_text": "x" * 20})
+    assert r.status_code == 422 and r.json()["error"]["code"] == "UNKNOWN_VISIT"
+
+
+def test_events_rejected_for_non_guide_missions(client):
+    aid = _attempt(client, "electricity_01")
+    assert client.post(f"/api/attempts/{aid}/events", json={"target": "entrance"}).status_code == 422

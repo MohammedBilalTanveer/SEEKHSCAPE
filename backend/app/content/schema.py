@@ -3,7 +3,7 @@ from typing import Literal
 
 from pydantic import BaseModel, Field, model_validator
 
-FactStatus = Literal["evidence", "interpretation", "debated", "reconstruction", "approximate"]
+FactStatus = Literal["evidence", "interpretation", "debated", "reconstruction", "approximate", "unknown"]
 Verification = Literal["page read", "search snippet - check before publishing", "dataset licence read", "standard reference - check"]
 
 
@@ -21,6 +21,12 @@ class Fact(BaseModel):
     text: str
     status: FactStatus
     sources: list[str] = Field(min_length=1)
+    # Optional metadata (spec section 10.2); older records without it stay valid.
+    confidence: Literal["high", "medium", "low"] | None = None
+    site: str | None = None
+    period: str | None = None
+    reconstruction_notes: str | None = None
+    last_reviewed: str = "2026-11-29"
 
 
 class Idea(BaseModel):
@@ -48,6 +54,8 @@ class GuideMission(BaseModel):
     follow_ups: dict[str, str] = {}
     #: scene items the student must visit before completion (checked on /complete)
     required_visits: list[str] = []
+    #: other scene ids the client may report for this mission (anything else is rejected)
+    allowed_visits: list[str] = []
     #: facts the feedback cites
     fact_ids: list[str] = []
     praise: str
@@ -64,6 +72,7 @@ class GuideMission(BaseModel):
 
 class Lesson(BaseModel):
     id: str
+    site: str | None = None
     subject: Literal["science", "history", "geography"]
     topic: str
     title: str

@@ -71,5 +71,6 @@ export const api = {
   progress: (clientId: string) => request<ProgressOut>(`/progress/${encodeURIComponent(clientId)}`),
   voiceSession: () => post<VoiceSession>("/voice/session"),
   guideFeedback: (body: GuideRequest) => post<GuideFeedback>("/guide/feedback", body),
+  attemptEvent: (attemptId: string, target: string) => post<{ recorded: boolean; visited: string[] }>(`/attempts/${encodeURIComponent(attemptId)}/events`, { kind: "visit", target }),
   lesson: (lessonId: string) => request<Lesson>(`/content/${encodeURIComponent(lessonId)}`, undefined, 75000),
 };

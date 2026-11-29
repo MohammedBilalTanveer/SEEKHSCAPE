@@ -1,7 +1,8 @@
 /** Interactive 3D globe drawn from bundled Natural Earth data (no map tiles, no API keys). */
-import { Html, OrbitControls } from "@react-three/drei";
+import { Html, OrbitControls, useTexture } from "@react-three/drei";
 import { Canvas, useFrame, useThree, type ThreeEvent } from "@react-three/fiber";
-import { useEffect, useMemo, useRef } from "react";
+import { Suspense, useEffect, useMemo, useRef } from "react";
+import { SceneLoader } from "../world/realism";
 import * as THREE from "three";
 import type { OrbitControls as OrbitControlsImpl } from "three-stdlib";
 import { CONTINENT_COLORS, COUNTRIES, GANGA_POINTS, INDIA_REGIONS, MONSOON_ARROWS, RIVERS, unwrap, type LonLat } from "../../features/geography/geoData";
@@ -39,6 +40,11 @@ export function vecToLonLat(v: THREE.Vector3): LonLat {
   if (lon < -180) lon += 360;
   return [lon, lat];
 }
+
+const hexA = (hex: string, a: number) => {
+  const n = parseInt(hex.slice(1), 16);
+  return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${a})`;
+};
 
 function drawRings(ctx: CanvasRenderingContext2D, rings: LonLat[][], fill: string | null, stroke: string | null, lw = 1) {
   for (const ring of rings) {
@@ -79,16 +85,13 @@ function useEarthTexture(layers: Layers, selection: Selection) {
   }, [canvas]);
   const selKey = selection ? `${selection.type}:${"id" in selection ? selection.id : selection.name}` : "";
   useEffect(() => {
+    // Transparent overlay layer: political/physiographic vectors are kept OFF the base imagery.
     const ctx = canvas.getContext("2d")!;
-    const ocean = ctx.createLinearGradient(0, 0, 0, H);
-    ocean.addColorStop(0, "#1e3a5f");
-    ocean.addColorStop(0.5, "#2b6a99");
-    ocean.addColorStop(1, "#1e3a5f");
-    ctx.fillStyle = ocean;
-    ctx.fillRect(0, 0, W, H);
+    ctx.clearRect(0, 0, W, H);
     for (const c of COUNTRIES) {
       const sel = selection?.type === "country" && selection.id === c.id;
-      drawRings(ctx, c.rings, sel ? "#f59e0b" : layers.continents ? CONTINENT_COLORS[c.continent] ?? "#c9b68a" : "#cbb58a", layers.borders ? "rgba(60,40,20,0.55)" : null, 1.2);
+      const fill = sel ? "rgba(245,158,11,0.55)" : layers.continents ? hexA(CONTINENT_COLORS[c.continent] ?? "#c9b68a", 0.3) : null;
+      drawRings(ctx, c.rings, fill, layers.borders ? "rgba(255,248,235,0.7)" : null, 1.2);
     }
     if (layers.regions)
       for (const r of INDIA_REGIONS) {
@@ -190,6 +193,19 @@ function FocusCamera({ focus, controls }: { focus: LonLat | null; controls: Reac
   return null;
 }
 
+/** Base Earth imagery: Natural Earth II (public domain) natural-colour shaded relief, bundled locally. */
+function EarthSurface({ onPointerDown, onClick }: { onPointerDown: (e: ThreeEvent<PointerEvent>) => void; onClick: (e: ThreeEvent<MouseEvent>) => void }) {
+  const base = useTexture("/assets/geography/earth_ne2_4096.jpg");
+  base.colorSpace = THREE.SRGBColorSpace;
+  base.anisotropy = 8;
+  return (
+    <mesh onPointerDown={onPointerDown} onClick={onClick}>
+      <sphereGeometry args={[1, 128, 96]} />
+      <meshStandardMaterial map={base} roughness={0.92} metalness={0} />
+    </mesh>
+  );
+}
+
 export function Globe({ layers, selection, activeRiver, focus, onPick, onPoint }: { layers: Layers; selection: Selection; activeRiver: string | null; focus: LonLat | null; onPick: (ll: LonLat) => void; onPoint: (id: string) => void }) {
   const texture = useEarthTexture(layers, selection);
   const controls = useRef<OrbitControlsImpl>(null);
@@ -204,15 +220,20 @@ export function Globe({ layers, selection, activeRiver, focus, onPick, onPoint }
   return (
     <Canvas camera={{ position: lonLatToVec(80, 20, 2.6).toArray(), fov: 45, near: 0.01, far: 100 }} dpr={[1, 2]}>
       <color attach="background" args={["#020617"]} />
-      <ambientLight intensity={1.2} />
-      <directionalLight position={[5, 3, 5]} intensity={0.8} />
-      <mesh onPointerDown={(e) => (down.current = [e.clientX, e.clientY])} onClick={click}>
-        <sphereGeometry args={[1, 96, 64]} />
-        <meshStandardMaterial map={texture} roughness={0.9} />
+      <ambientLight intensity={1.4} />
+      <directionalLight position={[5, 3, 5]} intensity={0.6} />
+      <Suspense fallback={<SceneLoader label="Loading Earth imagery" />}>
+        <EarthSurface onPointerDown={(e) => (down.current = [e.clientX, e.clientY])} onClick={click} />
+      </Suspense>
+      {/* separate vector overlay layer (borders, regions, selection, grid) */}
+      <mesh scale={1.0015} raycast={() => null}>
+        <sphereGeometry args={[1, 128, 96]} />
+        <meshBasicMaterial map={texture} transparent depthWrite={false} />
       </mesh>
-      <mesh scale={1.02}>
+      {/* restrained atmosphere rim */}
+      <mesh scale={1.025} raycast={() => null}>
         <sphereGeometry args={[1, 48, 32]} />
-        <meshBasicMaterial color="#60a5fa" transparent opacity={0.08} side={THREE.BackSide} />
+        <meshBasicMaterial color="#9cc7f0" transparent opacity={0.06} side={THREE.BackSide} />
       </mesh>
       {layers.rivers &&
         RIVERS.flatMap((r) =>

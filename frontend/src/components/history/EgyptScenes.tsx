@@ -1,10 +1,11 @@
 /** Procedural, clearly simplified reconstructions for the Ancient Egypt module. No external assets. */
 import { Html, OrbitControls } from "@react-three/drei";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { useEffect, useMemo, useRef, type ReactNode } from "react";
+import { Suspense, useEffect, useMemo, useRef, type ReactNode } from "react";
 import * as THREE from "three";
 import type { OrbitControls as OrbitControlsImpl } from "three-stdlib";
-import { PYRAMID, ROOMS, SEGMENTS, STATIONS, type P2 } from "../../features/history/egypt/pyramidData";
+import { openIntervals, PYRAMID, ROOMS, SEGMENTS, STATIONS, type P2 } from "../../features/history/egypt/pyramidData";
+import { SceneLoader, usePbr, WorldBox } from "../world/realism";
 
 // ---------------------------------------------------------------------------------------- textures
 function canvasTex(key: string, draw: (c: CanvasRenderingContext2D) => void, repeat: [number, number] = [1, 1]) {
@@ -48,28 +49,6 @@ const blocks = (base: string, line: string) => (ctx: CanvasRenderingContext2D) =
   }
 };
 export const limestone = () => canvasTex("limestone", blocks("#d9c7a1", "rgba(120,95,60,0.35)"), [2, 2]);
-const granite = () =>
-  canvasTex(
-    "granite",
-    (ctx) => {
-      ctx.fillStyle = "#a9878a";
-      ctx.fillRect(0, 0, 256, 256);
-      for (let i = 0; i < 5000; i++) {
-        ctx.fillStyle = ["#3f3a3d", "#d8c3c0", "#7d5e62", "#efe6e2"][Math.floor(rnd() * 4)];
-        ctx.fillRect(rnd() * 256, rnd() * 256, 2, 2);
-      }
-    },
-    [2, 2],
-  );
-const bedrock = () =>
-  canvasTex("bedrock", (ctx) => {
-    ctx.fillStyle = "#a08a6c";
-    ctx.fillRect(0, 0, 256, 256);
-    for (let i = 0; i < 3000; i++) {
-      ctx.fillStyle = `rgba(60,45,30,${rnd() * 0.3})`;
-      ctx.fillRect(rnd() * 256, rnd() * 256, 3, 3);
-    }
-  });
 const sand = () =>
   canvasTex(
     "sand",
@@ -115,7 +94,7 @@ export function Hotspot({ position, label, active, visited, onClick, size = 1 }:
   );
 }
 
-function CameraRig({ eye, target, controls }: { eye: THREE.Vector3; target: THREE.Vector3; controls: React.RefObject<OrbitControlsImpl> }) {
+export function CameraRig({ eye, target, controls }: { eye: THREE.Vector3; target: THREE.Vector3; controls: React.RefObject<OrbitControlsImpl> }) {
   const { camera } = useThree();
   const moving = useRef(true);
   useEffect(() => {
@@ -218,14 +197,15 @@ export function GizaScene({ selected, visited, onSelect }: { selected: string | 
 // ---------------------------------------------------------------------------------------- Pyramid interior
 /** Map section (x north, y up) to scene coordinates (x east-west lateral = 0, z = -north). */
 const S = (p: P2, lateral = 0): THREE.Vector3 => new THREE.Vector3(lateral, p[1], -p[0]);
+const WALL = 0.6; // slab thickness (m) for solid interior walls
 
-function PassageBox({ from, to, width, height, mat, opacity = 1 }: { from: P2; to: P2; width: number; height: number; mat: THREE.Material; opacity?: number }) {
+/** Section-view stand-in for a passage: one solid box along the segment. */
+function PassageBox({ from, to, width, height, mat }: { from: P2; to: P2; width: number; height: number; mat: THREE.Material }) {
   const a = S(from);
   const b = S(to);
   const len = a.distanceTo(b);
   const midp = a.clone().lerp(b, 0.5).add(new THREE.Vector3(0, height / 2, 0));
   const angle = Math.atan2(-(b.y - a.y), b.z - a.z);
-  void opacity;
   return (
     <mesh position={midp} rotation={[angle, 0, 0]} material={mat}>
       <boxGeometry args={[width, height, len]} />
@@ -233,90 +213,197 @@ function PassageBox({ from, to, width, height, mat, opacity = 1 }: { from: P2; t
   );
 }
 
-function Gallery({ from, to }: { from: P2; to: P2 }) {
-  // Corbelled walls: seven layers stepping inward as they rise.
-  const mat = useMemo(() => new THREE.MeshStandardMaterial({ map: limestone(), color: "#e9dbbd", side: THREE.BackSide, roughness: 0.9 }), []);
+const TiledBox = ({ args }: { args: [number, number, number] }) => <WorldBox args={args} tile={1.6} />;
+
+/** Walkable passage built from solid slabs: floor, ceiling and two walls, textured on their faces. */
+function SolidPassage({ from, to, width, height, mats }: { from: P2; to: P2; width: number; height: number; mats: { floor: THREE.Material; wall: THREE.Material } }) {
+  return (
+    <>
+      {openIntervals(from, to, height).map(([t0, t1]) => {
+        const f: P2 = [from[0] + (to[0] - from[0]) * t0, from[1] + (to[1] - from[1]) * t0];
+        const e: P2 = [from[0] + (to[0] - from[0]) * t1, from[1] + (to[1] - from[1]) * t1];
+        const a = S(f);
+        const b = S(e);
+        const len = a.distanceTo(b);
+        const angle = Math.atan2(-(b.y - a.y), b.z - a.z);
+        return (
+          <group key={t0} position={a.clone().lerp(b, 0.5)} rotation={[angle, 0, 0]}>
+            <mesh position={[0, -WALL / 2, 0]} material={mats.floor} receiveShadow>
+              <TiledBox args={[width + 2 * WALL, WALL, len]} />
+            </mesh>
+            <mesh position={[0, height + WALL / 2, 0]} material={mats.wall}>
+              <TiledBox args={[width + 2 * WALL, WALL, len]} />
+            </mesh>
+            {[-1, 1].map((s) => (
+              <mesh key={s} position={[s * (width / 2 + WALL / 2), height / 2, 0]} material={mats.wall}>
+                <TiledBox args={[WALL, height, len]} />
+              </mesh>
+            ))}
+          </group>
+        );
+      })}
+    </>
+  );
+}
+
+/** Grand Gallery from solid slabs: a 2.06 m floor, vertical lower walls, seven corbelled courses and a roof. */
+function SolidGallery({ from, to, mats }: { from: P2; to: P2; mats: { floor: THREE.Material; wall: THREE.Material } }) {
   const a = S(from);
   const b = S(to);
   const len = a.distanceTo(b);
   const angle = Math.atan2(-(b.y - a.y), b.z - a.z);
-  const layers = 7;
+  const courses = 7;
+  const inner = (i: number) => 1.03 - (i + 1) * 0.07; // half-width of corbel course i
   return (
     <group position={a.clone().lerp(b, 0.5)} rotation={[angle, 0, 0]}>
-      <mesh position={[0, 1.2, 0]} material={mat}>
-        <boxGeometry args={[2.06, 2.4, len]} />
+      <mesh position={[0, -WALL / 2, 0]} material={mats.floor} receiveShadow>
+        <TiledBox args={[2.06 + 2 * WALL, WALL, len]} />
       </mesh>
-      {Array.from({ length: layers }, (_, i) => (
-        <mesh key={i} position={[0, 2.4 + i * 0.89 + 0.45, 0]} material={mat}>
-          <boxGeometry args={[2.06 - (i + 1) * 0.14, 0.9, len]} />
-        </mesh>
+      {[-1, 1].map((s) => (
+        <group key={s}>
+          <mesh position={[s * (1.03 + WALL / 2), 1.2, 0]} material={mats.wall}>
+            <TiledBox args={[WALL, 2.4, len]} />
+          </mesh>
+          {Array.from({ length: courses }, (_, i) => (
+            <mesh key={i} position={[s * (inner(i) + WALL / 2), 2.4 + i * 0.89 + 0.45, 0]} material={mats.wall}>
+              <TiledBox args={[WALL, 0.9, len]} />
+            </mesh>
+          ))}
+        </group>
       ))}
+      <mesh position={[0, 2.4 + courses * 0.89 + WALL / 2, 0]} material={mats.wall}>
+        <TiledBox args={[2 * inner(courses - 1) + 2 * WALL, WALL, len]} />
+      </mesh>
     </group>
   );
 }
 
-function RoomBox({ room, mats, ghost }: { room: (typeof ROOMS)[number]; mats: Record<string, THREE.Material>; ghost: boolean }) {
+/** Chamber from solid slabs. North and south walls have a floor-level doorway on the centre line. */
+function SolidRoom({ room, mat, floor }: { room: (typeof ROOMS)[number]; mat: THREE.Material; floor: THREE.Material }) {
   const [ns, ew, h] = room.size;
-  const pos = S(room.center).add(new THREE.Vector3(0, h / 2, 0));
+  const pos = S(room.center);
+  const door = { w: 1.1, h: 1.25 };
+  const endWall = (z: number) => (
+    <group position={[0, 0, z]}>
+      {[-1, 1].map((s) => {
+        const w = (ew - door.w) / 2 + WALL;
+        return (
+          <mesh key={s} position={[s * (door.w / 2 + w / 2), h / 2, 0]} material={mat}>
+            <TiledBox args={[w, h, WALL]} />
+          </mesh>
+        );
+      })}
+      <mesh position={[0, door.h + (h - door.h) / 2, 0]} material={mat}>
+        <TiledBox args={[door.w, h - door.h, WALL]} />
+      </mesh>
+    </group>
+  );
   return (
     <group position={pos}>
-      <mesh material={ghost ? mats.ghost : mats[room.material]}>
-        <boxGeometry args={[ew, room.gabled ? h * 0.6 : h, ns]} />
+      <mesh position={[0, -WALL / 2, 0]} material={floor} receiveShadow>
+        <TiledBox args={[ew + 2 * WALL, WALL, ns + 2 * WALL]} />
       </mesh>
-      {room.gabled && (
-        <mesh position={[0, h * 0.3 + h * 0.2, 0]} rotation={[0, 0, Math.PI / 4]} material={ghost ? mats.ghost : mats[room.material]}>
-          <boxGeometry args={[ew * 0.7, ew * 0.7, ns]} />
+      {room.gabled ? (
+        [-1, 1].map((s) => (
+          <mesh key={s} position={[(s * ew) / 4, h * 0.6 + ew / 8, 0]} rotation={[0, 0, -s * 0.46]} material={mat}>
+            <TiledBox args={[ew * 0.62, WALL, ns + 2 * WALL]} />
+          </mesh>
+        ))
+      ) : (
+        <mesh position={[0, h + WALL / 2, 0]} material={mat}>
+          <TiledBox args={[ew + 2 * WALL, WALL, ns + 2 * WALL]} />
         </mesh>
       )}
+      {[-1, 1].map((s) => (
+        <mesh key={s} position={[s * (ew / 2 + WALL / 2), h / 2, 0]} material={mat}>
+          <TiledBox args={[WALL, room.gabled ? h * 0.6 + ew / 4 : h, ns]} />
+        </mesh>
+      ))}
+      {endWall(-ns / 2 - WALL / 2)}
+      {endWall(ns / 2 + WALL / 2)}
       {room.id === "kings" && (
-        <mesh position={[-ew / 2 + 1.8, -h / 2 + 0.55, 0]} material={mats.coffer}>
-          <boxGeometry args={[0.98, 1.05, 2.28]} />
+        <mesh position={[-ew / 2 + 1.8, 0.53, 0]} material={mat} castShadow>
+          <TiledBox args={[0.98, 1.05, 2.28]} />
         </mesh>
       )}
     </group>
   );
 }
 
-export function PyramidScene({ mode, station, visited, onStation }: { mode: "section" | "walk"; station: string; visited: Set<string>; onStation: (id: string) => void }) {
-  const controls = useRef<OrbitControlsImpl>(null);
-  const mats = useMemo(() => {
-    const inside = (map: THREE.Texture, color: string) => new THREE.MeshStandardMaterial({ map, color, side: THREE.BackSide, roughness: 0.85 });
+function SectionRoom({ room, mat }: { room: (typeof ROOMS)[number]; mat: THREE.Material }) {
+  const [ns, ew, h] = room.size;
+  return (
+    <mesh position={S(room.center).add(new THREE.Vector3(0, h / 2, 0))} material={mat}>
+      <boxGeometry args={[ew, h, ns]} />
+    </mesh>
+  );
+}
+
+function useInteriorMaterials() {
+  const blocks = usePbr("sandstone_blocks_08", [1, 1]);
+  const granitePbr = usePbr("granite_wall", [0.8, 0.8]);
+  const rock = usePbr("rock_face", [0.6, 0.6]);
+  const floorPbr = usePbr("sandstone_cracks", [0.7, 0.7]);
+  return useMemo(() => {
+    const std = (p: { map: THREE.Texture; normalMap: THREE.Texture }, color: string, roughness = 0.88) => new THREE.MeshStandardMaterial({ ...p, color, roughness });
     return {
-      limestone: inside(limestone(), "#efe2c4"),
-      granite: inside(granite(), "#c9a5a5"),
-      bedrock: inside(bedrock(), "#b39b79"),
-      passage: inside(limestone(), "#f1e5c8"),
+      limestone: std(blocks, "#efe2c4"),
+      granite: std(granitePbr, "#d2aaa2", 0.6),
+      bedrock: std(rock, "#c0a684"),
+      floor: std(floorPbr, "#e6d6b4"),
       ghost: new THREE.MeshStandardMaterial({ color: "#f59e0b", transparent: true, opacity: 0.85 }),
       route: new THREE.MeshStandardMaterial({ color: "#2563eb", emissive: "#1d4ed8", emissiveIntensity: 0.4 }),
       uncertain: new THREE.MeshStandardMaterial({ color: "#a855f7", transparent: true, opacity: 0.35, depthWrite: false }),
       shaft: new THREE.MeshStandardMaterial({ color: "#64748b", transparent: true, opacity: 0.6 }),
-      coffer: new THREE.MeshStandardMaterial({ map: granite(), color: "#8f6b6b", roughness: 0.6 }),
-    } as Record<string, THREE.Material>;
-  }, []);
+    };
+  }, [blocks, granitePbr, rock, floorPbr]);
+}
+
+export interface PyramidSceneProps {
+  mode: "section" | "walk";
+  station: string;
+  visited: Set<string>;
+  onStation: (id: string) => void;
+  showVoids?: boolean;
+}
+
+export function PyramidScene(props: PyramidSceneProps) {
+  const section = props.mode === "section";
+  return (
+    <SceneCanvas background={section ? "#f3e6cc" : "#140f0a"}>
+      <Suspense fallback={<SceneLoader label="Loading stone textures" />}>
+        <PyramidContent {...props} />
+      </Suspense>
+    </SceneCanvas>
+  );
+}
+
+function PyramidContent({ mode, station, visited, onStation, showVoids = false }: PyramidSceneProps) {
+  const controls = useRef<OrbitControlsImpl>(null);
+  const mats = useInteriorMaterials();
   const st = STATIONS.find((s) => s.id === station) ?? STATIONS[0];
   const eye = useMemo(() => (mode === "walk" ? S(st.eye, st.eyeLat ?? 0.15).add(new THREE.Vector3(0, 0.45, 0)) : new THREE.Vector3(260, 120, 40)), [mode, st]);
   // Walk mode: orbit around a point 1.5 m ahead of the eye, so "looking around" never pushes the camera through walls.
   const lookPoint = useMemo(() => S(st.look, st.lookLat ?? 0).add(new THREE.Vector3(0, 0.6, 0)), [st]);
-  const target = useMemo(
-    () => (mode === "walk" ? eye.clone().add(lookPoint.clone().sub(eye).normalize().multiplyScalar(1.5)) : new THREE.Vector3(0, 50, 0)),
-    [mode, eye, lookPoint],
-  );
+  const target = useMemo(() => (mode === "walk" ? eye.clone().add(lookPoint.clone().sub(eye).normalize().multiplyScalar(1.5)) : new THREE.Vector3(0, 50, 0)), [mode, eye, lookPoint]);
   const section = mode === "section";
+  const walkMats = { floor: mats.floor, wall: mats.limestone };
+  const roomMat = (r: (typeof ROOMS)[number]) => mats[r.material];
 
   return (
-    <SceneCanvas background={section ? "#f3e6cc" : "#140f0a"}>
-      <ambientLight intensity={section ? 0.7 : 1.1} />
-      {!section && <hemisphereLight args={["#fff1d6", "#5c4630", 0.9]} />}
-      <directionalLight position={[200, 300, 100]} intensity={section ? 1.6 : 0.2} />
+    <>
+      <ambientLight intensity={section ? 0.7 : 0.35} />
+      {!section && <hemisphereLight args={["#fff1d6", "#5c4630", 0.5]} />}
+      <directionalLight position={[200, 300, 100]} intensity={section ? 1.6 : 0.15} />
       {!section && (
         <>
-          <pointLight position={eye.toArray()} intensity={45} distance={60} decay={1.2} color="#ffe2b0" />
-          <pointLight position={lookPoint.toArray()} intensity={20} distance={30} decay={1.5} color="#ffd59a" />
+          {/* Modern visualisation light: the real interior is lit by electric lamps; this is not ancient lighting. */}
+          <pointLight position={eye.toArray()} intensity={30} distance={40} decay={1.4} color="#ffe2b0" />
+          <pointLight position={lookPoint.toArray()} intensity={14} distance={25} decay={1.6} color="#ffd59a" />
         </>
       )}
       {section && (
         <>
-          {/* Translucent pyramid shell, cut along the section plane */}
           <mesh position={[0, PYRAMID.height / 2, 0]} rotation={[0, Math.PI / 4, 0]}>
             <coneGeometry args={[(PYRAMID.halfBase * 2) / Math.SQRT2, PYRAMID.height, 4, 1, true]} />
             <meshStandardMaterial color="#e8d5ad" transparent opacity={0.18} depthWrite={false} side={THREE.DoubleSide} />
@@ -331,27 +418,34 @@ export function PyramidScene({ mode, station, visited, onStation }: { mode: "sec
           </mesh>
         </>
       )}
-      {SEGMENTS.map((seg) =>
-        seg.kind === "gallery" ? (
-          section ? (
-            <PassageBox key={seg.id} from={seg.from} to={seg.to} width={seg.width * 2} height={seg.height} mat={mats.route} />
-          ) : (
-            <Gallery key={seg.id} from={seg.from} to={seg.to} />
-          )
-        ) : (
-          (section || seg.kind === "passage" || seg.kind === "tunnel") && (
+      {SEGMENTS.map((seg) => {
+        if (section) {
+          return (
             <PassageBox
               key={seg.id}
               from={seg.from}
               to={seg.to}
-              width={section ? Math.max(seg.width * 2, 2) : seg.width}
-              height={section ? Math.max(seg.height, 1.6) : seg.height}
-              mat={seg.kind === "uncertain" ? mats.uncertain : seg.kind === "shaft" ? mats.shaft : section ? mats.route : mats.passage}
+              width={seg.kind === "gallery" ? seg.width * 2 : Math.max(seg.width * 2, 2)}
+              height={seg.kind === "gallery" ? seg.height : Math.max(seg.height, 1.6)}
+              mat={seg.kind === "uncertain" ? mats.uncertain : seg.kind === "shaft" ? mats.shaft : mats.route}
             />
-          )
-        ),
-      )}
-      {ROOMS.map((r) => (section || r.accessible ? <RoomBox key={r.id} room={r} mats={mats} ghost={section} /> : null))}
+          );
+        }
+        if (seg.kind === "gallery") return <SolidGallery key={seg.id} from={seg.from} to={seg.to} mats={walkMats} />;
+        if (seg.kind === "passage" || seg.kind === "tunnel")
+          return <SolidPassage key={seg.id} from={seg.from} to={seg.to} width={seg.width} height={seg.height} mats={seg.id === "sub-passage" ? { floor: mats.bedrock, wall: mats.bedrock } : walkMats} />;
+        if (seg.kind === "uncertain" && showVoids)
+          return (
+            <group key={seg.id}>
+              <PassageBox from={seg.from} to={seg.to} width={seg.width} height={seg.height} mat={mats.uncertain} />
+              <Html position={S(seg.from).lerp(S(seg.to), 0.5).add(new THREE.Vector3(0, seg.height + 1.5, 0)).toArray()} center zIndexRange={[5, 0]} style={{ pointerEvents: "none" }}>
+                <div className="w-48 rounded bg-violet-900/90 px-2 py-1 text-[10px] text-violet-50">{seg.label}. Detected by muon imaging; not walkable; shape shown is approximate.</div>
+              </Html>
+            </group>
+          );
+        return null;
+      })}
+      {ROOMS.map((r) => (section ? <SectionRoom key={r.id} room={r} mat={mats.ghost} /> : r.accessible ? <SolidRoom key={r.id} room={r} mat={roomMat(r)} floor={r.material === "granite" ? mats.granite : r.material === "bedrock" ? mats.bedrock : mats.floor} /> : null))}
       {STATIONS.map((s) => (
         <Hotspot
           key={s.id}
@@ -365,7 +459,7 @@ export function PyramidScene({ mode, station, visited, onStation }: { mode: "sec
       ))}
       <OrbitControls ref={controls} makeDefault enablePan={section} minDistance={section ? 20 : 0.05} maxDistance={section ? 600 : 3.5} rotateSpeed={section ? 1 : -0.4} />
       <CameraRig eye={eye} target={target} controls={controls} />
-    </SceneCanvas>
+    </>
   );
 }
 
@@ -449,7 +543,7 @@ function NileContent({ season }: { season: Season }) {
         </group>
       ))}
       <Html position={[0, 3, -330]} center>
-        <div className="rounded bg-white/85 px-2 py-0.5 text-xs font-semibold text-slate-800">Nile flows north → towards the Mediterranean (schematic)</div>
+        <div className="whitespace-nowrap rounded bg-white/85 px-2 py-0.5 text-xs font-semibold text-slate-800">Nile flows north → towards the Mediterranean (schematic)</div>
       </Html>
       <OrbitControls makeDefault maxPolarAngle={1.35} minDistance={60} maxDistance={900} target={[0, 0, 0]} />
       <InitCamera position={[260, 220, 320]} />

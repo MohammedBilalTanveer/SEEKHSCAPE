@@ -180,3 +180,27 @@ export const ROUTE_NEXT: Record<string, string[]> = {
   ante: ["kings"],
   kings: [],
 };
+
+/** Parts of a segment that are not inside an accessible chamber (so a passage never walls off a room). */
+export function openIntervals(from: P2, to: P2, height = 1.2): [number, number][] {
+  const inside = (t: number) => {
+    const x = from[0] + (to[0] - from[0]) * t;
+    const y = from[1] + (to[1] - from[1]) * t;
+    // the passage's full height (floor to ceiling) must clear the room, not just its floor line
+    return ROOMS.some((r) => r.accessible && Math.abs(x - r.center[0]) < r.size[0] / 2 - 0.05 && y + height > r.center[1] + 0.05 && y < r.center[1] + r.size[2]);
+  };
+  const out: [number, number][] = [];
+  let start: number | null = null;
+  const N = 200;
+  for (let i = 0; i <= N; i++) {
+    const t = i / N;
+    const free = !inside(t);
+    if (free && start === null) start = t;
+    if ((!free || i === N) && start !== null) {
+      const end = free ? t : (i - 1) / N;
+      if (end - start > 0.004) out.push([start, end]);
+      start = null;
+    }
+  }
+  return out;
+}

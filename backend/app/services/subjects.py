@@ -10,7 +10,7 @@ SUBJECTS: list[dict] = [
         {"id": "biology", "status": "coming_next"},
     ]},
     {"id": "history", "title": "History", "topics": [
-        {"id": "india", "status": "available", "lesson": "history-india-indus"},
+        {"id": "india", "status": "available", "lessons": ["history-india-indus", "history-india-dholavira", "history-india-sanchi"], "sites": ["mohenjo-daro", "dholavira", "sanchi"]},
         {"id": "ancient-egypt", "status": "available", "lesson": "history-ancient-egypt"},
     ]},
     {"id": "geography", "title": "Geography", "topics": [

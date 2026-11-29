@@ -1,0 +1,168 @@
+{
+  "licence": "CC0 1.0 (https://polyhaven.com/license)",
+  "source": "https://polyhaven.com",
+  "textures": {
+    "large_sandstone_blocks": {
+      "role": "Pyramid core masonry (weathered limestone look, 'today' mode)",
+      "page": "https://polyhaven.com/a/large_sandstone_blocks",
+      "resolution": "1k",
+      "maps": {
+        "diffuse": {
+          "file": "textures/large_sandstone_blocks/diffuse.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/large_sandstone_blocks/large_sandstone_blocks_diff_1k.jpg",
+          "bytes": 750937
+        },
+        "normal": {
+          "file": "textures/large_sandstone_blocks/normal.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/large_sandstone_blocks/large_sandstone_blocks_nor_gl_1k.jpg",
+          "bytes": 714290
+        }
+      }
+    },
+    "sandstone_cracks": {
+      "role": "Smooth casing-limestone base ('Old Kingdom' reconstruction mode), bedrock accents",
+      "page": "https://polyhaven.com/a/sandstone_cracks",
+      "resolution": "1k",
+      "maps": {
+        "diffuse": {
+          "file": "textures/sandstone_cracks/diffuse.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/sandstone_cracks/sandstone_cracks_diff_1k.jpg",
+          "bytes": 696657
+        },
+        "normal": {
+          "file": "textures/sandstone_cracks/normal.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/sandstone_cracks/sandstone_cracks_nor_gl_1k.jpg",
+          "bytes": 1307622
+        }
+      }
+    },
+    "sandstone_blocks_08": {
+      "role": "Pyramid passage walls (limestone blocks)",
+      "page": "https://polyhaven.com/a/sandstone_blocks_08",
+      "resolution": "1k",
+      "maps": {
+        "diffuse": {
+          "file": "textures/sandstone_blocks_08/diffuse.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/sandstone_blocks_08/sandstone_blocks_08_diff_1k.jpg",
+          "bytes": 242776
+        },
+        "normal": {
+          "file": "textures/sandstone_blocks_08/normal.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/sandstone_blocks_08/sandstone_blocks_08_nor_gl_1k.jpg",
+          "bytes": 167040
+        }
+      }
+    },
+    "granite_wall": {
+      "role": "King's Chamber and coffer (granite)",
+      "page": "https://polyhaven.com/a/granite_wall",
+      "resolution": "1k",
+      "maps": {
+        "diffuse": {
+          "file": "textures/granite_wall/diffuse.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/granite_wall/granite_wall_diff_1k.jpg",
+          "bytes": 957272
+        },
+        "normal": {
+          "file": "textures/granite_wall/normal.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/granite_wall/granite_wall_nor_gl_1k.jpg",
+          "bytes": 1145994
+        }
+      }
+    },
+    "rock_face": {
+      "role": "Subterranean Chamber (rough bedrock)",
+      "page": "https://polyhaven.com/a/rock_face",
+      "resolution": "1k",
+      "maps": {
+        "diffuse": {
+          "file": "textures/rock_face/diffuse.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rock_face/rock_face_diff_1k.jpg",
+          "bytes": 732721
+        },
+        "normal": {
+          "file": "textures/rock_face/normal.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rock_face/rock_face_nor_gl_1k.jpg",
+          "bytes": 1139857
+        }
+      }
+    },
+    "aerial_sand": {
+      "role": "Giza and Nile desert ground",
+      "page": "https://polyhaven.com/a/aerial_sand",
+      "resolution": "1k",
+      "maps": {
+        "diffuse": {
+          "file": "textures/aerial_sand/diffuse.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/aerial_sand/aerial_sand_diff_1k.jpg",
+          "bytes": 490916
+        },
+        "normal": {
+          "file": "textures/aerial_sand/normal.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/aerial_sand/aerial_sand_nor_gl_1k.jpg",
+          "bytes": 665488
+        }
+      }
+    },
+    "red_bricks_04": {
+      "role": "Mohenjo-daro baked brick",
+      "page": "https://polyhaven.com/a/red_bricks_04",
+      "resolution": "1k",
+      "maps": {
+        "diffuse": {
+          "file": "textures/red_bricks_04/diffuse.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/red_bricks_04/red_bricks_04_diff_1k.jpg",
+          "bytes": 283965
+        },
+        "normal": {
+          "file": "textures/red_bricks_04/normal.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/red_bricks_04/red_bricks_04_nor_gl_1k.jpg",
+          "bytes": 339216
+        }
+      }
+    },
+    "rustic_stone_wall": {
+      "role": "Dholavira stone masonry",
+      "page": "https://polyhaven.com/a/rustic_stone_wall",
+      "resolution": "1k",
+      "maps": {
+        "diffuse": {
+          "file": "textures/rustic_stone_wall/diffuse.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rustic_stone_wall/rustic_stone_wall_diff_1k.jpg",
+          "bytes": 849830
+        },
+        "normal": {
+          "file": "textures/rustic_stone_wall/normal.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rustic_stone_wall/rustic_stone_wall_nor_gl_1k.jpg",
+          "bytes": 1206685
+        }
+      }
+    },
+    "old_sandstone_02": {
+      "role": "Sanchi stupa sandstone",
+      "page": "https://polyhaven.com/a/old_sandstone_02",
+      "resolution": "1k",
+      "maps": {
+        "diffuse": {
+          "file": "textures/old_sandstone_02/diffuse.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/old_sandstone_02/old_sandstone_02_diff_1k.jpg",
+          "bytes": 747284
+        },
+        "normal": {
+          "file": "textures/old_sandstone_02/normal.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/old_sandstone_02/old_sandstone_02_nor_gl_1k.jpg",
+          "bytes": 1031253
+        }
+      }
+    }
+  },
+  "hdri": {
+    "hilly_terrain_01_puresky": {
+      "file": "hdri/hilly_terrain_01_puresky_1k.hdr",
+      "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/1k/hilly_terrain_01_puresky_1k.hdr",
+      "bytes": 1216388,
+      "page": "https://polyhaven.com/a/hilly_terrain_01_puresky",
+      "role": "Daylight sky lighting for outdoor scenes"
+    }
+  }
+}

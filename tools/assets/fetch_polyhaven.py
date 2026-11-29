@@ -1,0 +1,65 @@
+"""Fetch the CC0 Poly Haven textures and HDRI used by SEEKHSCAPE (reproducible).
+
+Usage (any Python 3.10+, no extra packages):
+    python tools/assets/fetch_polyhaven.py frontend/public/assets
+
+Poly Haven assets are CC0 (https://polyhaven.com/license). Each download is recorded in
+<out>/textures/MANIFEST.json with the asset id, maps, resolution and source URL.
+"""
+import json
+import sys
+import urllib.request
+from pathlib import Path
+
+# id -> role in the app. 1k maps keep each world's payload small (~1 MB per material).
+TEXTURES = {
+    "large_sandstone_blocks": "Pyramid core masonry (weathered limestone look, 'today' mode)",
+    "sandstone_cracks": "Smooth casing-limestone base ('Old Kingdom' reconstruction mode), bedrock accents",
+    "sandstone_blocks_08": "Pyramid passage walls (limestone blocks)",
+    "granite_wall": "King's Chamber and coffer (granite)",
+    "rock_face": "Subterranean Chamber (rough bedrock)",
+    "aerial_sand": "Giza and Nile desert ground",
+    "red_bricks_04": "Mohenjo-daro baked brick",
+    "rustic_stone_wall": "Dholavira stone masonry",
+    "old_sandstone_02": "Sanchi stupa sandstone",
+}
+MAPS = {"Diffuse": "diffuse", "nor_gl": "normal"}
+HDRI = "hilly_terrain_01_puresky"
+UA = {"User-Agent": "seekhscape-asset-fetch/1.0"}
+
+
+def get_json(url: str) -> dict:
+    with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=60) as r:
+        return json.load(r)
+
+
+def download(url: str, dest: Path) -> int:
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=120) as r:
+        data = r.read()
+    dest.write_bytes(data)
+    return len(data)
+
+
+def main(out: Path) -> None:
+    manifest = {"licence": "CC0 1.0 (https://polyhaven.com/license)", "source": "https://polyhaven.com", "textures": {}, "hdri": {}}
+    for tid, role in TEXTURES.items():
+        files = get_json(f"https://api.polyhaven.com/files/{tid}")
+        entry = {"role": role, "page": f"https://polyhaven.com/a/{tid}", "resolution": "1k", "maps": {}}
+        for key, name in MAPS.items():
+            url = files[key]["1k"]["jpg"]["url"]
+            size = download(url, out / "textures" / tid / f"{name}.jpg")
+            entry["maps"][name] = {"file": f"textures/{tid}/{name}.jpg", "url": url, "bytes": size}
+        manifest["textures"][tid] = entry
+        print("ok", tid)
+    files = get_json(f"https://api.polyhaven.com/files/{HDRI}")
+    url = files["hdri"]["1k"]["hdr"]["url"]
+    size = download(url, out / "hdri" / f"{HDRI}_1k.hdr")
+    manifest["hdri"][HDRI] = {"file": f"hdri/{HDRI}_1k.hdr", "url": url, "bytes": size, "page": f"https://polyhaven.com/a/{HDRI}", "role": "Daylight sky lighting for outdoor scenes"}
+    (out / "textures").mkdir(parents=True, exist_ok=True)
+    (out / "textures" / "MANIFEST.json").write_text(json.dumps(manifest, indent=2))
+    print("ok hdri", HDRI)
+
+
+if __name__ == "__main__":
+    main(Path(sys.argv[1] if len(sys.argv) > 1 else "frontend/public/assets"))
