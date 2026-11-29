@@ -92,7 +92,7 @@ class ConversationResponse(BaseModel):
 
 # ------------------------------------------------------------------------------------------- reply text
 # English is the reviewed language. Hindi lines are short draft translations (beta, flagged for native review in
-# docs/AI_VOICE_DISCOVERY_AUDIT.md). Lesson facts stay in English unless an AI provider translates them.
+# docs/BUILD_PROGRESS.md, Stage 20). Lesson facts stay in English unless an AI provider translates them.
 T: dict[str, dict[str, str]] = {
     "open": {"en": "Let's go to {title}.", "hi": "चलिए, {title} चलते हैं।"},
     "tour": {"en": "Let's explore {title} together. I'll guide you.", "hi": "चलिए, साथ में {title} घूमते हैं। मैं रास्ता दिखाऊँगा।"},

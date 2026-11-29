@@ -389,3 +389,15 @@ Each clip has fades of 0.45 s, is cropped to 1280×720, and is encoded with x264
 | `npm run build` | success |
 | `pytest -q` | **153 passed** (51 new) |
 | `docker compose config` | valid |
+| `docker compose up --build -d` (no `.env`, `WEB_PORT=3100`) | Both containers healthy; `/`, `/history/india`, `/media/seekhscape-overview.mp4`, `/api/health`, `/api/learning/catalog` return 200; discovery and grounded answers work; OpenAI reported `not_configured`; no errors in logs. Browser: homepage → "Take me inside the Great Pyramid" → pyramid interior in the production bundle |
+
+## Stage 21: Documentation tidy-up (2026-11-30)
+
+- `docs/ARCHITECTURE.md` rewritten as the single current technical document. It now covers runtime, routes, conversation, tours and the flying companion, walkable worlds, deterministic completion, content rules, and security.
+- Merged into it and removed: `IMMERSIVE_WORLD_ARCHITECTURE.md`, `VOICE_SYSTEM.md` (out of date: it predated the conversation layer and Hindi replies) and `WORLD_CONTENT_GUIDE.md`.
+- Removed one-time or superseded notes:
+  - `AI_VOICE_DISCOVERY_AUDIT.md` and `EXISTING_PROJECT_AUDIT.md` (their baselines are recorded in Stages 18 and 20 above);
+  - `BLENDER_ASSET_BRIEF.md` (the GLBs it asked for now exist; the pipeline is described in `ARCHITECTURE.md`).
+- Removed screenshots of scenes that no longer exist: the overhead models from Stage 16, the old lab and the earlier homepage. Kept the current `immersive-*.jpg` set. The README image now uses `immersive-lab-circuit.jpg`.
+- Removed `frontend/nul`: a stray copy of compiled CSS written by a Windows `-o /dev/null` redirect during a Tailwind check in Stage 17. It was never used by the app.
+- Older entries above may name removed files. All of them remain in Git history.

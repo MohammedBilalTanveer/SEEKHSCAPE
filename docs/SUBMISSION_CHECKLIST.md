@@ -6,15 +6,15 @@ Legend: ✅ verified by the build agent · ⬜ needs the developer (account acce
 
 ## Code
 
-- ⬜ Public GitHub repository created and pushed (needs the developer's GitHub account)
+- ✅ Public GitHub repository pushed: https://github.com/MohammedBilalTanveer/SEEKHSCAPE
 - ✅ `docker-compose.yml` at repository root
 - ✅ Main app served on port 3000 (`${WEB_PORT:-3000}:80`)
-- ✅ Clean Docker start without `.env` (see BUILD_PROGRESS, Stage 10)
+- ✅ Clean Docker start without `.env` (see BUILD_PROGRESS, Stages 10 and 20; latest run on port 3100 because 3000 was busy locally)
 - ✅ `.env.example` exists and contains placeholders only
 - ✅ No secrets committed; `/api/config/public` leaks none (tested); no `VITE_*` secrets
 - ✅ At least 300 lines of original application code (about 3,270 non-blank, non-comment lines)
 - ✅ Core journey works: enter lab → wire circuit → toggle switch → bulb glows → typed explanation → tutor feedback → mission complete
-- ✅ Asset licences recorded (`ASSET_CREDITS.md`; all assets are original/procedural)
+- ✅ Asset licences recorded (`ASSET_CREDITS.md`: original Blender GLBs, CC0 Poly Haven textures and HDRI, public-domain Natural Earth, Terrain Tiles with attribution)
 - ✅ README has exact startup instructions
 - ⬜ Clean-clone test from the **GitHub URL** after pushing (`git clone … && docker compose up --build`)
 

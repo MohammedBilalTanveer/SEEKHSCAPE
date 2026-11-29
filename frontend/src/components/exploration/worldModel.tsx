@@ -1,6 +1,6 @@
 /**
  * Loads the Blender-made GLBs (Draco, local decoder) and gives their named materials the shared CC0 PBR textures.
- * GLB conventions (see docs/IMMERSIVE_WORLD_ARCHITECTURE.md): UVs in metres, baked AO and tint in COLOR_0,
+ * GLB conventions (see docs/ARCHITECTURE.md, "Walkable worlds"): UVs in metres, baked AO and tint in COLOR_0,
  * nodes named "Collision..." are invisible proxies for the player controller.
  */
 import { useGLTF, useTexture } from "@react-three/drei";

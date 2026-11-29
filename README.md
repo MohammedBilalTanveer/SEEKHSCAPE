@@ -4,7 +4,7 @@
 
 SEEKHSCAPE is a voice-first, interactive 3D science laboratory. Students build real circuits on a 3D lab bench, watch what happens, explain their thinking out loud (or by typing), and get supportive feedback from **Chirag**, a small AI lab companion. This hackathon prototype focuses on **electricity and circuits** for Classes 8–10.
 
-![SEEKHSCAPE electricity lab with a glowing bulb](docs/screenshots/lab-bulb-on.jpg)
+![SEEKHSCAPE science lab: a working circuit on the bench](docs/screenshots/immersive-lab-circuit.jpg)
 
 > Demo video: _add YouTube link here after upload_ · Pitch deck: [`docs/pitch/SEEKHSCAPE_Pitch_Deck.pdf`](docs/pitch/SEEKHSCAPE_Pitch_Deck.pdf)
 
@@ -48,7 +48,7 @@ Every mission follows the same voice-first loop: a spoken briefing (Chirag reads
 - **Three missions**: 01 *Light It Up* (build), 02 *Find the Fault* (repair a miswired circuit), 03 *Explain the Circuit* (explanation rubric). Each has a briefing, step-by-step guidance, a hint ladder, a reset, and a completion screen.
 - **Chirag, the lab companion**: a hovering robot whose eye colour and motion follow your progress (idle, thinking, happy, concerned).
 - **Tutor feedback**: the default is a rules-based tutor that works offline and detects four misconceptions. Gemini is optional, with schema validation, a check against the simulator state, and automatic fallback to rules.
-- **One voice dock in every world**: Wispr Flow desktop dictation, optional browser speech, an optional direct Wispr API mode, and typed input that always works. Chirag asks about the object in front of you (see [`docs/VOICE_SYSTEM.md`](docs/VOICE_SYSTEM.md)).
+- **One voice dock in every world**: Wispr Flow desktop dictation, optional browser speech, an optional direct Wispr API mode, and typed input that always works. Chirag asks about the object in front of you (see [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)).
 - **Anonymous progress**: stored in SQLite on a Docker volume and in the browser's localStorage. The server re-runs the circuit check before it marks a mission complete.
 - **Accessibility and fallbacks**: every action has a keyboard alternative (terminal pickers, wire list, switch button, and an interactive SVG circuit diagram). If WebGL is unavailable, the diagram replaces the 3D view. Circuit status is shown with text and an icon, not colour alone. The layout stacks on small screens.
 
