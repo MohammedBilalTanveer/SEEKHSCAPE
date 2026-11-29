@@ -66,7 +66,9 @@ This method is separate from the Blueprint. Use one or the other, not both, or y
 | `LLM_PROVIDER` | `rules` | Offline rules tutor. Set to `gemini` only together with a key. |
 | `WISPR_API_ENABLED` | `false` | Keep `false` until Wispr approves API access and issues a key |
 | `DATABASE_URL` | `sqlite:////app/data/seekhscape.db` | See the storage note below |
-| `GEMINI_API_KEY` | *(not set)* | **Secret.** Add it manually in Render → Environment only when you have a valid key. It is not in `render.yaml`. |
+| `GEMINI_API_KEY` | *(not set)* | **Secret.** Add it in Render → Environment only when you have a valid key, together with `LLM_PROVIDER=gemini`. |
+| `GEMINI_MODEL` | `gemini-3.5-flash-lite` | Has a free tier. Gemini 2.5 models return 404 for new accounts, and the tutor then silently uses its built-in rules. |
+| `OPENAI_ENABLED`, `OPENAI_API_KEY`, `OPENAI_MODEL` | `true`, **secret**, `gpt-4.1-mini` | Optional. Billed by OpenAI. |
 | `WISPR_ORG_API_KEY` | *(not set)* | **Secret.** Add it manually only after Wispr API approval, then set `WISPR_API_ENABLED=true`. |
 
 The backend starts with none of the secrets present.

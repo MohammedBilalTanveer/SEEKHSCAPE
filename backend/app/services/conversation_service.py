@@ -418,9 +418,10 @@ class ConversationService:
                     out = await provider.answer(req.text, lang, facts, _topics_for_model(), ctx, [t.model_dump() for t in req.history[-self.s.conversation_max_turns:]])
                     if not out["safe"]:
                         return r("GENERAL_QA", say("unsafe", lang), provider="openai", status="used")
-                    suggested = TOPIC_INDEX.get(out["suggested_topic_id"] or "") or offer_topic
-                    offer = self._offer(suggested, req)
                     grounded = [(lesson, f) for _s, _l, lesson, f in hits if f.id in out["grounded_fact_ids"]]
+                    # A loose word match is not enough to offer a world: the student named it, or the answer used its facts.
+                    suggested = TOPIC_INDEX.get(out["suggested_topic_id"] or "") or c.topic or (offer_topic if grounded else None)
+                    offer = self._offer(suggested, req)
                     msg = out["answer"] + (f" {say('offer', lang, title=name_in(suggested, lang))}" if offer else "")
                     return r("GENERAL_QA", msg, provider="openai", status="used", pending_action=offer, grounded=bool(grounded),
                              sources=[s for lesson, f in grounded for s in _sources(lesson, f)],

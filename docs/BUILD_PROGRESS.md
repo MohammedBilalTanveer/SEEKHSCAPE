@@ -401,3 +401,11 @@ Each clip has fades of 0.45 s, is cropped to 1280×720, and is encoded with x264
 - Removed screenshots of scenes that no longer exist: the overhead models from Stage 16, the old lab and the earlier homepage. Kept the current `immersive-*.jpg` set. The README image now uses `immersive-lab-circuit.jpg`.
 - Removed `frontend/nul`: a stray copy of compiled CSS written by a Windows `-o /dev/null` redirect during a Tailwind check in Stage 17. It was never used by the app.
 - Older entries above may name removed files. All of them remain in Git history.
+
+## Stage 22: Environment files and live AI providers (2026-11-30)
+
+- `backend/.env` (ignored by Git and Docker) is read by the API and by Docker Compose. `frontend/.env` holds only the public API address. Templates: `backend/.env.example`, `frontend/.env.example`. Compose still works with neither file. Compose no longer passes individual shell variables to the API, except `DATABASE_URL`.
+- Gemini default is `gemini-3.5-flash-lite`: 2.5 models return 404 for this account.
+- Tests ignore `backend/.env` and the address in `frontend/.env`.
+- Conversation: a loose word match no longer makes the app offer a world when OpenAI suggested none. The OpenAI instructions no longer ask for an offer and forbid one at the same time.
+- Live checks with real keys: OpenAI `gpt-4.1-mini` in English and Hindi; Gemini called directly (3 of 3, invalid key rejected) and through the tutor, locally in Docker. Keys were found only in `backend/.env`: not in Git history, the built site or the live site's scripts.

@@ -17,6 +17,8 @@ export default defineConfig({
   },
   test: {
     environment: "jsdom",
+    // tests never use the address in a developer's frontend/.env
+    env: { VITE_API_BASE_URL: "" },
     globals: true,
     setupFiles: ["./src/test/setup.ts"],
   },

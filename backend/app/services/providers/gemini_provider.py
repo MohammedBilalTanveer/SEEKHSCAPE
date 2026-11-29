@@ -11,7 +11,8 @@ import httpx
 from app.schemas.models import Mission, TutorRequest, TutorResponse
 from app.services.providers.base import TutorProvider
 
-DEFAULT_MODEL = "gemini-2.5-flash"
+# Used only when GEMINI_MODEL is empty. Google retired 2.5 models for new users; 3.5 Flash-Lite has a free tier.
+DEFAULT_MODEL = "gemini-3.5-flash-lite"
 API_URL = "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
 
 SYSTEM_PROMPT = """You are the SEEKHSCAPE lab companion, a supportive science teacher for Classes 8-10.

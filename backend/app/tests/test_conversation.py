@@ -307,6 +307,17 @@ def test_openai_failures_fall_back_to_lesson_content(handler, kind):
     assert r.provider == "lesson" and r.provider_status == f"fallback_{kind}" and "Chloroplasts" in r.message
 
 
+def test_openai_answer_without_a_suggestion_offers_no_world_from_a_loose_word_match():
+    def handler(request):
+        assert json.loads(json.loads(request.content)["input"][0]["content"])["lesson_facts"]  # words did match some facts
+        return httpx.Response(200, json=responses_payload({"answer": "They draw heat from your hand.", "grounded_fact_ids": [], "suggested_topic_id": None,
+                                                             "uncertain": False, "safe": True}))
+
+    LIMITER._hits.clear()
+    r = ask("Why do stones feel cold?", settings=openai_settings(), provider=mock_provider(handler))
+    assert r.provider == "openai" and r.pending_action is None and r.message == "They draw heat from your hand."
+
+
 def test_openai_unsafe_answers_are_redirected():
     def handler(request):
         return httpx.Response(200, json=responses_payload({"answer": "...", "grounded_fact_ids": [], "suggested_topic_id": None, "uncertain": False, "safe": False}))

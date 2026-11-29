@@ -85,7 +85,7 @@ All three modes write into the same editable **Explain your thinking** box. You 
 2. **Direct Wispr Flow Voice Interface API (optional, needs approval).** This mode streams browser-microphone audio to Wispr over a WebSocket. It is turned on only after Wispr approves the organisation and issues an API key. To enable it, copy `.env.example` to `.env`, set `WISPR_API_ENABLED=true` and `WISPR_ORG_API_KEY=...`, and restart. The org key stays on the FastAPI backend. The browser only receives a short-lived client token from `POST /api/voice/session`. **Status: implemented but not tested against a live account, because no API key has been issued.** Without credentials the endpoint returns `503 VOICE_API_NOT_CONFIGURED` and the UI shows "not configured (optional)".
 3. **Typed input (always available).** No microphone, app or key needed.
 
-**Optional Gemini tutor:** set `LLM_PROVIDER=gemini` and `GEMINI_API_KEY=...` (backend only). If the key is missing, invalid, slow, or the model contradicts the simulator, the app falls back to the rules tutor.
+**Optional Gemini tutor:** copy `backend/.env.example` to `backend/.env` and set `LLM_PROVIDER=gemini`, `GEMINI_API_KEY=...` and `GEMINI_MODEL=gemini-3.5-flash-lite`. The backend and Docker both read that file; Git and the Docker images ignore it. `frontend/.env` holds only the public `VITE_API_BASE_URL` (leave it empty locally). If the key is missing, invalid, slow, or the model contradicts the simulator, the app falls back to the rules tutor.
 
 ## Talk to Chirag: discovery, tours and questions
 

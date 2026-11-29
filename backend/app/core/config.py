@@ -4,15 +4,19 @@ Every value has a default so the app starts with no `.env` file and no secrets.
 Secrets (GEMINI_API_KEY, WISPR_ORG_API_KEY) are only ever read on the server.
 """
 from functools import lru_cache
+from pathlib import Path
 
 from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 DEFAULT_SHORTCUT_LABEL = "your configured Wispr Flow shortcut"
+ENV_FILE = Path(__file__).resolve().parents[2] / ".env"
 
 
 class Settings(BaseSettings):
-    model_config = SettingsConfigDict(env_file=None, extra="ignore", case_sensitive=False)
+    # backend/.env is optional (local runs only: it is excluded from Git and from the Docker image).
+    # Real environment variables always win over it, and every value has a safe default.
+    model_config = SettingsConfigDict(env_file=ENV_FILE, env_file_encoding="utf-8", extra="ignore", case_sensitive=False)
 
     app_name: str = "SEEKHSCAPE"
     app_env: str = "production"

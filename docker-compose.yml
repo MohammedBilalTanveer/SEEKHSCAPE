@@ -6,33 +6,16 @@ services:
   api:
     build:
       context: ./backend
+    # Both files are optional: with neither, the API uses the safe defaults in backend/app/core/config.py.
+    # backend/.env (your keys) wins over the root .env and over shell variables. Neither file is copied into the image.
+    env_file:
+      - path: ./.env
+        required: false
+      - path: ./backend/.env
+        required: false
     environment:
-      APP_ENV: ${APP_ENV:-production}
-      DEBUG: ${DEBUG:-false}
-      APP_NAME: ${APP_NAME:-SEEKHSCAPE}
+      # Defaults to the volume path, so progress survives a rebuild.
       DATABASE_URL: ${DATABASE_URL:-sqlite:////app/data/seekhscape.db}
-      LLM_PROVIDER: ${LLM_PROVIDER:-rules}
-      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
-      GEMINI_MODEL: ${GEMINI_MODEL:-}
-      LLM_TIMEOUT_SECONDS: ${LLM_TIMEOUT_SECONDS:-12}
-      AI_PROVIDER: ${AI_PROVIDER:-auto}
-      OPENAI_ENABLED: ${OPENAI_ENABLED:-false}
-      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
-      OPENAI_MODEL: ${OPENAI_MODEL:-}
-      OPENAI_TIMEOUT_SECONDS: ${OPENAI_TIMEOUT_SECONDS:-15}
-      OPENAI_MAX_OUTPUT_TOKENS: ${OPENAI_MAX_OUTPUT_TOKENS:-700}
-      OPENAI_MAX_REQUESTS_PER_MINUTE: ${OPENAI_MAX_REQUESTS_PER_MINUTE:-20}
-      WISPR_DESKTOP_MODE_ENABLED: ${WISPR_DESKTOP_MODE_ENABLED:-true}
-      WISPR_DESKTOP_SHORTCUT_LABEL: ${WISPR_DESKTOP_SHORTCUT_LABEL:-your configured Wispr Flow shortcut}
-      WISPR_API_ENABLED: ${WISPR_API_ENABLED:-false}
-      WISPR_ORG_API_KEY: ${WISPR_ORG_API_KEY:-}
-      WISPR_API_BASE_URL: ${WISPR_API_BASE_URL:-https://platform-api.wisprflow.ai/api/v1/dash}
-      WISPR_CLIENT_TOKEN_TTL_SECONDS: ${WISPR_CLIENT_TOKEN_TTL_SECONDS:-900}
-      WISPR_ALLOWED_LANGUAGES: ${WISPR_ALLOWED_LANGUAGES:-en,hi,kn}
-      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:5173,http://localhost:3000}
-      CORS_ORIGIN_REGEX: ${CORS_ORIGIN_REGEX:-}
-      VOICE_MAX_SESSION_SECONDS: ${VOICE_MAX_SESSION_SECONDS:-90}
-      VOICE_TOKEN_RATE_LIMIT_PER_10_MINUTES: ${VOICE_TOKEN_RATE_LIMIT_PER_10_MINUTES:-5}
     volumes:
       - seekhscape_data:/app/data
     expose:
