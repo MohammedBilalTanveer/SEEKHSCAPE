@@ -2,8 +2,9 @@
 # This file lives at the repository root. Paths below are relative to `rootDir`.
 # The same backend/Dockerfile is used by local Docker Compose.
 #
-# Secrets (GEMINI_API_KEY, WISPR_ORG_API_KEY) are intentionally NOT listed here.
-# Add them later in the Render dashboard (Environment tab) only if you have valid credentials.
+# Secrets (OPENAI_API_KEY, GEMINI_API_KEY, WISPR_ORG_API_KEY) are listed with `sync: false`: their VALUES are never
+# in this file. Render asks for them (leave blank to skip) and they can be set later in the Environment tab.
+# Nothing here is required: with every secret empty the API runs on its built-in rules and lessons.
 services:
   - type: web
     name: seekhscape-api
@@ -29,7 +30,12 @@ services:
         value: rules
       - key: LLM_TIMEOUT_SECONDS
         value: "12"
-      # Optional conversation AI. Set OPENAI_API_KEY and OPENAI_MODEL in the dashboard (never in this file).
+      # Optional Gemini (electricity tutor only): set LLM_PROVIDER=gemini plus these two to enable.
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GEMINI_MODEL
+        sync: false
+      # Optional conversation AI. To enable: OPENAI_ENABLED=true plus OPENAI_API_KEY and OPENAI_MODEL in the dashboard.
       - key: AI_PROVIDER
         value: auto
       - key: OPENAI_ENABLED
@@ -44,6 +50,9 @@ services:
         value: your configured Wispr Flow shortcut
       - key: WISPR_API_ENABLED
         value: "false"
+      # Optional direct Wispr API: needs an approved organisation key AND WISPR_API_ENABLED=true.
+      - key: WISPR_ORG_API_KEY
+        sync: false
       # Free-tier filesystem is ephemeral: this SQLite file resets on redeploy/restart/spin-down.
       - key: DATABASE_URL
         value: sqlite:////app/data/seekhscape.db
