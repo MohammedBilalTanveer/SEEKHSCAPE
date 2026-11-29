@@ -367,5 +367,7 @@ GEOGRAPHY = Lesson.model_validate({
 
 from app.content.lessons_india import DHOLAVIRA, SANCHI  # noqa: E402
 
-LESSONS: dict[str, Lesson] = {lesson.id: lesson for lesson in (WORKSHOP, INDUS, EGYPT, GEOGRAPHY, DHOLAVIRA, SANCHI)}
+from app.content.worlds import STATIONS, extend  # noqa: E402
+
+LESSONS: dict[str, Lesson] = {lesson.id: extend(lesson) for lesson in (WORKSHOP, INDUS, EGYPT, GEOGRAPHY, DHOLAVIRA, SANCHI, STATIONS)}
 MISSION_INDEX = {m.id: (lesson, m) for lesson in LESSONS.values() for m in lesson.missions}

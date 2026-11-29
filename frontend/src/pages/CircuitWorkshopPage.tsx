@@ -1,9 +1,5 @@
 import { ArrowRight, CheckCircle2, CircleDashed, Crosshair, FlipHorizontal, Lightbulb, Power, RefreshCw, RotateCcw, Save, Trash2 } from "lucide-react";
-import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
-import { GuideCompanion } from "../components/companion/GuideCompanion";
-import { PlatformLayout } from "../components/platform/PlatformLayout";
-import { VoicePanel } from "../components/voice/VoicePanel";
+import { useEffect, useMemo, useState } from "react";
 import { terminalLabel } from "../components/workshop/WorkshopParts";
 import { WorkshopScene } from "../components/workshop/WorkshopScene";
 import { hasWebGL, SceneErrorBoundary } from "../components/lab/LabCanvas";
@@ -11,51 +7,17 @@ import { SceneFailed } from "../components/learning/LessonKit";
 import { getWorkshopMission, WORKSHOP_MISSIONS } from "../features/workshop/missions";
 import { fmtA, fmtV } from "../features/workshop/solver";
 import { useWorkshopStore } from "../features/workshop/workshopStore";
-import { speak } from "../features/voice/speech";
+import { ChiragPanel } from "../components/world/CompanionKit";
+import { WorldShell } from "../components/world/WorldShell";
+import { chiragSays, useVoice, useVoiceSession } from "../features/voice/voiceSession";
 import { UNDERSTANDING_TEXT } from "../components/mission/Screens";
-
-function Briefing() {
-  const s = useWorkshopStore();
-  const m = getWorkshopMission(s.missionId)!;
-  const [prediction, setPrediction] = useState(s.prediction);
-  useEffect(() => {
-    speak(`Mission ${m.order}: ${m.title}. ${m.briefing} ${m.predictPrompt}`);
-  }, [m]);
-  return (
-    <div className="fixed inset-0 z-40 grid place-items-center overflow-y-auto bg-slate-900/40 p-4" role="dialog" aria-modal="true" aria-labelledby="ws-brief">
-      <div className="w-full max-w-lg rounded-2xl bg-white p-6 shadow-2xl">
-        <p className="text-xs font-semibold uppercase tracking-wider text-blue-700">Circuit Workshop · Mission {m.order}</p>
-        <h2 id="ws-brief" className="text-2xl font-bold text-slate-900">{m.title}</h2>
-        <p className="mt-2 text-slate-700">{m.briefing}</p>
-        <p className="mt-2 rounded-lg bg-blue-50 p-3 text-sm text-blue-900"><strong>Goal:</strong> {m.objective}</p>
-        <div className="mt-4">
-          <VoicePanel
-            value={prediction}
-            onChange={setPrediction}
-            onSubmit={(t) => {
-              s.savePrediction(t);
-              s.begin();
-            }}
-            prompt={m.predictPrompt}
-            label="Your prediction"
-            placeholder="Say or type what you think will happen..."
-            submitLabel="Save prediction and start"
-          />
-        </div>
-        <button className="btn-ghost mt-2" onClick={s.begin}>
-          Skip prediction <ArrowRight size={14} aria-hidden />
-        </button>
-      </div>
-    </div>
-  );
-}
 
 function Complete() {
   const s = useWorkshopStore();
   const m = getWorkshopMission(s.missionId)!;
   const next = WORKSHOP_MISSIONS.find((x) => x.order === m.order + 1);
   return (
-    <div className="fixed inset-0 z-40 grid place-items-center overflow-y-auto bg-slate-900/40 p-4" role="dialog" aria-modal="true" aria-labelledby="ws-done">
+    <div className="fixed inset-0 z-[60] grid place-items-center overflow-y-auto bg-slate-900/60 p-4" role="dialog" aria-modal="true" aria-labelledby="ws-done">
       <div className="w-full max-w-lg rounded-2xl bg-white p-6 shadow-2xl">
         <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-emerald-700">
           <CheckCircle2 size={16} aria-hidden /> Mission complete
@@ -267,62 +229,84 @@ export default function CircuitWorkshopPage() {
     if (!s.attemptId && s.phase === "briefing") s.start(s.missionId);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+  // The spoken briefing and the prediction both go through the shared voice dock.
+  useEffect(() => {
+    if (s.phase === "briefing") chiragSays(`Mission ${m.order}: ${m.title}. ${m.briefing}`);
+  }, [s.phase, m]);
+  const predicting = s.phase === "briefing";
+  const question = predicting ? m.predictPrompt : s.verdict.success ? m.explainPrompt : m.predictPrompt;
+  useVoiceSession({
+    context: { subjectId: "science", topicId: "circuit-workshop", worldId: "circuit-workshop", missionId: m.id, currentObjective: m.objective, observedState: { success: s.verdict.success, status: s.verdict.status } },
+    question,
+    onSubmit: (t) => {
+      if (predicting) {
+        s.savePrediction(t);
+        s.begin();
+        useVoice.getState().setText("");
+        chiragSays("Good. Now build it on the bench and test your prediction.");
+      } else void s.submitExplanation(t);
+    },
+    busy: s.tutorStatus === "loading",
+    error: s.tutorStatus === "error" ? s.tutorError : null,
+    reply: useMemo(() => (s.feedback ? { message: s.feedback.message, followUp: s.feedback.follow_up } : null), [s.feedback]),
+    submitLabel: predicting ? "Save prediction" : undefined,
+  });
   const canFinishAnyway = s.verdict.success && s.feedback?.understanding === "not_yet";
 
   return (
-    <PlatformLayout title="Circuit Workshop" fill>
-      <div className="flex h-full flex-col">
-        <nav aria-label="Workshop missions" className="flex flex-wrap items-center gap-1 border-b border-slate-200 bg-white/80 px-3 py-1.5">
-          <Link to="/science" className="mr-2 text-xs font-semibold text-slate-500 hover:underline">Science</Link>
-          {WORKSHOP_MISSIONS.map((x) => (
-            <button
-              key={x.id}
-              onClick={() => s.start(x.id)}
-              aria-current={x.id === s.missionId ? "step" : undefined}
-              className={`rounded-full px-3 py-1 text-xs font-semibold ${x.id === s.missionId ? "bg-blue-600 text-white" : "bg-slate-100 text-slate-700 hover:bg-slate-200"}`}
-            >
-              {x.order}. {x.title}
-            </button>
-          ))}
-        </nav>
-        <div className="relative flex-1 overflow-y-auto lg:overflow-hidden">
-          <div className="relative h-[50vh] w-full lg:absolute lg:inset-0 lg:h-auto">
-            {webgl ? (
-              <SceneErrorBoundary fallback={<SceneFailed />}>
-                <WorkshopScene />
-              </SceneErrorBoundary>
-            ) : (
-              <div className="grid h-full place-items-center bg-slate-100 p-4 text-center text-sm text-slate-600">
-                3D view unavailable. Use the keyboard wiring panel and the live readings: every mission still works.
-              </div>
-            )}
-          </div>
-          <div className="pointer-events-none relative z-10 flex flex-col gap-3 p-3 lg:absolute lg:inset-0 lg:flex-row lg:items-start lg:justify-between">
-            <div className="pointer-events-auto w-full lg:max-h-full lg:w-[350px] lg:overflow-y-auto">
-              <ControlsPanel />
+    <>
+      <WorldShell
+        world="science"
+        kicker="Science · Circuit Workshop"
+        title={m.title}
+        backTo={{ to: "/science/electricity", label: "the laboratory" }}
+        missions={WORKSHOP_MISSIONS.map((x) => ({ id: x.id, label: x.title }))}
+        activeMission={s.missionId}
+        onMission={s.start}
+        objective={predicting ? "Predict first: answer Chirag, or skip to the bench." : s.verdict.status}
+        openRail
+        scene={
+          webgl ? (
+            <SceneErrorBoundary fallback={<SceneFailed />}>
+              <WorkshopScene />
+            </SceneErrorBoundary>
+          ) : (
+            <div className="grid h-full place-items-center bg-slate-100 p-4 text-center text-sm text-slate-600">
+              3D view unavailable. Use the keyboard wiring panel and the live readings: every mission still works.
             </div>
-            <div className="pointer-events-auto w-full lg:max-h-full lg:w-[380px] lg:overflow-y-auto">
-              <GuideCompanion
-                intro={s.verdict.success ? `It works! ${m.explainPrompt}` : "Build the circuit on the bench. When it works, explain what you observed."}
-                question={s.verdict.success ? m.explainPrompt : m.predictPrompt}
-                value={s.explanation}
-                onChange={s.setExplanation}
-                onSubmit={(t) => void s.submitExplanation(t)}
-                busy={s.tutorStatus === "loading"}
-                feedback={s.feedback}
-                error={s.tutorStatus === "error" ? s.tutorError : null}
-              />
-              {(canFinishAnyway || (s.verdict.success && s.tutorStatus === "error")) && (
-                <button className="btn-secondary mt-2" onClick={() => void s.finish(true)}>
+          )
+        }
+        rail={
+          predicting ? (
+            <div className="text-sm">
+              <p>{m.briefing}</p>
+              <p className="mt-2 rounded-lg bg-world/20 p-2">
+                <strong>Goal:</strong> {m.objective}
+              </p>
+              <button className="btn-shell mt-2" onClick={s.begin}>
+                Skip prediction and start <ArrowRight size={14} aria-hidden />
+              </button>
+            </div>
+          ) : (
+            <ControlsPanel />
+          )
+        }
+        companionSignal={s.feedback}
+        companion={
+          <ChiragPanel
+            intro={s.verdict.success ? `It works! ${m.explainPrompt}` : "Build the circuit on the bench. When it works, explain what you observed."}
+            feedback={s.feedback}
+            extra={
+              (canFinishAnyway || (s.verdict.success && s.tutorStatus === "error")) && (
+                <button className="btn-shell self-start" onClick={() => void s.finish(true)}>
                   Finish mission anyway
                 </button>
-              )}
-            </div>
-          </div>
-        </div>
-      </div>
-      {s.phase === "briefing" && <Briefing />}
+              )
+            }
+          />
+        }
+      />
       {s.phase === "complete" && <Complete />}
-    </PlatformLayout>
+    </>
   );
 }

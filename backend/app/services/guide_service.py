@@ -16,6 +16,8 @@ class GuideRequest(BaseModel):
     mission_id: str = Field(max_length=64)
     student_text: str = Field(default="", max_length=2000)
     language: str = Field(default="en", max_length=8)
+    #: the object being inspected: if the lesson has a question about it, that rubric is used
+    object_id: str | None = Field(default=None, max_length=64)
     context: dict = Field(default_factory=dict)
 
 
@@ -70,6 +72,9 @@ def evaluate(req: GuideRequest) -> GuideFeedback | None:
     if not found:
         return None
     lesson, mission = found
+    prompt = next((p for p in lesson.object_prompts if p.object_id == req.object_id), None) if req.object_id else None
+    if prompt:
+        mission = prompt.as_mission()
     text = normalise(req.student_text)
     sources = _sources(lesson, mission)
     labels = {i.id: i.label for i in mission.ideas}

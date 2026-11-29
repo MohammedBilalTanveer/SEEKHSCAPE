@@ -13,6 +13,8 @@ export interface PublicConfig {
     default_mode: string;
   };
   tutor: { provider: "rules" | "gemini"; available: boolean };
+  /** Absent on older servers. openai: configured | not_configured | missing_model | disabled */
+  conversation?: { available: boolean; openai: string; rules_fallback: boolean; languages: Record<string, string> };
   lab: { subject: string; available: boolean };
 }
 
@@ -91,7 +93,9 @@ export interface VoiceSession {
 export interface GuideRequest {
   mission_id: string;
   student_text: string;
-  language?: "en";
+  language?: string;
+  /** The object being inspected: the server then uses that object's question and rubric. */
+  object_id?: string | null;
   /** Deterministic scene/simulation state (never decided by AI). */
   context?: Record<string, unknown>;
 }
@@ -133,5 +137,57 @@ export interface Lesson {
   facts: LessonFact[];
   missions: { id: string; title: string; prompt: string; objective: string; required_visits: string[]; allowed_visits?: string[] }[];
   site?: string | null;
+  /** What Chirag asks about each inspectable object (questions only). */
+  object_prompts?: { object_id: string; question: string }[];
   sources: (SourceRef & { accessed: string; verification: string })[];
+}
+
+// ------------------------------------------------------------------ conversation (/api/conversation/message)
+export type ReplyLanguage = "en" | "hi" | "kn";
+export interface ConversationAction {
+  type: "OPEN_TOPIC" | "NAVIGATE_TO_WAYPOINT" | "TOUR_CONTROL" | "SPEECH_CONTROL" | "SET_LANGUAGE" | "CONTROL_EXPERIMENT" | "SHOW_HINT" | "EXPLAIN_FOCUS" | "SUBMIT_MISSION_ANSWER";
+  topic_id?: string | null;
+  route?: string | null;
+  world_id?: string | null;
+  tour_id?: string | null;
+  start_tour?: boolean;
+  waypoint_id?: string | null;
+  mode?: "guide" | "teleport" | null;
+  control?: string | null;
+  control_id?: string | null;
+  value?: string | null;
+  language?: ReplyLanguage | null;
+}
+export interface ConversationRequest {
+  session_id: string;
+  text: string;
+  input_method: "typed" | "wispr_desktop" | "browser_speech" | "wispr_api";
+  preferred_language: ReplyLanguage;
+  route: string;
+  subject?: string | null;
+  world_id?: string | null;
+  mission_id?: string | null;
+  objective?: string | null;
+  inspected_object_id?: string | null;
+  available_waypoints?: string[] | null;
+  available_controls?: string[] | null;
+  tour_active: boolean;
+  pending_action?: ConversationAction | null;
+  history: { role: "student" | "chirag"; text: string }[];
+}
+export interface ConversationResponse {
+  message: string;
+  language: ReplyLanguage;
+  input_language: string;
+  intent: string;
+  confidence: number;
+  provider: "rules" | "lesson" | "openai";
+  provider_status: string;
+  actions: ConversationAction[];
+  requires_confirmation: boolean;
+  pending_action: ConversationAction | null;
+  options: { topic_id: string; title: string }[];
+  sources: { id: string; title: string; publisher: string; url: string }[];
+  grounded: boolean;
+  note: string | null;
 }

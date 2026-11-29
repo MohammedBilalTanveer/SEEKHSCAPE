@@ -5,9 +5,9 @@ SUBJECTS: list[dict] = [
         {"id": "electricity", "status": "available", "missions": ["electricity_01", "electricity_02", "electricity_03"]},
         {"id": "circuit-workshop", "status": "available", "lesson": "science-circuit-workshop"},
         {"id": "breadboard", "status": "coming_next"},
-        {"id": "physics", "status": "coming_next"},
-        {"id": "chemistry", "status": "coming_next"},
-        {"id": "biology", "status": "coming_next"},
+        {"id": "physics", "status": "available", "lesson": "science-lab-stations"},
+        {"id": "chemistry", "status": "available", "lesson": "science-lab-stations"},
+        {"id": "biology", "status": "available", "lesson": "science-lab-stations"},
     ]},
     {"id": "history", "title": "History", "topics": [
         {"id": "india", "status": "available", "lessons": ["history-india-indus", "history-india-dholavira", "history-india-sanchi"], "sites": ["mohenjo-daro", "dholavira", "sanchi"]},
@@ -15,6 +15,7 @@ SUBJECTS: list[dict] = [
     ]},
     {"id": "geography", "title": "Geography", "topics": [
         {"id": "globe", "status": "available", "lesson": "geography-explorer"},
-        {"id": "terrain", "status": "coming_next"},
+        {"id": "terrain", "status": "available", "lesson": "geography-explorer"},
+        {"id": "field-trips", "status": "available", "lesson": "geography-explorer"},
     ]},
 ]

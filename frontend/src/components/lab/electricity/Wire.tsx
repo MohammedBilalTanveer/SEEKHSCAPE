@@ -3,6 +3,7 @@ import { useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import type { Wire as WireModel } from "../../../features/circuit/circuitTypes";
 import { terminalWorldPosition } from "../../../features/circuit/layout";
+import { useExploration } from "../../../features/exploration/explorationStore";
 import { useExperimentStore } from "../../../store/experimentStore";
 
 const PARTICLES = 4;
@@ -48,7 +49,7 @@ export function Wire({ wire, color }: { wire: WireModel; color: string }) {
       <mesh
         onClick={(e) => {
           e.stopPropagation();
-          selectWire(selected ? null : wire.id);
+          if (useExploration.getState().closeUp) selectWire(selected ? null : wire.id);
         }}
         onPointerOver={(e) => {
           e.stopPropagation();

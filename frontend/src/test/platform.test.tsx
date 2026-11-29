@@ -13,12 +13,37 @@ describe("subject platform", () => {
     for (const s of SUBJECTS) expect(screen.getAllByText(s.title).length).toBeGreaterThan(0);
   });
 
+  it("home hero, CTAs and discovery links point at implemented experiences", () => {
+    render(<MemoryRouter><PlatformHome /></MemoryRouter>);
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Don't just learn the world. Step inside it.");
+    for (const a of screen.getAllByRole("link", { name: /Enter the (Science )?Lab/ })) expect(a).toHaveAttribute("href", "/science/electricity");
+    const routes = ["/science/electricity", "/history/ancient-egypt", "/history/india?site=mohenjo-daro", "/geography/explorer?view=terrain"];
+    for (const r of routes) expect(screen.getAllByRole("link").some((l) => l.getAttribute("href") === r)).toBe(true);
+    for (const img of screen.getAllByRole("img")) expect(img.getAttribute("alt") ?? img.getAttribute("aria-label")).toBeTruthy();
+  });
+
+  it("home subject cards report real availability from the registry", () => {
+    render(<MemoryRouter><PlatformHome /></MemoryRouter>);
+    for (const s of SUBJECTS) {
+      const n = s.topics.filter((t) => t.status === "available").length;
+      const link = screen.getByRole("link", { name: `Explore ${s.title}` });
+      expect(link).toHaveAttribute("href", s.route);
+      const card = link.parentElement!;
+      expect(card).toHaveTextContent(`${n} of ${s.topics.length} modules available`);
+      for (const t of s.topics) expect(card).toHaveTextContent(t.title);
+    }
+    // coming-next modules are labelled, never linked
+    expect(screen.queryByRole("link", { name: /Breadboard Builder/ })).toBeNull();
+    expect(screen.getAllByText("Coming next").length).toBeGreaterThan(0);
+  });
+
   it("available topics link to routes; coming-next topics are not links", () => {
     render(<MemoryRouter><SubjectHub subjectId="science" /></MemoryRouter>);
     expect(screen.getByRole("link", { name: /Electricity Lab/ })).toHaveAttribute("href", "/science/electricity");
     expect(screen.getByRole("link", { name: /Circuit Workshop/ })).toHaveAttribute("href", "/science/circuit-workshop");
-    expect(screen.queryByRole("link", { name: /Physics Stations/ })).toBeNull();
-    expect(screen.getByText("Physics Stations").closest("[aria-disabled]")).not.toBeNull();
+    expect(screen.getByRole("link", { name: /Pendulum Station/ })).toHaveAttribute("href", "/science/electricity?station=physics");
+    expect(screen.queryByRole("link", { name: /Breadboard Builder/ })).toBeNull();
+    expect(screen.getByText("Breadboard Builder").closest("[aria-disabled]")).not.toBeNull();
   });
 
   it("every available topic has a route, objectives and a tested language", () => {

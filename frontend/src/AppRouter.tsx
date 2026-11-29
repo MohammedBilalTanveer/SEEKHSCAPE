@@ -1,5 +1,7 @@
 import { lazy, Suspense } from "react";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
+import { ConversationBridge } from "./components/voice/ConversationBridge";
+import { SharedVoiceDock } from "./components/voice/SharedVoiceDock";
 import PlatformHome from "./pages/PlatformHome";
 import SubjectHub from "./pages/SubjectHub";
 
@@ -33,6 +35,9 @@ export default function AppRouter() {
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </Suspense>
+      {/* One voice dock and one conversation for the whole product (a "Talk to Chirag" button outside worlds). */}
+      <SharedVoiceDock />
+      <ConversationBridge />
     </BrowserRouter>
   );
 }

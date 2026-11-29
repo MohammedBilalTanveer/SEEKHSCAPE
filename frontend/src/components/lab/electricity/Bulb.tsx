@@ -3,7 +3,18 @@ import { useMemo, useRef } from "react";
 import * as THREE from "three";
 import { COMPONENT_POSITIONS } from "../../../features/circuit/layout";
 import { useExperimentStore } from "../../../store/experimentStore";
+import { Prop } from "./props";
 import { Terminal } from "./Terminal";
+
+const GLASS = [[0.021, 0], [0.022, 0.015], [0.03, 0.035], [0.05, 0.062], [0.06, 0.09], [0.058, 0.115], [0.045, 0.138], [0.024, 0.151], [0.001, 0.155]].map(([r, h]) => new THREE.Vector2(r, h));
+
+export const BulbBody = () => (
+  <>
+    <Prop name="BulbBase" />
+    <Prop name="BulbStem" />
+    <Prop name="BulbGlass" />
+  </>
+);
 
 /** Bulb on a holder board. Glass, metal socket and filament are separate meshes. */
 export function Bulb() {
@@ -37,27 +48,10 @@ export function Bulb() {
 
   return (
     <group position={COMPONENT_POSITIONS.bulb} name="bulb">
-      <mesh position={[0, 0.02, 0]} castShadow receiveShadow>
-        <boxGeometry args={[0.22, 0.04, 0.14]} />
-        <meshStandardMaterial color="#e2e8f0" roughness={0.5} />
-      </mesh>
-      {/* metal strips from terminals to socket */}
-      {[-1, 1].map((s) => (
-        <mesh key={s} position={[s * 0.04, 0.042, 0.035]}>
-          <boxGeometry args={[0.06, 0.004, 0.012]} />
-          <meshStandardMaterial color="#b45309" metalness={0.9} roughness={0.3} />
-        </mesh>
-      ))}
-      <mesh position={[0, 0.075, 0]} castShadow>
-        <cylinderGeometry args={[0.032, 0.036, 0.07, 24]} />
-        <meshStandardMaterial color="#d1d5db" metalness={0.9} roughness={0.25} />
-      </mesh>
-      <mesh position={[0, 0.12, 0]}>
-        <cylinderGeometry args={[0.026, 0.03, 0.03, 24]} />
-        <meshStandardMaterial color="#9ca3af" metalness={0.9} roughness={0.2} />
-      </mesh>
-      <mesh position={[0, 0.19, 0]} castShadow>
-        <sphereGeometry args={[0.065, 32, 24]} />
+      <Prop name="BulbBase" />
+      <Prop name="BulbStem" />
+      <mesh position={[0, 0.125, 0]}>
+        <latheGeometry args={[GLASS, 40]} />
         <meshPhysicalMaterial
           ref={glass}
           color="#fffbeb"
@@ -70,12 +64,6 @@ export function Bulb() {
           depthWrite={false}
         />
       </mesh>
-      {[-1, 1].map((s) => (
-        <mesh key={s} position={[s * 0.024, 0.16, 0]}>
-          <cylinderGeometry args={[0.0018, 0.0018, 0.06, 6]} />
-          <meshStandardMaterial color="#6b7280" metalness={0.8} />
-        </mesh>
-      ))}
       <mesh>
         <tubeGeometry args={[filamentCurve, 32, 0.0022, 6, false]} />
         <meshStandardMaterial ref={filament} color="#78350f" emissive="#ffb347" emissiveIntensity={0} toneMapped={false} />

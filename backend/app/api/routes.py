@@ -25,8 +25,9 @@ from app.schemas.models import (
     TutorRequest,
     VoiceSessionOut,
 )
+from app.content import catalog
 from app.content.lessons import LESSONS, MISSION_INDEX
-from app.services import circuit_service, guide_service, mission_service, tutor_service, wispr_api_service, workshop_solver
+from app.services import conversation_service, circuit_service, guide_service, mission_service, tutor_service, wispr_api_service, workshop_solver
 from app.services.subjects import SUBJECTS
 
 router = APIRouter(prefix="/api")
@@ -58,6 +59,8 @@ def public_config(settings: Settings = Depends(get_settings)) -> dict:
             "default_mode": "typed_or_desktop",
         },
         "tutor": {"provider": tutor, "available": True},
+        # Conversation AI: status words only (configured | not_configured | missing_model | disabled). Never the key or model.
+        "conversation": {"available": True, "openai": settings.openai_status, "rules_fallback": True, "languages": {"en": "supported", "hi": "beta", "kn": "dictation_only"}},
         "lab": {"subject": "electricity", "available": True},
     }
 
@@ -253,6 +256,8 @@ def content(lesson_id: str):
         {"id": m.id, "title": m.title, "prompt": m.prompt, "objective": m.objective, "required_visits": m.required_visits, "allowed_visits": m.allowed_visits}
         for m in lesson.missions
     ]
+    # Questions only: the rubrics stay on the server.
+    data["object_prompts"] = [{"object_id": p.object_id, "question": p.question} for p in lesson.object_prompts]
     return data
 
 
@@ -290,3 +295,24 @@ def record_event(attempt_id: str, body: AttemptEventIn, db: Session = Depends(ge
         db.rollback()
         return error(503, "STORAGE_UNAVAILABLE", "Progress could not be saved right now")
     return AttemptEventOut(attempt_id=attempt_id, target=body.target, recorded=recorded, visited=sorted(existing))
+
+
+# ------------------------------------------------------------------------------------- conversation / discovery
+@router.post("/conversation/message", response_model=conversation_service.ConversationResponse)
+async def conversation_message(body: conversation_service.ConversationRequest, request: Request, settings: Settings = Depends(get_settings)):
+    """The single conversation entry point for typed text and every voice provider's transcript."""
+    key = body.session_id if body.session_id != "anon" else (request.client.host if request.client else "anon")
+    return await conversation_service.ConversationService(settings).handle(body, client_key=key)
+
+
+@router.get("/learning/catalog")
+def learning_catalog() -> dict:
+    return catalog.public_catalog()
+
+
+@router.get("/learning/topics/{topic_id}")
+def learning_topic(topic_id: str):
+    t = catalog.TOPIC_INDEX.get(topic_id)
+    if not t:
+        return error(404, "UNKNOWN_TOPIC", "No such learning topic.")
+    return next(x for x in catalog.public_catalog()["topics"] if x["id"] == topic_id)

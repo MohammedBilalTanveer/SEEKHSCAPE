@@ -283,3 +283,109 @@ Screenshots from browser QA (800x600) are in `docs/screenshots/` (`egypt-*`, `in
 - Wispr desktop dictation still needs the on-device test; browser speech and TTS were not tested with real audio.
 - Docker was not re-verified in this stage (see above).
 - The scenes were checked at 800x600 in the in-app browser. No mobile device test and no frame-rate measurement were done.
+
+## Stage 17: Premium homepage redesign (2026-11-29)
+
+Specification: the owner's "Premium Homepage UI Redesign" prompt.
+
+| Task | Status | Files | Evidence | Limitations |
+|---|---|---|---|---|
+| Design tokens (navy #10182F, deep blue #17264A, electric blue #3978FF, cyan #35C8E8, amber #FFC857, mist #F5F7FC, text #18233D), shadows, platform buttons, motion utilities that respect reduced motion | **Tested** | `tailwind.config.js`, `styles/index.css` | Build; reduced-motion CSS disables the float, wave and reveal effects | Fonts use the system stack (Inter if installed); no web font is loaded, so nothing is fetched at runtime |
+| Navigation: transparent over the hero and solid on scroll, active state, voice state toggle, "Enter the Lab" CTA, mobile menu (Escape closes it), skip link | **Tested** | `components/platform/PlatformLayout.tsx` | Browser: active underline on /history; mobile menu opened and closed at 390 px | |
+| Hero: two columns, real Electricity Lab capture with mission, status and Chirag panels | **Tested** | `pages/PlatformHome.tsx`, `public/assets/home/hero-lab-*.webp` | Browser at 1920/1440/1366/1024/768/390/360 | A static capture, not a live WebGL scene, so the homepage loads no 3D runtime. The panels show the lab's real mission title and status text |
+| Value strip, subject cards (real captures, module list and counts from the registry), voice section (honest Wispr wording), how it works, discovery tiles, final CTA, footer | **Tested** | `PlatformHome.tsx` | New tests: CTAs and discovery links point at implemented routes; card counts match the registry; coming-next modules are not links; every image has alt text | The voice answer card is labelled as an illustration |
+| Subject hubs share the new header and a navy banner | **Tested** (browser) | `pages/SubjectHub.tsx` | /history checked | |
+| Responsive | **Tested** | | `scrollWidth == innerWidth` at 360, 390, 768, 1024, 1366, 1440 and 1920 (the scrollbar accounts for the 15 px difference). Fixed in QA: hero CTA labels wrapped at 1024 px; the mission panel covered the preview on mobile | Checked in the emulated viewport, not on physical phones |
+
+Commands: `npx tsc -b` clean; `npx vitest run` **63 passed**; `npm run build` success (entry chunk 73 KB / 23 KB gzipped; the 3D worlds stay lazy-loaded). Browser console: no errors on the homepage. Docker: still **not re-run**, because the Docker Desktop engine was unavailable. The Dockerfiles are unchanged and the new previews are static files under `frontend/public`.
+
+Screenshots: `docs/screenshots/home-hero-1440.jpg`, `home-worlds-1440.jpg`, `home-mobile-390.jpg`.
+
+## Stage 18: Immersive world upgrade (2026-11-29)
+
+Specification: `SEEKHSCAPE_IMMERSIVE_WORLD_UPGRADE.md`. Audit and baseline: `docs/EXISTING_PROJECT_AUDIT.md` (63 frontend and 79 backend tests, build passing). Nothing was committed.
+
+| Area | Status | Evidence | Limitations |
+|---|---|---|---|
+| Movement, collision, interaction engine | **Tested** | 11 unit tests (walls at 2 to 144 fps, steps, 26.5 and 60 degree slopes, ducking, falling, focus). Walls, stairs and passages checked in the browser | Mouse capture was refused inside the test browser, so drag-look was verified there; check Pointer Lock in Chrome or Edge |
+| Touch | **Tested (emulated, 375 px)** | The pad moved the player 4.3 m; no horizontal overflow | No physical phone |
+| Third person | Implemented | | Simple figure; not checked visually |
+| One voice dock and conversation | **Tested** | 9 tests; used by the lab, Workshop, three Indian sites, Egypt and Geography | Wispr desktop, a real microphone and audible speech were not tested |
+| Object-aware Chirag, offline tutor | **Tested** | Backend and parity tests. With the API stopped: Mohenjo-daro drain question answered from the bundled rubric; lab loads with "Offline copy" | |
+| Science laboratory | **Tested** | Browser: three parts collected and placed, six terminals wired with E, switch closed, bulb lit, typed explanation, mission completed and saved | |
+| Physics, Chemistry, Biology stations | **Tested** | Pendulum 1.56 s, 2.01 s and 2.01 s (mass changed); particle chamber; plant-cell mission completed | One experiment per subject; no optics, magnetism or reactions |
+| Mohenjo-daro | **Tested** | Walked: street, courtyard house, well, mound stairs, down into the Great Bath; drain covers lift | House plans inferred |
+| Dholavira, Sanchi | **Tested** | Walked: castle gate to terrace, reservoir with monsoon; south gateway, path, stairs, terrace | Middle and lower town are foundations; gateway reliefs not reproduced |
+| Giza exterior | **Tested** | Walked up the stair to the entrance; Sphinx and viewpoints checked | Temples and settlement simplified |
+| Great Pyramid interior | **Tested** | Walked in connected segments: entrance, Descending Passage, under the plugs, Subterranean Chamber, bypass tunnel, Ascending Passage, 'Queen's Chamber', Grand Gallery, antechamber, King's Chamber | Schematic. Niche and exits not all exercised |
+| Geography field trips | **Tested** | Gaumukh, Devprayag, Varanasi, Sundarbans, Ghats and Thar viewed; three gauges read 24, 100 and 8 | Haridwar and Deccan covered by data tests only. No Eastern Ghats or coast field trip |
+| Blender assets | 8 GLBs, 9 MB | GLB tests (Draco, size, material and node names) | No KTX2, no automatic LOD |
+
+Bugs found and fixed during testing: climbing slopes that should be too steep; low lintels stopping the player; granite plugs blocking the Descending Passage; a step that trapped the player below the Ascending Passage; `hasWebGL()` creating a context on every render until the browser evicted the live scene; inverted wall faces; upside-down labels.
+
+| Command | Result |
+|---|---|
+| `npx tsc -b` | clean |
+| `npx vitest run` | **115 passed** (12 files) |
+| `npm run build` | success, 13 s; preview of the production build loads Giza with no console errors |
+| `pytest -q` | **102 passed** |
+| `docker compose config` | valid |
+| `docker compose up --build -d`, no `.env` | **Passed on port 3100** (`WEB_PORT=3100`). Both images build and both containers are healthy; the title page, deep links, GLBs, Draco decoder, terrain, `/api/health`, lessons and object feedback are served; `/api/voice/session` returns 503 (not configured). Browser: Sanchi walked and a typed answer reviewed by the containerised API, with no console errors. The default port 3000 was not tested: another local project was using it. Docker Desktop had first crashed on a stale `dockerInference` socket, removed with the owner's approval. Dockerfiles, compose, nginx, `vercel.json` and `render.yaml` are unchanged |
+
+Frame rate: about 50 to 60 fps at Medium in the Western Ghats scene on the development computer (one measurement). No other hardware was tested.
+
+Removed because the shared dock and shell replace them: `ExplanationInput.tsx`, `VoicePanel.tsx`, `TopBar.tsx`, `GuideCompanion` panel, `LandingScreen`, `MissionBriefing`. Their tests were ported to `SharedVoiceDock.test.tsx`.
+
+Not done: ambient audio and footsteps, rigged avatar, walkable Nile, Eastern Ghats and coast field trips, optics and magnetism, multimeter at the walkable bench (it stays in the Circuit Workshop), human review of sources marked "check".
+
+## Stage 19: Drain correction and feature guide (2026-11-29)
+
+| Item | Detail |
+|---|---|
+| Correction to Stage 18 | "Drain covers lift" was recorded as tested, but the ground mesh covered the channel, so only earth was visible underneath. |
+| Fix | `build_mohenjo_daro.py` leaves slots in the ground over both drains and refuses to export if they are covered (checked by putting the old ground back: the build fails). Water raised to -0.30 m and the "Covered drain" stop moved so the water is visible from it. |
+| Caching | `/assets` is served as immutable, so `modelUrl` now adds a version to changed models. |
+| Browser | Covers lift, water and brick walls visible from the guided stop, the prompt changes to "Put the drain covers back" (not pressed); the player stands on the street and covers at six sampled points. |
+| Tests | 115 frontend and 102 backend passed; production build succeeds. Docker rebuilt on port 3100 and the drain checked there. |
+| Docs | `docs/FEATURES.md` rewritten for the whole website. |
+
+## Stage 20: AI voice guide, discovery, tours, flying Chirag, video hero (2026-11-29)
+
+Specification: `SEEKHSCAPE_AI_VOICE_GUIDE_HOME_UPGRADE.md`, including Appendix A. Audit: `docs/AI_VOICE_DISCOVERY_AUDIT.md`. Baseline: 115 frontend tests, 102 backend tests, typecheck clean.
+
+Status words follow the specification: Implemented, Unit tested, Browser tested, Real-device tested, Blocked, Not started.
+
+| Area | Status | Files | Evidence | Limitations |
+|---|---|---|---|---|
+| Learning catalogue: 21 topics with aliases, routes, tours, world waypoints and bounded controls | Unit tested | `backend/app/content/catalog.py`, `export_catalog.py`, `frontend/src/content/catalog.json` | Tests check that lesson IDs exist, that every waypoint ID matches the frontend `WorldDef`s, and that the browser copy is in sync | Coming-soon topics are listed only so they can be refused honestly |
+| Deterministic intent and topic resolver: 16 intents, Hinglish and Devanagari markers, ambiguity and fuzzy confirmation | Unit tested | `services/intent_service.py` | 49 conversation tests, covering every English and Hindi example in the spec (section 15.1) | Kannada phrases are not reviewed; Hindi strings are drafts |
+| One conversation endpoint: `POST /api/conversation/message`, plus `GET /api/learning/catalog` and `/learning/topics/{id}` | Unit tested, Browser tested | `services/conversation_service.py`, `api/routes.py` | Actions are re-validated server-side; unknown topic, waypoint, control or value is rejected; resets need confirmation | |
+| Grounded answers without AI (IDF retrieval over reviewed lesson facts, with sources) | Unit tested, Browser tested | `conversation_service.search_facts` | Photosynthesis comes from the chloroplasts fact; "What is the Great Bath?" from the bath fact; deltas from the Ganga-mouth fact; questions with no checked fact get "won't guess" | Keyword retrieval, not semantic |
+| OpenAI Responses API provider (optional, backend only, strict JSON schema, timeout, output cap, per-session rate limit) | Unit tested with mocks only. **Not tested with a real account** | `services/providers/openai_provider.py`, `core/config.py`, `.env.example`, `docker-compose.yml`, `render.yaml` | Mocked: used, invalid topic ignored, timeout, 429, 401, bad JSON, refusal, incomplete, unsafe, never called for commands, rate limit, key never in any response | Needs `OPENAI_ENABLED=true`, `OPENAI_API_KEY` and `OPENAI_MODEL`. No key was supplied, so no live call was made |
+| Unified voice pipeline: typed, Wispr desktop, browser speech and Wispr API share one `submit`, mission answers are routed to the world's own tutor, offline fallback | Unit tested, Browser tested (typed) | `features/voice/voiceSession.ts`, `features/conversation/*` | Browser: discovery from the homepage, Hinglish, a question inside a mission with "Send that as my answer instead" | **Real microphone, Wispr desktop and audible speech not tested** (headless browser) |
+| Voice dock redesign: "Talk to Chirag" first, phases, Yes/No confirmations, clarification chips, slower speech, language, clear conversation, floating button outside worlds | Unit tested, Browser tested | `components/voice/SharedVoiceDock.tsx`, `ConversationBridge.tsx` | Dock tests updated (same intent: typed path, dictation insert, Wispr help, errors) | Waveform is a pulse animation, not a level meter |
+| Languages: preferred language persisted; Hindi replies (beta, draft lines), Kannada dictation only; per-language TTS voice and a "no Hindi voice on this device" notice | Unit tested, Browser tested (text) | `voiceSession.ts`, `speech.ts`, `conversation_service.T` | "Isko Hindi mein samjhao" switches to Hindi; the test browser had no Hindi voice and said so | Hindi strings need native review; recognition untested |
+| Safe world actions: drain covers, Dholavira season, Sanchi phase, lab switch, lab reset (confirmed), particle state, field-trip travel, monsoon | Unit tested, Browser tested | `useWorldActions` in `App.tsx`, `IndiaHistoryPage.tsx`, `GeographyPage.tsx`, `AncientEgyptPage.tsx` | Browser: "lift the drain covers" lifted them and recorded the visit; "close the switch" made the circuit engine report "bulb ON" | The simulation, not the conversation, decides results |
+| Guided tours: 9 tours with a status machine, real arrival, pause/next/back/free explore/end bar, interruption | Unit tested, Browser tested | `features/tours/*`, `components/exploration/TourRunner.tsx` | Browser: Mohenjo-daro (home → world → intro → street → drain), Great Pyramid (opens at the entrance, starts), Ganga (Gaumukh → "continue" → Devprayag). Tests: stop IDs, facts, lifecycle, arrival | Tour narration is English. Found and fixed: a timer that froze tours in "introducing"; tours reset on remount; the mission briefing talking over a tour |
+| Flying Chirag: follow, lead, explain/point, state light, collision pull-back, hide toggle, small and off-centre in passages | Unit tested (placement), Browser tested | `components/exploration/ChiragFlyer.tsx` | Seen in the lab, Mohenjo-daro, Giza, the pyramid and Gaumukh | Procedural robot, no rigged GLB; uses a clear-line test, not pathfinding |
+| HUD: one panel at a time (mission or inspector), feedback assessment in the mission drawer, Chirag button opens dock history, tour bar, controls card clear of the dock | Browser tested | `WorldShell.tsx`, `CompanionKit.tsx`, `explorationStore.openPanel` | The duplicate Chirag message panel is gone | Layout checked at 1280, 800 and 390 px only |
+| Egypt deep link `?place=giza|interior|nile|evidence`; Geography reacts to `?view` and `?trip` while mounted | Browser tested | `AncientEgyptPage.tsx`, `GeographyPage.tsx` | | |
+| Homepage video hero: 31 s montage recorded from the running app, poster, WebM and MP4, reduced-motion and error fallback, pause control | Unit tested, Browser tested | `frontend/public/media/*`, `components/home/HeroOverviewVideo.tsx`, `pages/PlatformHome.tsx` | MP4 5.7 MB, WebM 5.6 MB, poster 73 KB; plays muted and inline at 1280 and 390 px with no overflow | No narration; colour grade is a light contrast/saturation lift |
+
+Video shot list (all recorded from the canvas while a script held W/A to walk):
+1. Lab, walking to the bench with the circuit closed by the "close the switch" voice command (bulb lit by the circuit engine).
+2. Mohenjo-daro main street.
+3. Covered drain with the covers lifted by voice.
+4. Giza from in front of the Sphinx.
+5. Descending the Grand Gallery.
+6. Gaumukh valley.
+
+Each clip has fades of 0.45 s, is cropped to 1280×720, and is encoded with x264 CRF 27 and VP9 CRF 40.
+
+| Command | Result |
+|---|---|
+| `npx tsc -b` | clean |
+| `npx vitest run` | **140 passed** (16 files; 25 new) |
+| `npm run build` | success |
+| `pytest -q` | **153 passed** (51 new) |
+| `docker compose config` | valid |

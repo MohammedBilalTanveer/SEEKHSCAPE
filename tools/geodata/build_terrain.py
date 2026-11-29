@@ -40,6 +40,27 @@ REGIONS = {
 }
 
 
+# Walkable field-trip patches (about 13 km across, zoom 12, ~52 m grid). Built with --fields; elevation only.
+FIELD = 0.06
+FIELDS = {
+    # id: (centre lon, centre lat, title)
+    "field-gaumukh": (79.075, 30.930, "Gaumukh and the Bhagirathi headwaters"),
+    "field-devprayag": (78.598, 30.146, "Devprayag: the Bhagirathi and Alaknanda meet"),
+    "field-haridwar": (78.170, 29.960, "Haridwar: the Ganga leaves the Himalaya"),
+    "field-varanasi": (83.020, 25.300, "Varanasi: the Ganga on the plain"),
+    "field-sundarbans": (88.900, 21.900, "Sundarbans: the delta"),
+    "field-ghats": (75.080, 13.520, "Western Ghats near Agumbe"),
+    "field-thar": (70.560, 26.830, "Thar Desert near Sam"),
+    "field-deccan": (76.000, 17.000, "Deccan Plateau"),
+}
+
+
+def build_fields(out: Path, cache: Path):
+    for rid, (lon, lat, title) in FIELDS.items():
+        dlon = FIELD / math.cos(math.radians(lat))
+        build_region(rid, (lon - dlon, lon + dlon, lat - FIELD, lat + FIELD, 12, 257, 257, title), cache, out / "terrain", None)
+
+
 def lonlat_to_tile_px(lon, lat, z):
     n = 2 ** z
     x = (lon + 180.0) / 360.0 * n
@@ -80,13 +101,14 @@ def build_region(rid, spec, cache: Path, out: Path, ne2: Image.Image):
     out.mkdir(parents=True, exist_ok=True)
     (out / f"{rid}.bin").write_bytes(elev.tobytes())
 
-    # matching colour crop from Natural Earth II (equirectangular, 360 x 180 degrees)
-    W, H = ne2.size
-    box = (int((west + 180) / 360 * W), int((90 - north) / 180 * H), int(math.ceil((east + 180) / 360 * W)), int(math.ceil((90 - south) / 180 * H)))
-    crop = ne2.crop(box)
-    tex_w = min(1024, max(256, crop.size[0] * 2))
-    tex_h = max(64, round(tex_w * (north - south) / (east - west)))
-    crop.resize((tex_w, tex_h), Image.LANCZOS).save(out / f"{rid}.jpg", quality=85)
+    if ne2 is not None:
+        # matching colour crop from Natural Earth II (equirectangular, 360 x 180 degrees)
+        W, H = ne2.size
+        box = (int((west + 180) / 360 * W), int((90 - north) / 180 * H), int(math.ceil((east + 180) / 360 * W)), int(math.ceil((90 - south) / 180 * H)))
+        crop = ne2.crop(box)
+        tex_w = min(1024, max(256, crop.size[0] * 2))
+        tex_h = max(64, round(tex_w * (north - south) / (east - west)))
+        crop.resize((tex_w, tex_h), Image.LANCZOS).save(out / f"{rid}.jpg", quality=85)
 
     deg = (east - west) / w
     meta = {
@@ -103,7 +125,7 @@ def build_region(rid, spec, cache: Path, out: Path, ne2: Image.Image):
         "source_zoom": z,
         "elevation_source": "Terrain Tiles (Tilezen/Mapzen) via AWS Open Data, terrarium encoding. Underlying data for this area: SRTM and GMTED2010 (USGS), ETOPO1 (NOAA).",
         "elevation_limitations": "Radar-derived/compiled elevation (surface-model type: may include vegetation/buildings); resampled; heights in metres relative to mean sea level as delivered by the source; vertical datum not stated by the tile service; not survey or navigation grade.",
-        "imagery_source": "Natural Earth II with Shaded Relief and Water, 1:50m (public domain)",
+        "imagery_source": "Natural Earth II with Shaded Relief and Water, 1:50m (public domain)" if ne2 is not None else "none (elevation only)",
         "attribution": "SRTM and GMTED2010 terrain data courtesy of the U.S. Geological Survey; ETOPO1 terrain data U.S. National Oceanic and Atmospheric Administration; Terrain Tiles accessed 2026-11-29 from https://registry.opendata.aws/terrain-tiles; imagery Natural Earth.",
         "processed": "2026-11-29 by tools/geodata/build_terrain.py",
     }
@@ -121,12 +143,16 @@ def load_ne2(path: Path) -> Image.Image:
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--ne2", required=True)
+    ap.add_argument("--ne2")
+    ap.add_argument("--fields", action="store_true", help="build only the walkable field-trip patches (no --ne2 needed)")
     ap.add_argument("--out", required=True)
     ap.add_argument("--cache", required=True)
     a = ap.parse_args()
     out, cache = Path(a.out), Path(a.cache)
     cache.mkdir(parents=True, exist_ok=True)
+    if a.fields:
+        build_fields(out, cache)
+        return
     ne2 = load_ne2(Path(a.ne2))
     out.mkdir(parents=True, exist_ok=True)
     ne2.resize((4096, 2048), Image.LANCZOS).save(out / "earth_ne2_4096.jpg", quality=85)

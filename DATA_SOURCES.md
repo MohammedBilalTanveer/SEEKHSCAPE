@@ -126,6 +126,19 @@ Today's dome is 36.6 x 16.46 m. The Ashokan pillar stump stands to the right of 
 
 The workshop's numbers come from a documented simplified model (`frontend/src/features/workshop/solver.ts`), not from measured hardware.
 
+## Walkable field trips
+
+Eight elevation patches (`field-*.bin`, 257 x 257, about 52 m spacing, zoom 12) from Terrain Tiles on AWS Open Data (SRTM, GMTED2010, ETOPO1), fetched 2026-11-29 with `tools/geodata/build_terrain.py --fields`: Gaumukh, Devprayag, Haridwar, Varanasi, Sundarbans, Western Ghats near Agumbe, Thar near Sam, Deccan. Not survey or navigation grade. Place coordinates are approximate. River lines are lowest-path traces. In the Sundarbans the radar surface shows tree tops, so the model uses low mud islands instead.
+
+## Laboratory stations
+
+| Source | Publisher | Verification |
+|---|---|---|
+| College Physics 2e, 16.4 The Simple Pendulum | OpenStax | standard reference - check |
+| Science Class 9, "Matter in Our Surroundings" and "The Fundamental Unit of Life" | NCERT | standard reference - check |
+
+Mohenjo-daro's later Buddhist stupa: Wikipedia, "Mohenjo-daro" (standard reference - check). The build agent did not open these four pages.
+
 ## Editorial status
 
 All lessons have `status: "reviewed"` in the content schema. That means the facts were checked against the sources listed above by the build agent. **A human subject-matter review is still required** before classroom publication, especially for every "search snippet" source.

@@ -21,6 +21,10 @@ Downloaded by `tools/assets/fetch_polyhaven.py` (1k JPG diffuse + OpenGL normal)
 | `old_sandstone_02` | Sanchi railing and harmika |
 | HDRI `hilly_terrain_01_puresky` (1k .hdr) | Sky and image-based daylight in Giza, Mohenjo-daro, Dholavira and Sanchi |
 
+### Homepage previews (`frontend/public/assets/home/*.webp`)
+
+These are frame captures of SEEKHSCAPE's own 3D scenes: the Electricity Lab, Giza, the Grand Gallery, Sanchi, Mohenjo-daro, the globe and the terrain view. They were rendered in the app at 2x resolution, cropped and compressed to WebP (about 290 KB in total). They contain only the textures and data listed on this page. Hotspot markers were hidden with the app's screenshot mode (`<html data-capture="clean">`). The History card puts the Giza and Sanchi captures side by side, split diagonally.
+
 ### Imagery and elevation (Geography and Giza ground)
 
 | File | Source | Licence |
@@ -47,7 +51,23 @@ Downloaded by `tools/assets/fetch_polyhaven.py` (1k JPG diffuse + OpenGL normal)
 
 ## Asset manifest
 
-`frontend/src/features/assets/assetManifest.ts` maps every stable model id to its procedural component, its named anchors and an (empty) GLB slot. **No GLB files are bundled yet.** Blender was not available in the build environment, so no `.blend` or `.glb` exists in this repository. The models still needed are listed in `docs/BLENDER_ASSET_BRIEF.md`.
+The walkable worlds use the Blender models below. `frontend/src/features/assets/assetManifest.ts` still describes the procedural parts used by the overview views and the Circuit Workshop.
+
+## Blender models (original work, MIT, this repository)
+
+| GLB in `frontend/public/assets/models/` | Built by (`tools/blender/`) |
+|---|---|
+| `science_lab`, `lab_props` | `build_science_lab.py`, `build_lab_props.py` |
+| `mohenjo_daro` | `build_mohenjo_daro.py` |
+| `dholavira`, `sanchi` | `build_india_sites.py` |
+| `giza`, `pyramid_interior` | `build_giza.py`, `build_pyramid_interior.py` |
+| `nature` | `build_nature.py` |
+
+No third-party models are used. The GLBs contain geometry and baked shading only.
+
+Additional CC0 textures from Poly Haven (1K, see `textures/MANIFEST.json`): `dry_ground_01`, `wood_table_001`, `white_plaster_02`, `floor_tiles_06`, `rocky_terrain_02`, `aerial_grass_rock`.
+
+The Draco decoder in `public/assets/draco/` is copied from three.js 0.169 (Google Draco, Apache-2.0).
 
 ## Planned asset sources (not yet used)
 

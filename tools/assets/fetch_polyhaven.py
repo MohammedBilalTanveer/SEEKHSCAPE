@@ -22,6 +22,12 @@ TEXTURES = {
     "red_bricks_04": "Mohenjo-daro baked brick",
     "rustic_stone_wall": "Dholavira stone masonry",
     "old_sandstone_02": "Sanchi stupa sandstone",
+    "dry_ground_01": "Mohenjo-daro and Dholavira street and plain earth",
+    "wood_table_001": "Science lab worktops and stools",
+    "white_plaster_02": "Science lab walls",
+    "floor_tiles_06": "Science lab floor",
+    "rocky_terrain_02": "Geography field trips: slopes, rock and high ground",
+    "aerial_grass_rock": "Geography field trips: plains and forested slopes; Sanchi hilltop",
 }
 MAPS = {"Diffuse": "diffuse", "nor_gl": "normal"}
 HDRI = "hilly_terrain_01_puresky"
@@ -41,9 +47,15 @@ def download(url: str, dest: Path) -> int:
     return len(data)
 
 
-def main(out: Path) -> None:
+def main(out: Path, only: list[str]) -> None:
+    """With ids after the output folder, only those textures are fetched and merged into the manifest."""
+    manifest_path = out / "textures" / "MANIFEST.json"
     manifest = {"licence": "CC0 1.0 (https://polyhaven.com/license)", "source": "https://polyhaven.com", "textures": {}, "hdri": {}}
+    if only and manifest_path.exists():
+        manifest = json.loads(manifest_path.read_text())
     for tid, role in TEXTURES.items():
+        if only and tid not in only:
+            continue
         files = get_json(f"https://api.polyhaven.com/files/{tid}")
         entry = {"role": role, "page": f"https://polyhaven.com/a/{tid}", "resolution": "1k", "maps": {}}
         for key, name in MAPS.items():
@@ -52,14 +64,17 @@ def main(out: Path) -> None:
             entry["maps"][name] = {"file": f"textures/{tid}/{name}.jpg", "url": url, "bytes": size}
         manifest["textures"][tid] = entry
         print("ok", tid)
+    if only:
+        manifest_path.write_text(json.dumps(manifest, indent=2))
+        return
     files = get_json(f"https://api.polyhaven.com/files/{HDRI}")
     url = files["hdri"]["1k"]["hdr"]["url"]
     size = download(url, out / "hdri" / f"{HDRI}_1k.hdr")
     manifest["hdri"][HDRI] = {"file": f"hdri/{HDRI}_1k.hdr", "url": url, "bytes": size, "page": f"https://polyhaven.com/a/{HDRI}", "role": "Daylight sky lighting for outdoor scenes"}
     (out / "textures").mkdir(parents=True, exist_ok=True)
-    (out / "textures" / "MANIFEST.json").write_text(json.dumps(manifest, indent=2))
+    manifest_path.write_text(json.dumps(manifest, indent=2))
     print("ok hdri", HDRI)
 
 
 if __name__ == "__main__":
-    main(Path(sys.argv[1] if len(sys.argv) > 1 else "frontend/public/assets"))
+    main(Path(sys.argv[1] if len(sys.argv) > 1 else "frontend/public/assets"), sys.argv[2:])

@@ -29,6 +29,15 @@ services:
         value: rules
       - key: LLM_TIMEOUT_SECONDS
         value: "12"
+      # Optional conversation AI. Set OPENAI_API_KEY and OPENAI_MODEL in the dashboard (never in this file).
+      - key: AI_PROVIDER
+        value: auto
+      - key: OPENAI_ENABLED
+        value: "false"
+      - key: OPENAI_API_KEY
+        sync: false
+      - key: OPENAI_MODEL
+        sync: false
       - key: WISPR_DESKTOP_MODE_ENABLED
         value: "true"
       - key: WISPR_DESKTOP_SHORTCUT_LABEL

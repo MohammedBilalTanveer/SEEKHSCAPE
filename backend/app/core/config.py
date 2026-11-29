@@ -24,6 +24,17 @@ class Settings(BaseSettings):
     gemini_model: str = ""
     llm_timeout_seconds: float = 12.0
 
+    # Conversation AI routing: auto = deterministic rules first, OpenAI for general questions when configured.
+    ai_provider: str = "auto"  # auto | rules | openai
+    openai_enabled: bool = False
+    openai_api_key: str = Field(default="", repr=False)
+    openai_model: str = ""
+    openai_base_url: str = "https://api.openai.com/v1"
+    openai_timeout_seconds: float = 15.0
+    openai_max_output_tokens: int = 700
+    openai_max_requests_per_minute: int = 20
+    conversation_max_turns: int = 8
+
     wispr_desktop_mode_enabled: bool = True
     wispr_desktop_shortcut_label: str = DEFAULT_SHORTCUT_LABEL
 
@@ -53,6 +64,17 @@ class Settings(BaseSettings):
     @property
     def gemini_configured(self) -> bool:
         return self.llm_provider.strip().lower() == "gemini" and bool(self.gemini_api_key.strip())
+
+    @property
+    def openai_status(self) -> str:
+        """not_configured | missing_model | disabled | configured. Never reveals the key."""
+        if not self.openai_api_key.strip():
+            return "not_configured"
+        if not self.openai_model.strip():
+            return "missing_model"
+        if not self.openai_enabled or self.ai_provider.strip().lower() == "rules":
+            return "disabled"
+        return "configured"
 
     @property
     def cors_origin_list(self) -> list[str]:

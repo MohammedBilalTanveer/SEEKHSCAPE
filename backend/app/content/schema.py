@@ -70,6 +70,22 @@ class GuideMission(BaseModel):
         return self
 
 
+class ObjectPrompt(BaseModel):
+    """A question Chirag asks about the object the student is inspecting, with its own small rubric."""
+    object_id: str
+    question: str
+    ideas: list[Idea]
+    required: int = 1
+    fact_ids: list[str] = []
+    praise: str
+
+    def as_mission(self) -> GuideMission:
+        return GuideMission(
+            id=f"object:{self.object_id}", title=self.object_id, objective=self.question, prompt=self.question,
+            ideas=self.ideas, required=self.required, fact_ids=self.fact_ids, praise=self.praise,
+        )
+
+
 class Lesson(BaseModel):
     id: str
     site: str | None = None
@@ -83,6 +99,7 @@ class Lesson(BaseModel):
     facts: list[Fact]
     missions: list[GuideMission]
     sources: list[Source]
+    object_prompts: list[ObjectPrompt] = []
 
     @model_validator(mode="after")
     def _refs(self):
@@ -96,4 +113,8 @@ class Lesson(BaseModel):
             bad = set(m.fact_ids) - facts
             if bad:
                 raise ValueError(f"{self.id}/{m.id}: unknown fact ids {bad}")
+        for p in self.object_prompts:
+            bad = set(p.fact_ids) - facts
+            if bad:
+                raise ValueError(f"{self.id}/{p.object_id}: unknown fact ids {bad}")
         return self

@@ -1,18 +1,30 @@
-import { ArrowLeft, ArrowRight, Eye, Footprints, Home, Layers, ScanEye } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
-import { NileScene, PyramidScene, type Season } from "../components/history/EgyptScenes";
-import { GizaWorld } from "../components/history/GizaWorld";
+import { useSearchParams } from "react-router-dom";
+import { Eye, Footprints, Layers, ScanEye } from "lucide-react";
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { ExplorationCanvas } from "../components/exploration/ExplorationCanvas";
+import { ExplorationHUD } from "../components/exploration/ExplorationHUD";
+import { Companion, InspectContent, MissionRail } from "../components/exploration/panels";
 import { hasWebGL, SceneErrorBoundary } from "../components/lab/LabCanvas";
-import { FactCards, SceneFailed, SourcesPanel, useGuideMission, useLesson, VisitChecklist } from "../components/learning/LessonKit";
-import { ChiragDrawerContent, useCompanionLoop, VoiceDock } from "../components/world/CompanionKit";
-import { MissionOutcome } from "../components/world/MissionOutcome";
+import { FactCards, SceneFailed } from "../components/learning/LessonKit";
 import { WorldShell } from "../components/world/WorldShell";
-import { EGYPT_TIMELINE, SITE_MARKERS, VIEWPOINTS, type GizaView } from "../features/history/egypt/giza";
-import { ROOMS, ROUTE_NEXT, SEGMENTS, STATIONS, PYRAMID } from "../features/history/egypt/pyramidData";
-import { speak } from "../features/voice/speech";
+import { lockControl, playerLive, useExploration } from "../features/exploration/explorationStore";
+import type { WorldInteractable } from "../features/exploration/types";
+import { useExplorerMission } from "../features/exploration/useExplorerMission";
+import { EGYPT_TIMELINE, type GizaView } from "../features/history/egypt/giza";
+import { ROOMS, SEGMENTS, STATIONS, PYRAMID } from "../features/history/egypt/pyramidData";
+import { chiragSays } from "../features/voice/voiceSession";
+import { useWorldActions } from "../features/conversation/worldActions";
+import { GIZA_SPOTS, gizaPlaced, GizaWalkScene, PYRAMID_SPOTS, PYRAMID_WORLD, PyramidWalkScene, useGizaTerrain } from "../worlds/EgyptWorlds";
+import type { Season } from "../components/history/EgyptScenes";
 
-const MISSIONS = ["egypt_giza", "egypt_interior", "egypt_materials", "egypt_nile", "egypt_evidence"] as const;
-type MissionId = (typeof MISSIONS)[number];
+// Reference models kept as optional overview / section views.
+const NileScene = lazy(() => import("../components/history/EgyptScenes").then((m) => ({ default: m.NileScene })));
+const PyramidScene = lazy(() => import("../components/history/EgyptScenes").then((m) => ({ default: m.PyramidScene })));
+const GizaOverview = lazy(() => import("../components/history/GizaWorld").then((m) => ({ default: m.GizaWorld })));
+
+type Place = "giza" | "interior" | "nile" | "evidence";
+const PLACE_MISSION: Record<string, string> = { giza: "egypt_giza", interior: "egypt_interior", nile: "egypt_nile", evidence: "egypt_evidence" };
+const placeOf = (mission: string | undefined): Place => (mission === "egypt_interior" || mission === "egypt_materials" ? "interior" : mission === "egypt_nile" ? "nile" : mission === "egypt_evidence" ? "evidence" : "giza");
 
 export const SORT_CARDS = [
   { id: "c1", claim: "Khufu's name is painted in work-gang marks in the relieving chambers.", answer: "evidence", why: "The marks were found and recorded (Vyse, 1837)." },
@@ -31,16 +43,25 @@ const SEASONS: { id: Season; label: string; text: string }[] = [
 ];
 
 // ------------------------------------------------------------------------------- minimap (section plan)
-function Minimap({ station, visited, onStation }: { station: string; visited: Set<string>; onStation: (id: string) => void }) {
+export function SectionMap({ visited, onStation, showVoids }: { visited: Set<string>; onStation: (id: string) => void; showVoids: boolean }) {
+  const dot = useRef<SVGCircleElement>(null);
   const W = 240;
   const H = 175;
   const sx = (x: number) => W / 2 - (x / (PYRAMID.halfBase * 1.05)) * (W / 2); // north on the left
   const sy = (y: number) => H - 22 - (y / PYRAMID.height) * (H - 40);
+  // "You are here": section x is north-positive, so it is the negated world z.
+  useEffect(() => {
+    const t = setInterval(() => {
+      dot.current?.setAttribute("cx", String(sx(-playerLive.z)));
+      dot.current?.setAttribute("cy", String(sy(playerLive.y + 0.8)));
+    }, 120);
+    return () => clearInterval(t);
+  });
   return (
     <svg viewBox={`0 0 ${W} ${H}`} className="w-full rounded-lg bg-amber-50" role="group" aria-label="Section map of the Great Pyramid. North is on the left.">
       <polygon points={`${sx(PYRAMID.halfBase)},${sy(0)} ${sx(0)},${sy(PYRAMID.height)} ${sx(-PYRAMID.halfBase)},${sy(0)}`} fill="#f2e3c2" stroke="#b08d57" />
       <line x1={0} x2={W} y1={sy(0)} y2={sy(0)} stroke="#8b7355" strokeDasharray="3 3" />
-      {SEGMENTS.map((s) => (
+      {SEGMENTS.filter((s) => showVoids || s.kind !== "uncertain").map((s) => (
         <line
           key={s.id}
           x1={sx(s.from[0])}
@@ -61,12 +82,13 @@ function Minimap({ station, visited, onStation }: { station: string; visited: Se
       ))}
       {STATIONS.map((s) => (
         <g key={s.id} role="button" tabIndex={0} aria-label={`Go to ${s.label}`} onClick={() => onStation(s.id)} onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && onStation(s.id)} className="cursor-pointer">
-          <circle cx={sx(s.look[0])} cy={sy(s.look[1])} r={s.id === station ? 6 : 4} fill={s.id === station ? "#f59e0b" : visited.has(s.id) ? "#10b981" : "#fff"} stroke="#0f172a" strokeWidth={1.2} />
+          <circle cx={sx(s.look[0])} cy={sy(s.look[1])} r={4} fill={visited.has(s.id) ? "#10b981" : "#fff"} stroke="#0f172a" strokeWidth={1.2} />
         </g>
       ))}
+      <circle ref={dot} r={5} fill="#f59e0b" stroke="#7c2d12" strokeWidth={1.5} pointerEvents="none" />
       <text x={4} y={12} fontSize={9} fill="#475569">N ←</text>
       <text x={W - 26} y={12} fontSize={9} fill="#475569">→ S</text>
-      <text x={4} y={H - 6} fontSize={8} fill="#7c3aed">dashed purple = detected, not entered</text>
+      <text x={4} y={H - 6} fontSize={8} fill="#7c3aed">orange = you; dashed purple = detected, not entered</text>
     </svg>
   );
 }
@@ -124,259 +146,213 @@ const VIEW_NOTE: Record<GizaView, string> = {
 
 // ------------------------------------------------------------------------------- page
 export default function AncientEgyptPage() {
-  const { lesson, error, retry } = useLesson("history-ancient-egypt");
-  const [mission, setMission] = useState<MissionId>("egypt_giza");
-  const [visited, setVisited] = useState<Set<string>>(new Set());
-  const [giza, setGiza] = useState<string | null>(null);
+  const [view, setView] = useState<"walk" | "model">("walk");
   const [gizaView, setGizaView] = useState<GizaView>("today");
-  const [viewpoint, setViewpoint] = useState("overview");
-  const [mode, setMode] = useState<"section" | "walk">("section");
-  const [station, setStation] = useState("entrance");
   const [showVoids, setShowVoids] = useState(false);
   const [season, setSeason] = useState<Season>("akhet");
   const [answers, setAnswers] = useState<Record<string, number>>({});
   const [sort, setSort] = useState<Record<string, string>>({});
   const [sortChecked, setSortChecked] = useState(false);
   const [webgl] = useState(hasWebGL);
+  const { surface, failed } = useGizaTerrain();
+  const placed = useMemo(() => (surface ? gizaPlaced(surface) : null), [surface]);
+  const gizaSpots = placed?.spots ?? GIZA_SPOTS;
 
-  const visit = (id: string) => setVisited((v) => (v.has(id) ? v : new Set(v).add(id)));
-  const lm = lesson?.missions.find((m) => m.id === mission);
-  const guide = useGuideMission(mission, lm?.required_visits ?? [], visited, {}, lm?.allowed_visits ?? []);
-  const loop = useCompanionLoop(mission, guide.feedback);
-  const interior = mission === "egypt_interior" || mission === "egypt_materials";
-
+  const label = useCallback(
+    (id: string) => GIZA_SPOTS.find((g) => g.id === id)?.title ?? PYRAMID_SPOTS.find((s) => s.id === id)?.title ?? SEASONS.find((s) => s.id === id)?.label ?? (id === "sort-complete" ? "Sort all six claims correctly" : id),
+    [],
+  );
+  const observed = useMemo(() => ({ view: gizaView, season }), [gizaView, season]);
+  // Deep link from the conversation: ?place=interior | nile | evidence (giza by default).
+  const [params] = useSearchParams();
+  const placeParam = params.get("place");
+  const m = useExplorerMission({ lessonId: "history-ancient-egypt", subjectId: "history", topicId: "ancient-egypt", worldId: "egypt", label, observed, initialMission: PLACE_MISSION[placeParam ?? ""] });
   useEffect(() => {
-    if (lm) speak(`${lm.title}. ${lm.objective} ${lm.prompt}`);
-  }, [lm]);
+    if (placeParam && PLACE_MISSION[placeParam]) m.setMission(PLACE_MISSION[placeParam]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [placeParam]);
+  useWorldActions({ explainFocus: m.explainFocus, showHint: m.showHint });
+  const place = placeOf(m.lm?.id);
+  useEffect(() => {
+    setView("walk");
+    useExploration.getState().inspect(null);
+  }, [place]);
 
-  const goStation = (id: string) => {
-    setStation(id);
-    setMode("walk");
-    visit(id);
-    const s = STATIONS.find((x) => x.id === id)!;
-    speak(`${s.label}. ${s.direction}`);
-  };
-  const selectGiza = (id: string) => {
-    setGiza(id);
-    visit(id);
-    const s = SITE_MARKERS.find((x) => x.id === id);
-    if (s) speak(s.label);
-  };
+  const interactables = useMemo<WorldInteractable[]>(() => {
+    const spots = place === "giza" ? gizaSpots : place === "interior" ? PYRAMID_SPOTS : [];
+    return spots.map((s) => ({
+      id: s.id,
+      title: s.title,
+      type: s.type ?? "inspect",
+      prompt: s.prompt,
+      pos: s.pos,
+      range: s.range,
+      through: s.through,
+      onInteract: () => {
+        if (s.type === "enter") {
+          lockControl.release();
+          m.setMission(s.id === "enter" ? "egypt_interior" : "egypt_giza");
+        } else m.inspect(s.id, s.title, s.facts[0]);
+      },
+    }));
+  }, [place, gizaSpots, m.inspect, m.setMission]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const spots = place === "interior" ? PYRAMID_SPOTS : gizaSpots;
+  const target = spots.find((s) => s.id === m.missing[0]);
+  const objective = target && (place === "giza" || place === "interior") ? { pos: target.pos, label: target.title } : null;
+
   const chooseView = (v: GizaView) => {
     setGizaView(v);
-    visit(`view:${v}`);
-    speak(VIEW_NOTE[v]);
+    m.visit(`view:${v}`);
+    chiragSays(VIEW_NOTE[v]);
   };
   const chooseSeason = (s: Season) => {
     setSeason(s);
-    visit(s);
-    speak(SEASONS.find((x) => x.id === s)!.text);
+    m.visit(s);
+    chiragSays(SEASONS.find((x) => x.id === s)!.text);
   };
   const toggleVoids = () => {
-    setShowVoids((v) => !v);
-    if (!showVoids) visit("overlay:voids");
+    setShowVoids(!showVoids);
+    if (!showVoids) m.visit("overlay:voids");
   };
-
-  const st = STATIONS.find((s) => s.id === station)!;
-  const prevStation = Object.entries(ROUTE_NEXT).find(([, next]) => next.includes(station))?.[0];
-
-  // Keyboard walking: Up/Right = next station, Down/Left = previous (ignored while typing).
-  useEffect(() => {
-    if (!interior || mode !== "walk") return;
-    const onKey = (e: KeyboardEvent) => {
-      const el = e.target as HTMLElement;
-      if (el.closest("input, textarea, select, [contenteditable=true]")) return;
-      if ((e.key === "ArrowUp" || e.key === "ArrowRight") && ROUTE_NEXT[station]?.[0]) goStation(ROUTE_NEXT[station][0]);
-      else if ((e.key === "ArrowDown" || e.key === "ArrowLeft") && prevStation) goStation(prevStation);
-      else return;
-      e.preventDefault();
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [interior, mode, station, prevStation]);
+  const goStation = (id: string) => {
+    const w = PYRAMID_WORLD.waypoints.find((x) => x.id === id || (id === "ante" && x.id === "gallery-top"));
+    if (!w) return;
+    const st = useExploration.getState();
+    st.goTo(w.pos, w.yaw);
+    st.inspect(null);
+    st.setMode("explore");
+    st.say(`Moved to: ${w.label}`);
+  };
 
   const sortCorrect = SORT_CARDS.every((c) => sort[c.id] === c.answer);
   useEffect(() => {
-    if (sortChecked && sortCorrect) visit("sort-complete");
-  }, [sortChecked, sortCorrect]);
+    if (sortChecked && sortCorrect) m.visit("sort-complete");
+  }, [sortChecked, sortCorrect]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const visitItems = useMemo(() => {
-    const label = (id: string) =>
-      SITE_MARKERS.find((g) => g.id === id)?.label ?? STATIONS.find((s) => s.id === id)?.label ?? SEASONS.find((s) => s.id === id)?.label ?? (id === "sort-complete" ? "Sort all six claims correctly" : id);
-    return (lm?.required_visits ?? []).map((id) => ({ id, label: label(id) }));
-  }, [lm]);
-
-  const factIds =
-    mission === "egypt_giza"
-      ? SITE_MARKERS.find((g) => g.id === giza)?.facts ?? (gizaView === "old-kingdom" ? ["old_kingdom_view", "capstone", "casing"] : ["khufu", "giza_terrain", "orientation"])
-      : interior
-        ? mode === "walk"
-          ? mission === "egypt_materials"
-            ? [...new Set([...st.factIds.slice(0, 1), "kings", "subterranean"])]
-            : st.factIds
-          : ["model", "bigvoid", "nfcorridor"]
-        : mission === "egypt_nile"
-          ? ["kemet", "seasons"]
-          : ["model"];
+  const fallback = (
+    <div className="absolute inset-0 overflow-y-auto p-4 pb-40 pt-24">
+      <div className="mx-auto max-w-xl">
+        <div className="mb-3 h-20">
+          <SceneFailed />
+        </div>
+        <ul className="grid gap-2">
+          {interactables.map((i) => (
+            <li key={i.id}>
+              <button className="btn-shell w-full justify-start" onClick={i.onInteract}>
+                {m.visited.has(i.id) ? "✓ " : ""}
+                {i.prompt}
+              </button>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  );
+  const walk = webgl && view === "walk" && ((place === "giza" && placed && !failed) || place === "interior");
+  const def = place === "interior" ? PYRAMID_WORLD : placed?.def;
 
   let scene: JSX.Element;
-  if (!webgl) scene = <div className="grid h-full place-items-center bg-amber-50 p-4 text-sm text-slate-600">3D view unavailable. Use the section map, station list and fact cards: every mission still works.</div>;
-  else if (mission === "egypt_giza") scene = <GizaWorld view={gizaView} selected={giza} visited={visited} onSelect={selectGiza} viewpoint={viewpoint} />;
-  else if (mission === "egypt_nile") scene = <NileScene season={season} />;
-  else scene = <PyramidScene mode={mission === "egypt_evidence" ? "section" : mode} station={station} visited={visited} onStation={goStation} showVoids={showVoids} />;
+  if (!webgl) scene = fallback;
+  else if (walk && place === "giza" && surface && def)
+    scene = (
+      <ExplorationCanvas key="giza" def={def} interactables={interactables} fallback={fallback} background="#dfd3bc" fog={["#e2d5bd", 500, 3400]} far={6000} near={0.1} objective={objective?.pos ?? null} beaconHeight={60} exposure={1.05}>
+        <GizaWalkScene surface={surface} view={gizaView} />
+      </ExplorationCanvas>
+    );
+  else if (walk && place === "interior")
+    scene = (
+      <ExplorationCanvas key="interior" def={PYRAMID_WORLD} interactables={interactables} fallback={fallback} background="#0d0a07" fog={["#0d0a07", 10, 46]} far={90} near={0.04} fov={74} exposure={1.35}>
+        <PyramidWalkScene />
+      </ExplorationCanvas>
+    );
+  else
+    scene = (
+      <SceneErrorBoundary key={place} fallback={fallback}>
+        <Suspense fallback={<p className="p-6 text-sm">Loading...</p>}>
+          {place === "nile" ? (
+            <NileScene season={season} />
+          ) : place === "giza" ? (
+            view === "model" || failed ? <GizaOverview view={gizaView} selected={null} visited={m.visited} onSelect={(id) => m.visit(id)} viewpoint="overview" /> : <p className="grid h-full place-items-center text-sm">Loading Giza&apos;s elevation data...</p>
+          ) : (
+            <PyramidScene mode="section" station="entrance" visited={m.visited} onStation={(id) => (setView("walk"), setTimeout(() => goStation(id), 400))} showVoids={showVoids} />
+          )}
+        </Suspense>
+      </SceneErrorBoundary>
+    );
 
   const toolbar =
-    mission === "egypt_giza" ? (
+    place === "giza" ? (
       <>
         {(["today", "old-kingdom"] as GizaView[]).map((v) => (
           <button key={v} className={`chip ${gizaView === v ? "chip-on" : "chip-off"}`} aria-pressed={gizaView === v} onClick={() => chooseView(v)}>
-            {v === "today" ? "Today" : "Old Kingdom (reconstruction)"}
+            {v === "today" ? "Today" : "Old Kingdom"}
           </button>
         ))}
-        <button className="chip chip-off" onClick={() => (setGiza(null), setViewpoint("overview"))}>
-          <Eye size={14} aria-hidden /> Overview
+        <button className="chip chip-off" onClick={() => setView(view === "walk" ? "model" : "walk")}>
+          {view === "walk" ? <Eye size={14} aria-hidden /> : <Footprints size={14} aria-hidden />} {view === "walk" ? "Overview model" : "Back to walking"}
         </button>
       </>
-    ) : interior ? (
+    ) : place === "interior" ? (
       <>
-        <button className={`chip ${mode === "section" ? "chip-on" : "chip-off"}`} aria-pressed={mode === "section"} onClick={() => setMode("section")}>
-          <Layers size={14} aria-hidden /> Section
+        <button className="chip chip-off" onClick={() => setView(view === "walk" ? "model" : "walk")}>
+          {view === "walk" ? <Layers size={14} aria-hidden /> : <Footprints size={14} aria-hidden />} {view === "walk" ? "Cutaway" : "Back inside"}
         </button>
-        <button className={`chip ${mode === "walk" ? "chip-on" : "chip-off"}`} aria-pressed={mode === "walk"} onClick={() => goStation(mode === "walk" ? station : "entrance")}>
-          <Footprints size={14} aria-hidden /> {mode === "walk" ? "Walking inside" : "Enter the pyramid"}
-        </button>
-        <button className={`chip ${showVoids ? "chip-on" : "chip-off"}`} aria-pressed={showVoids} onClick={toggleVoids} title="Spaces detected by muon imaging: not walkable">
+        <button className={`chip ${showVoids ? "chip-on" : "chip-off"}`} aria-pressed={showVoids} onClick={toggleVoids} title="Spaces detected by muon imaging: shown on the section only, never walkable">
           <ScanEye size={14} aria-hidden /> Detected voids
         </button>
+        <button className="chip chip-off" onClick={() => m.setMission("egypt_giza")}>Return to the plateau</button>
       </>
     ) : null;
 
-  const rail = (
-    <>
-      {error && (
-        <p role="alert" className="text-sm text-red-300">
-          {error} <button className="underline" onClick={retry}>Retry</button>
-        </p>
-      )}
-      {!lesson && !error && <p className="animate-pulse text-sm text-ink-400">Loading lesson...</p>}
-      {lm && (
-        <>
-          <div>
-            <h2 className="font-display text-lg text-warm">{lm.title}</h2>
-            <p className="text-sm text-ink-400">{lm.objective}</p>
-          </div>
-          <div className="card-paper">
-            <VisitChecklist items={visitItems} visited={visited} />
-          </div>
-        </>
-      )}
+  const sectionMap = (
+    <div className="card-paper">
+      <SectionMap visited={m.visited} onStation={goStation} showVoids={showVoids} />
+      <p className="text-[10px] text-slate-500">Cutaway looking east. Select a dot to go to that place.</p>
+    </div>
+  );
 
-      {mission === "egypt_giza" && (
+  const rail = (
+    <MissionRail m={m}>
+      {place === "giza" && (
         <>
-          <div className="flex flex-wrap gap-1">
-            {SITE_MARKERS.map((g) => (
-              <button key={g.id} className={`chip ${giza === g.id ? "chip-on" : "chip-off"}`} onClick={() => selectGiza(g.id)}>
-                {visited.has(g.id) ? "✓ " : ""}
-                {g.label}
-              </button>
-            ))}
-          </div>
-          <label className="flex flex-col gap-1 text-xs text-ink-400">
-            Viewpoint
-            <select className="rounded border border-white/15 bg-ink-800 px-2 py-1 text-sm text-warm" value={viewpoint} onChange={(e) => (setGiza(null), setViewpoint(e.target.value))}>
-              {VIEWPOINTS.map((v) => (
-                <option key={v.id} value={v.id}>{v.label}</option>
-              ))}
-            </select>
-          </label>
           <div className="card-paper text-xs text-slate-700">
             <p className="font-semibold text-slate-900">{gizaView === "today" ? "Today" : "Old Kingdom reconstruction"}</p>
             <p>{VIEW_NOTE[gizaView]}</p>
-            <ul className="mt-1 space-y-0.5 text-[11px]">
-              <li><span className="mr-1 inline-block h-2 w-2 rounded-sm bg-[#e2cfa8]" />Exposed core blocks (evidence)</li>
-              <li><span className="mr-1 inline-block h-2 w-2 rounded-sm bg-[#f4ead4]" />Smooth limestone casing ({gizaView === "today" ? "surviving on Khafre: evidence" : "reconstruction"})</li>
-              <li><span className="mr-1 inline-block h-2 w-2 rounded-sm bg-[#c79a8e]" />Red granite courses, Menkaure (evidence)</li>
-              <li><span className="mr-1 inline-block h-2 w-2 rounded-sm bg-rose-700" />Apex: unknown (never modelled as a capstone)</li>
-            </ul>
-            <p className="mt-1 text-[10px] text-slate-500">Ground: Terrain Tiles (SRTM-derived, ~28 m grid), pyramid footprints levelled. Monuments placed from published coordinates; causeway, mastaba fields and workers' town outlines are approximate.</p>
+            <p className="mt-1 text-[10px] text-slate-500">Ground: Terrain Tiles (SRTM-derived, ~28 m grid), levelled under monuments. Monuments at published coordinates; causeway, temples, mastaba fields and workers&apos; town are simplified and approximate.</p>
           </div>
           <Timeline />
         </>
       )}
-
-      {interior && (
+      {place === "interior" && (
         <>
-          <div className="card-paper">
-            <Minimap station={station} visited={visited} onStation={goStation} />
-          </div>
-          {mission === "egypt_materials" && (
+          {sectionMap}
+          {m.lm?.id === "egypt_materials" && (
             <div className="card-paper text-xs text-slate-700">
               <p className="font-semibold text-slate-900">Materials key</p>
-              <p><strong>Limestone</strong>: most passages, the Grand Gallery and the 'Queen's Chamber'.</p>
-              <p><strong>Red granite</strong> (brought from Aswan): the King's Chamber, antechamber and the plugging blocks.</p>
+              <p><strong>Limestone</strong>: most passages, the Grand Gallery and the &apos;Queen&apos;s Chamber&apos;.</p>
+              <p><strong>Red granite</strong> (brought from Aswan): the King&apos;s Chamber, antechamber and the plugging blocks.</p>
               <p><strong>Bedrock</strong>: the Subterranean Chamber, cut into the rock below the pyramid.</p>
             </div>
           )}
-          {mode === "walk" && (
-            <div className="card-paper text-sm" aria-live="polite">
-              <p className="font-semibold text-amber-900">You are here: {st.label}</p>
-              <p className="text-slate-700">{st.direction}</p>
-              <div className="mt-2 flex flex-wrap gap-1">
-                {prevStation && (
-                  <button className="btn-ghost px-2 py-1 text-xs" onClick={() => goStation(prevStation)}>
-                    <ArrowLeft size={12} aria-hidden /> Back
-                  </button>
-                )}
-                {ROUTE_NEXT[station].map((n) => (
-                  <button key={n} className="btn-secondary px-2 py-1 text-xs" onClick={() => goStation(n)}>
-                    {STATIONS.find((s) => s.id === n)!.label} <ArrowRight size={12} aria-hidden />
-                  </button>
-                ))}
-                <button className="btn-ghost px-2 py-1 text-xs" onClick={() => goStation("entrance")}>
-                  <Home size={12} aria-hidden /> Return to entrance
-                </button>
-                <button className="btn-ghost px-2 py-1 text-xs" onClick={() => setMode("section")}>
-                  <Layers size={12} aria-hidden /> Return to exterior section
-                </button>
-              </div>
-              <p className="mt-1 text-[11px] text-slate-500">Drag to look around. Arrow keys move between stations. Lighting is a modern visualisation light, not ancient lighting.</p>
-            </div>
-          )}
-          {mode === "walk" && st.question && (
-            <fieldset className="card-paper text-sm">
-              <legend className="px-1 font-semibold text-slate-800">Quick check: {st.question.q}</legend>
-              {st.question.options.map((o, i) => (
-                <label key={o} className="flex items-center gap-2 text-slate-800">
-                  <input type="radio" name={`q-${st.id}`} checked={answers[st.id] === i} onChange={() => setAnswers((a) => ({ ...a, [st.id]: i }))} /> {o}
-                </label>
-              ))}
-              {answers[st.id] !== undefined && (
-                <p className={`mt-1 text-xs ${answers[st.id] === st.question.answer ? "text-emerald-700" : "text-amber-800"}`}>
-                  {answers[st.id] === st.question.answer ? "Correct. " : "Not quite. "}
-                  {st.question.why}
-                </p>
-              )}
-            </fieldset>
-          )}
+          {m.lesson && showVoids && <FactCards lesson={m.lesson} ids={["bigvoid", "nfcorridor"]} />}
         </>
       )}
-
-      {mission === "egypt_nile" && (
+      {place === "nile" && (
         <>
           <div role="radiogroup" aria-label="Season" className="flex flex-col gap-1">
             {SEASONS.map((s) => (
               <button key={s.id} role="radio" aria-checked={season === s.id} onClick={() => chooseSeason(s.id)} className={`rounded-lg border px-3 py-2 text-left text-sm ${season === s.id ? "border-world bg-world/20 text-warm" : "border-white/10 bg-white/5 text-warm"}`}>
-                <strong>{visited.has(s.id) ? "✓ " : ""}{s.label}</strong>
+                <strong>{m.visited.has(s.id) ? "✓ " : ""}{s.label}</strong>
                 <span className="block text-xs text-ink-400">{s.text}</span>
               </button>
             ))}
           </div>
           <NileSection season={season} />
+          {m.lesson && <FactCards lesson={m.lesson} ids={["kemet", "seasons"]} />}
         </>
       )}
-
-      {mission === "egypt_evidence" && (
+      {place === "evidence" && (
         <div className="flex flex-col gap-2 text-sm">
           <p className="text-ink-400">Sort each claim. Then explain one of them to Chirag.</p>
           {SORT_CARDS.map((c) => (
@@ -409,54 +385,53 @@ export default function AncientEgyptPage() {
           </button>
         </div>
       )}
-
-      {lesson && (
-        <>
-          <h3 className="text-xs font-semibold uppercase tracking-wider text-ink-400">What we know here</h3>
-          <FactCards lesson={lesson} ids={factIds} />
-          <SourcesPanel lesson={lesson} />
-        </>
-      )}
-    </>
+    </MissionRail>
   );
 
-  const idx = MISSIONS.indexOf(mission);
+  const inspect = (id: string) => {
+    const s = spots.find((x) => x.id === id);
+    const st = place === "interior" ? STATIONS.find((x) => x.id === id) : undefined;
+    return (
+      <InspectContent m={m} facts={s?.facts ?? []}>
+        {st?.question && (
+          <fieldset className="card-paper text-sm">
+            <legend className="px-1 font-semibold text-slate-800">Quick check: {st.question.q}</legend>
+            {st.question.options.map((o, i) => (
+              <label key={o} className="flex items-center gap-2 text-slate-800">
+                <input type="radio" name={`q-${st.id}`} checked={answers[st.id] === i} onChange={() => setAnswers((a) => ({ ...a, [st.id]: i }))} /> {o}
+              </label>
+            ))}
+            {answers[st.id] !== undefined && (
+              <p className={`mt-1 text-xs ${answers[st.id] === st.question.answer ? "text-emerald-700" : "text-amber-800"}`}>
+                {answers[st.id] === st.question.answer ? "Correct. " : "Not quite. "}
+                {st.question.why}
+              </p>
+            )}
+          </fieldset>
+        )}
+      </InspectContent>
+    );
+  };
+
   return (
     <WorldShell
       world="egypt"
-      kicker={`Ancient Egypt · ${lesson?.grades ?? "Classes 6-8"}`}
-      title={mission === "egypt_giza" ? "The Giza Plateau" : interior ? "Inside the Great Pyramid" : mission === "egypt_nile" ? "The Nile Valley" : "How Do We Know?"}
+      kicker={`Ancient Egypt · ${m.lesson?.grades ?? "Classes 6-8"}`}
+      title={place === "giza" ? "The Giza Plateau" : place === "interior" ? "Inside the Great Pyramid" : place === "nile" ? "The Nile Valley" : "How Do We Know?"}
       backTo={{ to: "/history", label: "History" }}
-      missions={(lesson?.missions ?? []).map((m) => ({ id: m.id, label: m.title }))}
-      activeMission={mission}
-      onMission={(id) => setMission(id as MissionId)}
-      progress={lm ? { done: lm.required_visits.filter((v) => visited.has(v)).length, total: lm.required_visits.length } : undefined}
+      missions={m.missions}
+      activeMission={m.lm?.id}
+      onMission={m.setMission}
+      progress={m.progress}
+      objective={m.objective}
       toolbar={toolbar}
-      scene={
-        <SceneErrorBoundary key={mission} fallback={<SceneFailed />}>
-          {scene}
-        </SceneErrorBoundary>
-      }
+      offline={m.offline}
+      openRail={place === "nile" || place === "evidence"}
+      scene={scene}
+      hud={walk && def ? <ExplorationHUD key={def.id} def={def} interactables={interactables} inspect={inspect} objective={place === "giza" ? objective : null} visited={m.visited} map={place === "interior" ? sectionMap : undefined} /> : undefined}
+      companionSignal={m.guide.feedback}
       rail={rail}
-      companion={
-        <ChiragDrawerContent
-          intro={guide.explored ? "You have explored the key places. Now explain what you found in the voice dock." : "Explore the highlighted places first, then explain what you discovered."}
-          feedback={guide.feedback}
-          error={guide.error}
-          onAnswer={(q) => loop.answer(q, () => guide.setExplanation(""))}
-          extra={
-            <MissionOutcome
-              explored={guide.explored}
-              feedback={guide.feedback}
-              completed={guide.completed}
-              onFinishAnyway={() => void guide.finishAnyway()}
-              onNext={idx >= 0 && idx < MISSIONS.length - 1 ? () => setMission(MISSIONS[idx + 1]) : undefined}
-              onKeepExploring={guide.reset}
-            />
-          }
-        />
-      }
-      dock={<VoiceDock question={loop.followUp ?? lm?.prompt} value={guide.explanation} onChange={guide.setExplanation} onSubmit={(t) => void guide.submit(t)} busy={guide.status === "loading"} focusToken={loop.focusToken} />}
+      companion={<Companion m={m} intro={place === "interior" ? "Take your time. Inspect each passage and chamber, and I will ask you about the one you are in." : "Explore the plateau. When you inspect a monument, I will ask you about it."} />}
     />
   );
 }

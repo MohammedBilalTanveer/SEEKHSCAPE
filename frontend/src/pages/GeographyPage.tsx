@@ -1,16 +1,22 @@
-import { Globe2, Layers as LayersIcon, Map as MapIcon, Mountain, Target } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { CloudRain, Footprints, Globe2, Layers as LayersIcon, Map as MapIcon, Mountain, Target } from "lucide-react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { FlatMap, Globe, type Layers, type Selection } from "../components/geography/Globe";
 import { ProfileChart, TerrainScene, type ColourMode } from "../components/geography/TerrainScene";
 import { hasWebGL, SceneErrorBoundary } from "../components/lab/LabCanvas";
-import { FactCards, SceneFailed, SourcesPanel, useGuideMission, useLesson, VisitChecklist } from "../components/learning/LessonKit";
-import { ChiragDrawerContent, useCompanionLoop, VoiceDock } from "../components/world/CompanionKit";
-import { MissionOutcome } from "../components/world/MissionOutcome";
+import { ExplorationCanvas } from "../components/exploration/ExplorationCanvas";
+import { ExplorationHUD } from "../components/exploration/ExplorationHUD";
+import { Companion, MissionRail } from "../components/exploration/panels";
+import { FactCards, SceneFailed } from "../components/learning/LessonKit";
 import { WorldShell } from "../components/world/WorldShell";
 import { DATA_SOURCE, findCountry, findRegion, GANGA_POINTS, INDIA_REGIONS, nearestRiver, QUIZ_CONTINENTS, RIVER_FACTS, RIVERS, type LonLat } from "../features/geography/geoData";
 import { elevationProfile, loadTerrain, TERRAIN_REGIONS, TRANSECTS, type Terrain, type TerrainRegionId } from "../features/geography/terrain";
-import { speak } from "../features/voice/speech";
+import { useExplorerMission } from "../features/exploration/useExplorerMission";
+import { FIELD_STOPS, FIELD_TRIPS } from "../features/geography/field";
+import { chiragSays as speak } from "../features/voice/voiceSession";
+import { useWorldActions } from "../features/conversation/worldActions";
+import { fieldFog, FieldScene } from "../worlds/FieldWorld";
+import { gaugeName, useFieldTrip } from "../worlds/useFieldTrip";
 
 const LAYER_LABELS: Record<keyof Layers, string> = {
   borders: "Country borders (overlay)",
@@ -27,11 +33,16 @@ const VISIT_LABEL = (id: string) => {
   if (id.startsWith("terrain:")) return `Open the ${TERRAIN_REGIONS.find((r) => `terrain:${r.id}` === id)?.label ?? id} terrain`;
   if (id.startsWith("profile:")) return `Draw the profile: ${TRANSECTS[id.slice(8)]?.label ?? id}`;
   if (id === "layer:monsoon") return "Turn on the monsoon layer";
+  if (id.startsWith("field:")) return FIELD_STOPS.find((f) => f.id === id)?.title ?? id;
+  if (id === "sim:monsoon") return "Start the monsoon";
+  if (id.startsWith("gauge:")) return `Read the rain gauge: ${gaugeName(id.slice(6))}`;
   if (id === "ganga-source") return "Visit the Ganga's source";
   if (id === "ganga-mouth") return "Visit the Ganga's mouth";
   if (id === "quiz:continents") return "Find all seven continents";
   return id;
 };
+
+const TRIP_FOR_REGION: Record<string, string> = { himalayas: "ganga", plains: "ganga", thar: "landforms", deccan: "landforms", "western-ghats": "monsoon" };
 
 const TERRAIN_LABELS: Record<string, { lonlat: LonLat; text: string }[]> = {
   india: [
@@ -55,9 +66,11 @@ const TERRAIN_LABELS: Record<string, { lonlat: LonLat; text: string }[]> = {
 
 export default function GeographyPage() {
   const [params] = useSearchParams();
-  const { lesson, error, retry } = useLesson("geography-explorer");
-  const [missionIdx, setMissionIdx] = useState(params.get("set") === "world" ? 3 : 0);
-  const [view, setView] = useState<"globe" | "terrain">(() => (new URLSearchParams(window.location.search).get("view") === "terrain" ? "terrain" : "globe"));
+  const [view, setView] = useState<"globe" | "terrain" | "field">(() => {
+    const v = new URLSearchParams(window.location.search).get("view");
+    return v === "terrain" ? "terrain" : v === "field" ? "field" : "globe";
+  });
+  const trip0 = FIELD_TRIPS.find((t) => t.id === params.get("trip")) ?? FIELD_TRIPS[0];
   const [layers, setLayers] = useState<Layers>({ borders: true, continents: false, rivers: true, regions: true, monsoon: false, graticule: false });
   const [selection, setSelectionRaw] = useState<Selection>(null);
   const [activeRiver, setActiveRiver] = useState<string | null>(null);
@@ -67,7 +80,6 @@ export default function GeographyPage() {
     else if (s?.type !== "point") setActiveRiver(null);
   };
   const [focus, setFocus] = useState<LonLat | null>(null);
-  const [visited, setVisited] = useState<Set<string>>(new Set());
   const [flat, setFlat] = useState(() => !hasWebGL());
   const [quizIdx, setQuizIdx] = useState(0);
   const [quizMsg, setQuizMsg] = useState<string | null>(null);
@@ -82,18 +94,66 @@ export default function GeographyPage() {
   const [transectId, setTransectId] = useState<string | null>(null);
   const [picks, setPicks] = useState<LonLat[]>([]);
 
-  const lm = lesson?.missions[missionIdx];
-  const guide = useGuideMission(lm?.id ?? "geo_ganga", lm?.required_visits ?? [], visited, {}, lm?.allowed_visits ?? []);
-  const loop = useCompanionLoop(lm?.id ?? "", guide.feedback);
-  const visit = (id: string) => setVisited((v) => (v.has(id) ? v : new Set(v).add(id)));
+  const observed = useMemo(() => ({ view }), [view]);
+  const m = useExplorerMission({
+    lessonId: "geography-explorer",
+    subjectId: "geography",
+    topicId: "explorer",
+    worldId: `geography-${view}`,
+    initialMission: view === "field" ? trip0.mission : params.get("set") === "world" ? "geo_world" : undefined,
+    label: VISIT_LABEL,
+    observed,
+    muteIntro: view !== "field",
+  });
+  const { lesson, lm, visit } = m;
+  const leave = useCallback(() => setView("globe"), []);
+  const field = useFieldTrip(trip0.stops[0], m, leave);
+  const startTrip = (id: string) => {
+    const t = FIELD_TRIPS.find((x) => x.id === id)!;
+    m.setMission(t.mission);
+    field.open(t.stops[0]);
+    setView("field");
+  };
+  // The conversation can open a trip or a view while this page is already open (same route, new query).
+  const viewParam = params.get("view");
+  const tripParam = params.get("trip");
+  useEffect(() => {
+    if (viewParam === "field" && tripParam && FIELD_TRIPS.some((t) => t.id === tripParam)) startTrip(tripParam);
+    else if (viewParam === "terrain") setView("terrain");
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [viewParam, tripParam]);
+  useWorldActions({
+    conversationWorld: view === "field" ? `field-${field.trip.id}` : null,
+    openStop: view === "field" ? field.open : undefined,
+    controls:
+      view === "field" && field.stop.biome === "ghats"
+        ? {
+            "geo.monsoon": () => {
+              if (field.monsoon) return "The monsoon is already running.";
+              field.toggleMonsoon();
+              return "";
+            },
+          }
+        : {},
+    explainFocus: m.explainFocus,
+    showHint: m.showHint,
+  });
   const quizOn = lm?.id === "geo_world" && quizIdx < QUIZ_CONTINENTS.length && view === "globe";
 
+  const lmId = lm?.id;
   useEffect(() => {
-    if (lm) speak(`${lm.title}. ${lm.objective} ${lm.prompt}`);
+    const trip = FIELD_TRIPS.find((t) => t.mission === lmId);
+    if (trip) {
+      if (!trip.stops.includes(field.stopId)) field.open(trip.stops[0]);
+      setView("field");
+      return;
+    }
+    if (lm && view === "field") setView("globe");
+    if (lm) speak(`${lm.title}. ${lm.objective}`);
     if (lm?.id === "geo_monsoon" || lm?.id === "geo_compare" || lm?.id === "geo_ganga") setFocus([80, 22]);
     if (lm?.id === "geo_profile") openTerrain("himalaya");
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [lm]);
+  }, [lmId]);
 
   useEffect(() => {
     if (view !== "terrain") return;
@@ -166,7 +226,7 @@ export default function GeographyPage() {
   const terrainPick = (ll: LonLat, m: number | null) => {
     setPicks((p) => (p.length >= 2 ? [ll] : [...p, ll]));
     setTransectId(null);
-    if (m !== null) speak(`About ${Math.round(m)} metres here.`, {});
+    if (m !== null) speak(`About ${Math.round(m)} metres here.`);
   };
 
   const transect = transectId ? TRANSECTS[transectId] : null;
@@ -186,10 +246,24 @@ export default function GeographyPage() {
     return selection.continent ? ["continents", "oceans"] : ["map_note"];
   }, [selection, view]);
 
-  const items = (lm?.required_visits ?? []).map((id) => ({ id, label: VISIT_LABEL(id) }));
 
+  const { ready, stop } = field;
   const scene =
-    view === "terrain" ? (
+    view === "field" ? (
+      field.site === "error" ? (
+        <div className="grid h-full place-items-center p-6 text-center text-sm" role="alert">
+          <button className="btn-shell" onClick={leave}>This landscape could not be loaded. Return to the globe</button>
+        </div>
+      ) : !ready ? (
+        <div className="grid h-full place-items-center text-sm text-ink-400" role="status">Loading elevation data...</div>
+      ) : hasWebGL() ? (
+        <ExplorationCanvas key={stop.id} def={ready.def} interactables={field.interactables} fallback={field.fallback} background={fieldFog(stop)[0]} fog={fieldFog(stop)} far={2600} near={0.1} objective={field.target?.pos ?? null} beaconHeight={24} exposure={1.05}>
+          <FieldScene site={ready} monsoon={field.monsoon} />
+        </ExplorationCanvas>
+      ) : (
+        field.fallback
+      )
+    ) : view === "terrain" ? (
       terrain ? (
         <SceneErrorBoundary key={regionId} fallback={<SceneFailed />}>
           <TerrainScene
@@ -219,6 +293,14 @@ export default function GeographyPage() {
 
   const toolbar = (
     <>
+      {view === "field" && ready?.gauges && (
+        <button className={`chip ${field.monsoon ? "chip-on" : "chip-off"}`} aria-pressed={field.monsoon} onClick={field.toggleMonsoon}>
+          <CloudRain size={14} aria-hidden /> {field.monsoon ? "Stop the monsoon" : "Start the monsoon"}
+        </button>
+      )}
+      <button className={`chip ${view === "field" ? "chip-on" : "chip-off"}`} aria-pressed={view === "field"} onClick={() => startTrip(field.trip.id)}>
+        <Footprints size={14} aria-hidden /> Field trip
+      </button>
       <button className={`chip ${view === "globe" && !flat ? "chip-on" : "chip-off"}`} onClick={() => (setView("globe"), setFlat(false))} aria-pressed={view === "globe" && !flat}>
         <Globe2 size={14} aria-hidden /> Globe
       </button>
@@ -237,23 +319,25 @@ export default function GeographyPage() {
   );
 
   const rail = (
-    <>
-      {error && (
-        <p role="alert" className="text-sm text-red-300">
-          {error} <button className="underline" onClick={retry}>Retry</button>
-        </p>
-      )}
-      {lm && (
-        <div>
-          <h2 className="font-display text-lg text-warm">{lm.title}</h2>
-          <p className="text-sm text-ink-400">{lm.objective}</p>
-        </div>
-      )}
-      {lm && (
-        <div className="card-paper">
-          <VisitChecklist items={items} visited={visited} />
-        </div>
-      )}
+    <MissionRail m={m}>
+      <div className="flex flex-col gap-1">
+        <p className="text-xs font-semibold uppercase tracking-wider text-ink-400">Field trips</p>
+        {FIELD_TRIPS.map((t) => (
+          <button key={t.id} className={`chip justify-start ${lm?.id === t.mission ? "chip-on" : "chip-off"}`} onClick={() => startTrip(t.id)}>
+            <Footprints size={13} aria-hidden /> {t.label}
+          </button>
+        ))}
+        {view === "field" && (
+          <div className="flex flex-wrap gap-1" aria-label="Places on this trip">
+            {field.trip.stops.map((id) => (
+              <button key={id} className={`chip ${id === field.stopId ? "chip-on" : "chip-off"}`} onClick={() => field.open(id)}>
+                {m.visited.has(id) ? "✓ " : ""}
+                {FIELD_STOPS.find((f) => f.id === id)!.title.split(":")[0]}
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
       {quizOn && (
         <p className="rounded-lg bg-world/20 p-2 text-sm font-semibold text-warm" aria-live="polite">
           Find: {QUIZ_CONTINENTS[quizIdx] === "Oceania" ? "Oceania (Australia)" : QUIZ_CONTINENTS[quizIdx]} ({quizIdx + 1}/7). Click it on the globe or 2D map.
@@ -261,7 +345,9 @@ export default function GeographyPage() {
         </p>
       )}
 
-      {view === "terrain" ? (
+      {view === "field" ? (
+        ready && <p className="text-xs text-ink-400">{ready.def.scaleNote} {ready.terrain.meta.attribution}</p>
+      ) : view === "terrain" ? (
         <div className="flex flex-col gap-2 text-sm">
           <label className="flex flex-col gap-1 text-xs text-ink-400">
             Region
@@ -357,8 +443,14 @@ export default function GeographyPage() {
               {INDIA_REGIONS.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}
             </select>
           </label>
+          {selection?.type === "region" && TRIP_FOR_REGION[selection.id] && (
+            <button className="btn-world" onClick={() => startTrip(TRIP_FOR_REGION[selection.id])}>
+              <Footprints size={14} aria-hidden /> Go there on a field trip
+            </button>
+          )}
           {activeRiver === "Ganga (Ganges)" && (
             <div className="flex flex-wrap gap-1">
+              <button className="btn-world" onClick={() => startTrip("ganga")}><Footprints size={14} aria-hidden /> Walk along the Ganga</button>
               <button className="chip chip-off" onClick={() => pointVisit(GANGA_POINTS.source.id)}>▲ Go to source</button>
               <button className="chip chip-off" onClick={() => pointVisit(GANGA_POINTS.mouth.id)}>▼ Go to mouth</button>
             </div>
@@ -369,49 +461,33 @@ export default function GeographyPage() {
       {lesson && (
         <>
           <h3 className="text-xs font-semibold uppercase tracking-wider text-ink-400">
-            {view === "terrain" ? "About this terrain" : selection ? (selection.type === "country" ? `${selection.name} (${selection.continent})` : selection.name) : "Click the globe to explore"}
+            {view === "field" ? "About this place" : view === "terrain" ? "About this terrain" : selection ? (selection.type === "country" ? `${selection.name} (${selection.continent})` : selection.name) : "Click the globe to explore"}
           </h3>
-          <FactCards lesson={lesson} ids={factIds} />
-          <SourcesPanel lesson={lesson} />
+          <FactCards lesson={lesson} ids={view === "field" ? stop.facts : factIds} />
         </>
       )}
-    </>
+    </MissionRail>
   );
 
   return (
     <WorldShell
       world="geography"
-      kicker={`Earth Explorer · ${lesson?.grades ?? "Classes 6-9"}`}
-      title={view === "terrain" ? `Terrain: ${TERRAIN_REGIONS.find((r) => r.id === regionId)?.label ?? ""}` : "Earth Explorer"}
+      kicker={`Geography · ${view === "field" ? stop.place : lesson?.grades ?? "Classes 6-9"}`}
+      title={view === "field" ? stop.title : view === "terrain" ? `Terrain: ${TERRAIN_REGIONS.find((t) => t.id === regionId)?.label ?? ""}` : "Earth Explorer"}
       backTo={{ to: "/geography", label: "Geography" }}
-      missions={(lesson?.missions ?? []).map((m) => ({ id: m.id, label: m.title }))}
+      missions={m.missions}
       activeMission={lm?.id}
-      onMission={(id) => setMissionIdx(lesson!.missions.findIndex((m) => m.id === id))}
-      progress={lm ? { done: lm.required_visits.filter((v) => visited.has(v)).length, total: lm.required_visits.length } : undefined}
+      onMission={m.setMission}
+      progress={m.progress}
+      objective={m.objective}
       toolbar={toolbar}
+      offline={m.offline}
+      openRail={view !== "field"}
       scene={scene}
+      hud={view === "field" && ready && hasWebGL() ? <ExplorationHUD key={stop.id} def={ready.def} interactables={field.interactables} inspect={field.panel} objective={field.target} visited={m.visited} /> : undefined}
+      companionSignal={m.guide.feedback}
       rail={rail}
-      companion={
-        <ChiragDrawerContent
-          intro={guide.explored ? "Great exploring. Now explain the relationship you found in the voice dock." : "Use the globe or terrain to complete the checklist, then explain what you found."}
-          feedback={guide.feedback}
-          error={guide.error}
-          onAnswer={(q) => loop.answer(q, () => guide.setExplanation(""))}
-          extra={
-            <MissionOutcome
-              explored={guide.explored}
-              feedback={guide.feedback}
-              completed={guide.completed}
-              onFinishAnyway={() => void guide.finishAnyway()}
-              onNext={lesson && missionIdx < lesson.missions.length - 1 ? () => setMissionIdx(missionIdx + 1) : undefined}
-              onKeepExploring={guide.reset}
-            />
-          }
-        />
-      }
-      dock={
-        <VoiceDock question={loop.followUp ?? lm?.prompt} value={guide.explanation} onChange={guide.setExplanation} onSubmit={(t) => void guide.submit(t)} busy={guide.status === "loading"} focusToken={loop.focusToken} />
-      }
+      companion={<Companion m={m} intro={view === "field" ? "Look around, measure the land and follow the signposts. I will ask you about the place you are standing in." : "Use the globe to find a place, then go there on a field trip."} />}
     />
   );
 }

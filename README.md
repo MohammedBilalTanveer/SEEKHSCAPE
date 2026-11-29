@@ -30,25 +30,25 @@ The home page (`/`) offers three worlds. Each topic is labelled **Available** or
 
 | Route | World | What you do | Status |
 |---|---|---|---|
-| `/science/electricity` | **Electricity Lab** (the main hackathon demo) | Wire a battery, knife switch and bulb; 3 missions | Available |
+| `/science/electricity` | **Science Laboratory** (the main hackathon demo) | Walk around a full laboratory. Collect a battery, knife switch and bulb from the shelf, place and wire them at the bench (3 electricity missions), or use the pendulum, particle-chamber and plant-cell stations (3 missions) | Available |
 | `/science/circuit-workshop` | **Circuit Workshop** | LED polarity, series vs parallel, Ohm's law with an ammeter and voltmeter, a rheostat dimmer, and a short-circuit hunt with a fuse; 5 missions | Available |
-| `/history/india?site=mohenjo-daro\|dholavira\|sanchi` | **Indian History: Three Sites** | Three separate sites, each with its own lesson and scene: Mohenjo-daro (brick grid, covered drains, Great Bath, artefacts; 2 missions), Dholavira (stone city, streams, check dams and reservoirs with a monsoon/dry toggle; 1 mission) and the Sanchi Great Stupa (Ashoka, Shunga and Satavahana phases; 1 mission). A multi-track timeline keeps the sites apart | Available |
-| `/history/ancient-egypt` | **Ancient Egypt** | The Giza Plateau on real elevation data, with monuments at published coordinates and a Today vs Old Kingdom view (the apex is shown as unknown, never a capstone); a textured, solid-walled walk inside the Great Pyramid (arrow keys, section map, a non-walkable overlay of detected voids); materials; Nile seasons with a cross-section; evidence vs interpretation; 5 missions | Available |
-| `/geography/explorer` | **Earth Explorer** | A 3D globe with Natural Earth II imagery and vector overlays: countries, rivers, India's physical regions, monsoon winds, a continent quiz and a 2D map fallback. A **terrain view** (`?view=terrain`) shows India, the Himalaya and the Western Ghats from SRTM-derived Terrain Tiles, with stated vertical exaggeration and elevation profiles in metres; 5 missions | Available |
-| (cards) | Breadboard, Physics, Chemistry, Biology stations, later Indian history periods | | Coming next |
+| `/history/india?site=mohenjo-daro\|dholavira\|sanchi` | **Indian History: Three Sites** | Walk through three separate places: Mohenjo-daro (streets, a courtyard house, wells, drains with covers you can lift, the western mound and Great Bath; 3 missions), Dholavira (castle, reservoirs, streams, monsoon/dry toggle; 1 mission) and Sanchi (gateways, processional path, stairs and terrace, building phases; 1 mission). Overhead plans stay as an option | Available |
+| `/history/ancient-egypt` | **Ancient Egypt** | Walk the Giza Plateau on real elevation data, climb the stair on the north face and walk through the Great Pyramid: descending and ascending passages, Grand Gallery, both chambers and the unfinished chamber, with a live section map. Today / Old Kingdom views, Nile seasons, evidence sorting; 5 missions | Available |
+| `/geography/explorer` | **Earth Explorer and field trips** | A globe, 2D map and terrain profiles, plus eight walkable landscapes from real elevation data: the Ganga from Gaumukh to the Sundarbans, a monsoon laboratory on the Western Ghats, the Thar and the Deccan; 8 missions | Available |
+| (cards) | Breadboard, later Indian history periods | | Coming next |
 
 Every mission follows the same voice-first loop: a spoken briefing (Chirag reads it aloud, with captions and a mute switch), exploring or experimenting, predicting, explaining by voice or typing, reviewing and editing the transcript, then feedback and Chirag's follow-up question. Simulation results always come from deterministic code. History and Geography feedback is grounded in reviewed facts, and each fact is labelled **Evidence / Interpretation / Debated / Reconstruction / Approximate / Unknown**, with its source (see [`DATA_SOURCES.md`](DATA_SOURCES.md)). The server re-checks every mission completion.
 
 ## What works in the Electricity Lab
 
-- **Modern 3D electricity lab** (React Three Fiber): workbench, shelves with glassware, windows, a whiteboard, soft daylight lighting. The room is procedural and loads from the bundle, with no runtime downloads.
-- **Interactive components**: a 6 V lab cell (+/− posts), a knife switch with an animated blade, and a bulb with a glass envelope, a filament that warms up, a glow and a point light.
+- **Walkable laboratory** (React Three Fiber, Blender GLB): WASD and mouse-look, touch pad, collision, guided stops, component pickup and placement, wiring at eye level or in a bench close-up.
+- **Interactive components**: Blender-modelled 6 V cell, knife switch with an animated blade, and a bulb with a filament that warms up, a glow and a point light. All of it follows the circuit engine.
 - **Dynamic wires**: click a terminal, then another, to lay a curved tube wire. Click a wire to select it and remove it. While current flows, glowing charges move along the wires from + to −.
 - **Deterministic circuit engine** (pure TypeScript, mirrored in Python). It detects no wires, open circuits, a switch left open, short circuits, a bulb wired without the switch, and closed circuits. It is unit-tested, and no LLM is involved.
 - **Three missions**: 01 *Light It Up* (build), 02 *Find the Fault* (repair a miswired circuit), 03 *Explain the Circuit* (explanation rubric). Each has a briefing, step-by-step guidance, a hint ladder, a reset, and a completion screen.
 - **Chirag, the lab companion**: a hovering robot whose eye colour and motion follow your progress (idle, thinking, happy, concerned).
 - **Tutor feedback**: the default is a rules-based tutor that works offline and detects four misconceptions. Gemini is optional, with schema validation, a check against the simulator state, and automatic fallback to rules.
-- **Voice input in three modes**: Wispr Flow desktop dictation, an optional direct Wispr API mode, and typed input that always works (details below).
+- **One voice dock in every world**: Wispr Flow desktop dictation, optional browser speech, an optional direct Wispr API mode, and typed input that always works. Chirag asks about the object in front of you (see [`docs/VOICE_SYSTEM.md`](docs/VOICE_SYSTEM.md)).
 - **Anonymous progress**: stored in SQLite on a Docker volume and in the browser's localStorage. The server re-runs the circuit check before it marks a mission complete.
 - **Accessibility and fallbacks**: every action has a keyboard alternative (terminal pickers, wire list, switch button, and an interactive SVG circuit diagram). If WebGL is unavailable, the diagram replaces the 3D view. Circuit status is shown with text and an icon, not colour alone. The layout stacks on small screens.
 
@@ -86,6 +86,17 @@ All three modes write into the same editable **Explain your thinking** box. You 
 3. **Typed input (always available).** No microphone, app or key needed.
 
 **Optional Gemini tutor:** set `LLM_PROVIDER=gemini` and `GEMINI_API_KEY=...` (backend only). If the key is missing, invalid, slow, or the model contradicts the simulator, the app falls back to the rules tutor.
+
+## Talk to Chirag: discovery, tours and questions
+
+Every input method (browser microphone, Wispr Flow desktop dictation, the optional Wispr API, typing) sends the same transcript to one endpoint, `POST /api/conversation/message`. The reply is a short message plus validated actions:
+
+- **"I want to learn about Mohenjo-daro"**, "Take me inside the Great Pyramid", "Show me the Ganga", or Hinglish such as "Mujhe pyramid ke andar le chalo": Chirag opens the right world and starts a guided tour. The flying Chirag leads you to each stop, and the reviewed lesson facts are spoken when you arrive. Say "continue", "pause the tour", "go back to the previous stop" or "let me explore on my own".
+- **Questions** ("What is photosynthesis?", "Why did they build covered drains?") are answered first, from reviewed lesson facts with sources, and the matching world is only *offered*.
+- **Commands in a world**: "take me to the Great Bath", "lift the drain covers", "close the switch", "set the particles to gas", "start the monsoon", "repeat that", "speak more slowly", "Isko Hindi mein samjhao". Resets ask for confirmation. Only places and controls the current world registers can run.
+- **Mission explanations** still go to that world's own rubric tutor, so evaluation and simulation checks are unchanged.
+
+Optional OpenAI for broader questions: set `OPENAI_ENABLED=true`, `OPENAI_API_KEY` and `OPENAI_MODEL` (a model ID your account can use) on the **backend** only (see `.env.example`). It uses the Responses API with a strict JSON schema, a timeout, an output cap and a per-session rate limit. It never decides routes or simulation results. API usage is billed by OpenAI separately from a ChatGPT subscription. Without a key, everything above still works from the built-in rules and lessons; this path is tested with mocks only.
 
 ## Architecture
 
@@ -134,11 +145,11 @@ These commands were run during the build. See [`docs/BUILD_PROGRESS.md`](docs/BU
 
 | Command | Result |
 |---|---|
-| `cd frontend && npm test` (Vitest) | 61 tests passed: circuit engine, store/completion rules, explanation input, voice not-configured, API base URL, workshop solver and missions, geography data, terrain sampling and km/m profiles, Giza layout and levelled footprints, "no capstone", unknown voids never walkable, passages cut around chambers, Dholavira layout, Sanchi phases, separate site timelines, asset manifest, platform registry |
-| `cd frontend && npm run build` | `tsc -b` strict typecheck and Vite production build succeed |
-| `cd backend && python -m pytest -q` | 79 tests passed: health, public config (no secrets), missions, circuit, tutor misconceptions (including Hinglish), Gemini fallback (mocked), Wispr token service (mocked), CORS, attempts/progress, content integrity (every fact sourced), guide rubric tutor, workshop solver parity, server re-verification with tamper tests, site separation (Mohenjo-daro/Dholavira/Sanchi), visit-event validation and idempotency |
+| `npm --prefix frontend test` (Vitest) | 115 tests passed: player collision, focus, circuit engine, store, shared voice dock, offline tutor, lab simulations, river tracing and monsoon model, GLB assets, world/lesson agreement, workshop, geography, history, platform |
+| `npm --prefix frontend run build` | `tsc -b` strict typecheck and Vite production build succeed |
+| `python -m pytest -q` (backend folder) | 102 tests passed, including object questions, new missions and the offline content snapshot |
 | `docker compose config` | valid |
-| `docker compose up --build -d` with no `.env` | both containers healthy; `/` serves SEEKHSCAPE; `/api/health` 200; `/api/voice/session` 503 `VOICE_API_NOT_CONFIGURED` |
+| `docker compose up --build -d` with no `.env` | both containers healthy (verified with `WEB_PORT=3100`); worlds, models and API served; `/api/voice/session` 503 `VOICE_API_NOT_CONFIGURED` |
 
 Tests never call Wispr or Gemini; external HTTP is mocked.
 
@@ -146,17 +157,17 @@ Tests never call Wispr or Gemini; external HTTP is mocked.
 
 ## Assets and licences
 
-All 3D geometry is procedural and original (Three.js primitives); **no GLB models are bundled**. The history worlds use bundled CC0 Poly Haven textures and a CC0 HDRI; Geography and Giza use Natural Earth II imagery (public domain) and elevation from Terrain Tiles (SRTM/GMTED2010/ETOPO1; attribution shown in the app). Nothing is hot-linked at runtime. See [`ASSET_CREDITS.md`](ASSET_CREDITS.md). The code is MIT-licensed ([`LICENSE`](LICENSE)).
+The walkable worlds use original Blender models (Draco GLBs built by the scripts in `tools/blender`). The overview views and Circuit Workshop use procedural geometry. Textures are bundled CC0 Poly Haven sets; Geography and Giza use open elevation and Natural Earth data. Full list in [`ASSET_CREDITS.md`](ASSET_CREDITS.md).
 
 ## Limitations and roadmap
 
-- All 3D is procedural: no Blender GLBs yet (see `docs/BLENDER_ASSET_BRIEF.md`). The pyramid interior, the three Indian sites and the Nile are simplified reconstructions; region outlines on the globe and some Giza outlines (causeway, mastaba fields, workers' town) are approximate. Terrain is resampled (India about 6.5 km, Himalaya about 3 km, Giza about 28 m) and is not survey grade.
+- The worlds are reconstructions and simplified models; each states its scale and what is inferred. The Nile scene, globe and Circuit Workshop bench are not walkable. No ambient audio, KTX2 textures or rigged avatar yet.
 - Voice modes: Wispr desktop dictation still needs the on-device test; the browser-microphone mode has not been tested with a real microphone; direct Wispr API mode has not been tested live. Tutor responses are English only. Hindi and Hinglish misconception phrases are recognised in the Electricity Lab, but Hindi and Kannada are not advertised.
 - Facts marked "search snippet" in `DATA_SOURCES.md` need a human check before classroom use.
 
 
 **Current limitations**
-- The 3D room and components are procedural stand-ins for Blender GLB assets. The anchor-based layout (`frontend/src/features/circuit/layout.ts`) lets GLBs replace them without engine changes.
+- Mouse capture depends on the browser; drag-to-look and touch are the fallbacks.
 - The circuit engine supports one battery, one bulb, one switch and ideal wires. It checks topology only; it does not model resistance or current values.
 - The rules tutor uses keyword/regex rubrics in English, with a few Hinglish phrases. It can miss unusual phrasings.
 - Wispr desktop dictation depends on the user's own installed and signed-in Wispr Flow app. The direct Wispr API mode has not been tested live (no approved key).

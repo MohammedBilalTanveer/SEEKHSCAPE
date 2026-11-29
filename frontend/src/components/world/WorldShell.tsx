@@ -1,14 +1,14 @@
 /**
- * World-first layout shared by the learning worlds (not the original Electricity Lab).
- *  centre: full-bleed 3D scene; top strip: title, missions, progress, tools;
- *  left rail: collapsible mission/context drawer; right drawer: Chirag (collapsible);
- *  bottom: persistent voice dock. On small screens the scene sits on top and drawers stack below.
+ * The one world layout for Science, History, Egypt and Geography. The 3D world fills the screen; a slim top bar,
+ * an objective chip with a collapsible mission panel, and a collapsible Chirag panel float over it. The voice dock
+ * is not part of this component: it is mounted once in AppRouter.
  */
-import { ChevronLeft, ChevronRight, MessageSquareText, PanelLeftClose, PanelLeftOpen } from "lucide-react";
-import { useEffect, useState, type ReactNode } from "react";
+import { Bot, ChevronDown, ChevronLeft, CloudOff, ListChecks } from "lucide-react";
+import { useEffect, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { pageTitle } from "../../config/brand";
-import { SpeechToggle } from "../platform/SpeechToggle";
+import { useExploration } from "../../features/exploration/explorationStore";
+import { useVoice } from "../../features/voice/voiceSession";
 
 export interface MissionTab {
   id: string;
@@ -25,115 +25,119 @@ export interface WorldShellProps {
   activeMission?: string;
   onMission?: (id: string) => void;
   progress?: { done: number; total: number };
+  /** One line: what to do next. */
+  objective?: string;
   /** Small floating toolbar (scene-specific buttons). */
   toolbar?: ReactNode;
   scene: ReactNode;
+  /** HUD overlay for walkable scenes. */
+  hud?: ReactNode;
   rail: ReactNode;
   companion: ReactNode;
-  dock: ReactNode;
-  /** Extra navigation (e.g. site switcher) shown in the top strip. */
+  /** Changing this value opens Chirag's panel (a new piece of feedback). */
+  companionSignal?: unknown;
   topExtra?: ReactNode;
+  /** Lessons are running from the bundled copy because the server could not be reached. */
+  offline?: boolean;
+  /** Open the mission panel by default (activities that live in the panel). */
+  openRail?: boolean;
 }
 
-export function WorldShell({ world, title, kicker, backTo, missions, activeMission, onMission, progress, toolbar, scene, rail, companion, dock, topExtra }: WorldShellProps) {
-  const [railOpen, setRailOpen] = useState(true);
-  const [chiragOpen, setChiragOpen] = useState(true);
+export function WorldShell({ world, title, kicker, backTo, missions, activeMission, onMission, progress, objective, toolbar, scene, hud, rail, companion, companionSignal, topExtra, offline, openRail = false }: WorldShellProps) {
+  // One panel at a time (shared with the object inspector): see explorationStore.openPanel.
+  const railOpen = useExploration((s) => s.panel) === "mission";
+  const setRailOpen = (open: boolean) => useExploration.getState().openPanel(open ? "mission" : "none");
+  const historyOpen = useVoice((s) => s.dockOpen);
+  const overlay = useExploration((s) => s.mode) !== "explore" && Boolean(hud);
   useEffect(() => {
     document.title = pageTitle(title);
   }, [title]);
+  useEffect(() => {
+    if (openRail) setRailOpen(true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [openRail]);
+  // New feedback from Chirag: it is spoken and captioned in the voice dock; the mission drawer shows the outcome.
+  useEffect(() => {
+    if (companionSignal) setRailOpen(true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [companionSignal]);
+  const idx = missions?.findIndex((m) => m.id === activeMission) ?? -1;
 
   return (
     <div data-world={world} className="flex h-full flex-col bg-ink-950 text-warm">
-      {/* top strip */}
-      <header className="z-30 flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-white/10 bg-ink-900 px-3 py-2">
-        <Link to={backTo.to} className="tool-btn" aria-label={`Back to ${backTo.label}`} title={`Back to ${backTo.label}`}>
+      <header className="relative z-40 flex items-center gap-2 border-b border-white/10 bg-ink-900/95 px-2 py-1.5 sm:gap-3 sm:px-3">
+        <Link to={backTo.to} className="tool-btn shrink-0" aria-label={`Back to ${backTo.label}`} title={`Back to ${backTo.label}`}>
           <ChevronLeft size={18} aria-hidden />
         </Link>
         <div className="min-w-0 leading-tight">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-world2">{kicker}</p>
-          <h1 className="truncate font-display text-lg font-semibold text-warm">{title}</h1>
+          <p className="hidden truncate text-[10px] font-semibold uppercase tracking-[0.14em] text-world2 sm:block">{kicker}</p>
+          <h1 className="truncate font-display text-base font-semibold text-warm">{title}</h1>
         </div>
-        {topExtra}
-        {missions && missions.length > 0 && (
-          <nav aria-label="Missions" className="flex flex-1 flex-wrap gap-1">
-            {missions.map((m, i) => (
-              <button key={m.id} onClick={() => onMission?.(m.id)} aria-current={m.id === activeMission ? "step" : undefined} className={`chip ${m.id === activeMission ? "chip-on" : "chip-off"}`}>
-                <span aria-hidden>{m.done ? "✓" : i + 1}</span> {m.label}
-              </button>
-            ))}
-          </nav>
-        )}
-        <div className="ml-auto flex items-center gap-2">
-          {progress && (
-            <div className="hidden items-center gap-2 sm:flex" aria-label={`Exploration progress ${progress.done} of ${progress.total}`}>
-              <div className="h-1.5 w-24 overflow-hidden rounded-full bg-white/10">
-                <div className="h-full bg-world transition-all" style={{ width: `${progress.total ? (progress.done / progress.total) * 100 : 0}%` }} />
+        <div className="hidden min-w-0 flex-1 items-center gap-2 overflow-x-auto lg:flex">{topExtra}</div>
+        <div className="ml-auto flex shrink-0 items-center gap-2">
+          {offline && (
+            <span className="hidden items-center gap-1 rounded-full border border-amber-300/40 px-2 py-0.5 text-[11px] text-amber-200 sm:flex" title="The server could not be reached. The bundled lesson and the built-in tutor are in use; progress stays on this device.">
+              <CloudOff size={12} aria-hidden /> Offline copy
+            </span>
+          )}
+          {progress && progress.total > 0 && (
+            <div className="hidden items-center gap-2 md:flex" aria-label={`Exploration progress ${progress.done} of ${progress.total}`}>
+              <div className="h-1.5 w-20 overflow-hidden rounded-full bg-white/10">
+                <div className="h-full bg-world2 transition-all" style={{ width: `${(progress.done / progress.total) * 100}%` }} />
               </div>
               <span className="text-xs text-ink-400">
                 {progress.done}/{progress.total}
               </span>
             </div>
           )}
-          <div className="[&_button]:text-warm [&_button:hover]:bg-white/10">
-            <SpeechToggle compact />
-          </div>
+          <button className={`btn-shell px-2 py-1.5 text-xs ${historyOpen ? "!bg-world" : ""}`} onClick={() => useVoice.setState({ dockOpen: !historyOpen })} aria-expanded={historyOpen} title="Conversation with Chirag (in the voice dock)">
+            <Bot size={16} aria-hidden /> Chirag
+          </button>
         </div>
       </header>
 
-      <div className="relative flex-1 overflow-y-auto lg:overflow-hidden">
-        {/* scene */}
-        <div className="relative h-[48vh] w-full lg:absolute lg:inset-0 lg:h-auto">{scene}</div>
+      <div className="relative min-h-0 flex-1 overflow-hidden">
+        <div className="absolute inset-0">{scene}</div>
+        {hud}
 
-        {/* floating scene toolbar */}
-        {toolbar && (
-          <div className="pointer-events-auto absolute left-1/2 top-3 z-20 hidden -translate-x-1/2 items-center gap-1 rounded-xl border border-white/10 bg-ink-900/90 p-1 shadow-xl lg:flex" role="toolbar" aria-label="Scene controls">
-            {toolbar}
+        {/* objective chip and mission panel */}
+        <div className={`pointer-events-none absolute left-2 top-2 z-20 flex max-h-[calc(100%-8rem)] w-[min(92vw,330px)] flex-col gap-2 ${overlay && !railOpen ? "opacity-90" : ""}`}>
+          <button className="drawer pointer-events-auto flex items-start gap-2 px-3 py-2 text-left text-sm" onClick={() => setRailOpen(!railOpen)} aria-expanded={railOpen} aria-controls="mission-panel">
+            <ListChecks size={16} className="mt-0.5 shrink-0 text-world2" aria-hidden />
+            <span className="min-w-0 flex-1">
+              <span className="block truncate text-xs font-semibold text-world2">{idx >= 0 && missions ? `Mission ${idx + 1} of ${missions.length}: ${missions[idx].label}` : "Mission"}</span>
+              <span className="block text-xs leading-snug">{objective ?? "Explore freely."}</span>
+            </span>
+            <ChevronDown size={16} className={`mt-0.5 shrink-0 transition-transform ${railOpen ? "rotate-180" : ""}`} aria-hidden />
+          </button>
+          {railOpen && (
+            <section id="mission-panel" className="drawer pointer-events-auto flex min-h-0 flex-col gap-3 overflow-y-auto p-3" aria-label="Mission details">
+              {topExtra && <div className="lg:hidden">{topExtra}</div>}
+              {missions && missions.length > 1 && (
+                <nav aria-label="Missions" className="flex flex-wrap gap-1">
+                  {missions.map((m, i) => (
+                    <button key={m.id} onClick={() => onMission?.(m.id)} aria-current={m.id === activeMission ? "step" : undefined} className={`chip ${m.id === activeMission ? "chip-on" : "chip-off"}`}>
+                      <span aria-hidden>{m.done ? "✓" : i + 1}</span> {m.label}
+                    </button>
+                  ))}
+                </nav>
+              )}
+              {toolbar && <div className="flex flex-wrap gap-1 md:hidden">{toolbar}</div>}
+              <div className="flex flex-col gap-2 border-b border-white/10 pb-3" aria-label="Chirag's feedback">
+                {companion}
+              </div>
+              {rail}
+            </section>
+          )}
+        </div>
+
+        {/* scene toolbar */}
+        {toolbar && !overlay && (
+          <div className="absolute right-3 top-2 z-10 hidden max-w-[42vw] flex-wrap items-center justify-end gap-1 md:flex" role="toolbar" aria-label="Scene controls">
+            <div className="flex flex-wrap items-center gap-1 rounded-xl border border-white/10 bg-ink-900/90 p-1 shadow-xl">{toolbar}</div>
           </div>
         )}
 
-        <div className="pointer-events-none relative z-10 flex flex-col gap-3 p-3 lg:absolute lg:inset-0 lg:bottom-[150px] lg:flex-row lg:items-start lg:justify-between">
-          {/* left rail */}
-          <div className={`pointer-events-auto flex w-full flex-col lg:max-h-full ${railOpen ? "lg:w-[340px]" : "lg:w-auto"}`}>
-            {toolbar && <div className="drawer mb-3 flex flex-wrap gap-1 p-1 lg:hidden">{toolbar}</div>}
-            {railOpen ? (
-              <section className="drawer flex min-h-0 flex-col overflow-hidden">
-                <div className="flex items-center justify-between border-b border-white/10 px-3 py-2">
-                  <span className="text-xs font-semibold uppercase tracking-wider text-ink-400">Mission and context</span>
-                  <button className="tool-btn hidden h-7 w-7 lg:grid" onClick={() => setRailOpen(false)} aria-label="Collapse mission panel">
-                    <PanelLeftClose size={16} aria-hidden />
-                  </button>
-                </div>
-                <div className="flex flex-col gap-3 overflow-y-auto p-3">{rail}</div>
-              </section>
-            ) : (
-              <button className="drawer tool-btn h-10 w-10" onClick={() => setRailOpen(true)} aria-label="Open mission panel" title="Open mission panel">
-                <PanelLeftOpen size={18} aria-hidden />
-              </button>
-            )}
-          </div>
-
-          {/* right companion drawer */}
-          <div className={`pointer-events-auto flex w-full flex-col items-end lg:max-h-full ${chiragOpen ? "lg:w-[360px]" : "lg:w-auto"}`}>
-            {chiragOpen ? (
-              <section className="drawer flex w-full min-h-0 flex-col overflow-hidden" aria-label="Chirag, your learning companion">
-                <div className="flex items-center justify-between border-b border-white/10 px-3 py-2">
-                  <span className="text-xs font-semibold uppercase tracking-wider text-ink-400">Chirag</span>
-                  <button className="tool-btn hidden h-7 w-7 lg:grid" onClick={() => setChiragOpen(false)} aria-label="Collapse Chirag panel">
-                    <ChevronRight size={16} aria-hidden />
-                  </button>
-                </div>
-                <div className="flex flex-col gap-3 overflow-y-auto p-3">{companion}</div>
-              </section>
-            ) : (
-              <button className="drawer flex items-center gap-2 px-3 py-2 text-sm font-semibold" onClick={() => setChiragOpen(true)} aria-label="Open Chirag panel">
-                <MessageSquareText size={16} aria-hidden /> Chirag
-              </button>
-            )}
-          </div>
-        </div>
-
-        {/* voice dock */}
-        <div className="pointer-events-auto relative z-20 p-3 lg:absolute lg:inset-x-0 lg:bottom-0">{dock}</div>
       </div>
     </div>
   );

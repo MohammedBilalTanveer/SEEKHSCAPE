@@ -67,6 +67,8 @@ const sand = () =>
 export function Hotspot({ position, label, active, visited, onClick, size = 1 }: { position: [number, number, number]; label: string; active: boolean; visited: boolean; onClick: () => void; size?: number }) {
   const ref = useRef<THREE.Mesh>(null);
   useFrame(({ clock }) => ref.current && ref.current.scale.setScalar(1 + Math.sin(clock.elapsedTime * 3) * 0.12));
+  // Screenshot mode for producing marketing previews: <html data-capture="clean"> hides hotspot markers.
+  if (typeof document !== "undefined" && document.documentElement.dataset.capture === "clean") return null;
   return (
     <group position={position}>
       <mesh

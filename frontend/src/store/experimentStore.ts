@@ -4,6 +4,7 @@ import type { Mission, PublicConfig, TutorFeedback, Understanding } from "../api
 import { addWire, evaluateCircuit, isExperimentSuccess, removeWire } from "../features/circuit/circuitEngine";
 import type { CircuitResult, TerminalId, Wire } from "../features/circuit/circuitTypes";
 import type { VoiceState } from "../features/voice/voiceTypes";
+import { offlineElectricity, offlineMissions } from "../features/tutor/offlineTutor";
 import { useVoiceConfig } from "../features/voice/voiceConfig";
 
 export type Phase = "landing" | "briefing" | "experiment" | "complete";
@@ -25,6 +26,8 @@ export interface ExperimentState {
   config: PublicConfig | null;
   missions: Mission[];
   loadStatus: LoadStatus;
+  /** Missions come from the bundled copy because the server could not be reached. */
+  offline: boolean;
   phase: Phase;
   missionId: string | null;
 
@@ -114,6 +117,7 @@ export const useExperimentStore = create<ExperimentState>((set, get) => ({
   config: null,
   missions: [],
   loadStatus: "loading",
+  offline: false,
   phase: "landing",
   missionId: null,
   wires: [],
@@ -138,10 +142,12 @@ export const useExperimentStore = create<ExperimentState>((set, get) => ({
     set({ loadStatus: "loading" });
     try {
       const [config, missions] = await Promise.all([api.publicConfig(), api.missions()]);
-      set({ config, missions, loadStatus: "ready" });
+      set({ config, missions, loadStatus: "ready", offline: false });
       useVoiceConfig.setState({ config, status: "ready" });
     } catch {
-      set({ loadStatus: "error" });
+      // Server unreachable: the bundled missions keep the lab usable (progress stays on this device).
+      const missions = await offlineMissions().catch(() => []);
+      set(missions.length ? { missions, loadStatus: "ready", offline: true } : { loadStatus: "error" });
       return;
     }
     // Merge server progress (best effort; the lab works without it).
@@ -257,7 +263,7 @@ export const useExperimentStore = create<ExperimentState>((set, get) => ({
     set({ explanation: latestText ?? state.explanation, tutorStatus: "loading", tutorError: null });
     const c = state.circuit;
     try {
-      const feedback = await api.tutorFeedback({
+      const body = {
         mission_id: state.missionId,
         experiment: {
           is_complete: c.isComplete,
@@ -267,6 +273,10 @@ export const useExperimentStore = create<ExperimentState>((set, get) => ({
           missing_connections: c.missingConnections,
         },
         student_explanation: explanation,
+      };
+      const feedback = await api.tutorFeedback(body).catch((e) => {
+        if (get().offline && e instanceof ApiError && (e.status === 0 || e.status >= 500)) return offlineElectricity(body);
+        throw e;
       });
       set({ feedback, tutorStatus: "idle" });
       if (canComplete(get(), feedback)) await get().finishMission();

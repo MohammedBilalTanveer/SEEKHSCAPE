@@ -1,10 +1,8 @@
-import { AlertCircle, Bot, CheckCircle2, CircleDot, ExternalLink, MessageCircleReply, Volume2 } from "lucide-react";
-import { useEffect, useState } from "react";
+import { AlertCircle, CheckCircle2, CircleDot, ExternalLink, MessageCircleReply, Volume2 } from "lucide-react";
 import type { GuideFeedback } from "../../api/types";
 import { BRAND } from "../../config/brand";
 import { speak } from "../../features/voice/speech";
 import { UNDERSTANDING_TEXT } from "../mission/Screens";
-import { VoicePanel } from "../voice/VoicePanel";
 
 export function GuideFeedbackCard({ feedback, onAnswer }: { feedback: GuideFeedback; onAnswer?: (q: string) => void }) {
   const Icon = feedback.understanding === "understood" ? CheckCircle2 : feedback.understanding === "developing" ? CircleDot : AlertCircle;
@@ -50,68 +48,5 @@ export function GuideFeedbackCard({ feedback, onAnswer }: { feedback: GuideFeedb
       )}
       <p className="mt-2 text-[11px] text-slate-500">Tutor: built-in rubric (works offline), grounded in this lesson's reviewed content.</p>
     </div>
-  );
-}
-
-export interface GuideCompanionProps {
-  intro: string;
-  value: string;
-  onChange: (t: string) => void;
-  onSubmit: (t: string) => void;
-  busy: boolean;
-  feedback: GuideFeedback | null;
-  error: string | null;
-  label?: string;
-  placeholder?: string;
-  /** Prediction / mission question shown above the box until a follow-up replaces it. */
-  question?: string | null;
-}
-
-/** Shared Chirag panel: intro line, voice-first input, captioned + spoken feedback and follow-up loop. */
-export function GuideCompanion({ intro, value, onChange, onSubmit, busy, feedback, error, label, placeholder, question }: GuideCompanionProps) {
-  const [followUp, setFollowUp] = useState<string | null>(null);
-  const [focusToken, setFocusToken] = useState(0);
-  useEffect(() => {
-    if (feedback) speak(`${feedback.message} ${feedback.follow_up ?? ""}`);
-  }, [feedback]);
-  useEffect(() => setFollowUp(null), [question]);
-
-  return (
-    <section className="panel flex flex-col gap-3" aria-label={`${BRAND.companion}, your learning companion`}>
-      <div className="flex items-start gap-3">
-        <div className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-blue-600 text-white" aria-hidden>
-          <Bot size={22} />
-        </div>
-        <div>
-          <h2 className="text-sm font-bold text-slate-900">{BRAND.companion}</h2>
-          <p className="text-sm text-slate-700">{intro}</p>
-        </div>
-      </div>
-      <VoicePanel
-        value={value}
-        onChange={onChange}
-        onSubmit={onSubmit}
-        busy={busy}
-        prompt={followUp ?? question}
-        focusToken={focusToken}
-        label={label}
-        placeholder={placeholder}
-      />
-      {error && (
-        <p role="alert" className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-800">
-          {error} Your words are safe. Try again in a moment.
-        </p>
-      )}
-      {feedback && (
-        <GuideFeedbackCard
-          feedback={feedback}
-          onAnswer={(q) => {
-            setFollowUp(q);
-            onChange("");
-            setFocusToken((n) => n + 1);
-          }}
-        />
-      )}
-    </section>
   );
 }

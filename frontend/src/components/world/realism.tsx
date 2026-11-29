@@ -3,7 +3,7 @@
  * All files are bundled under /public/assets; nothing is fetched from third-party URLs at runtime.
  */
 import { Environment, Html, useProgress, useTexture } from "@react-three/drei";
-import { useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import * as THREE from "three";
 
 export type PbrId =
@@ -15,7 +15,13 @@ export type PbrId =
   | "aerial_sand"
   | "red_bricks_04"
   | "rustic_stone_wall"
-  | "old_sandstone_02";
+  | "old_sandstone_02"
+  | "dry_ground_01"
+  | "wood_table_001"
+  | "white_plaster_02"
+  | "floor_tiles_06"
+  | "rocky_terrain_02"
+  | "aerial_grass_rock";
 
 const path = (id: PbrId, map: "diffuse" | "normal") => `/assets/textures/${id}/${map}.jpg`;
 
@@ -44,10 +50,15 @@ export function SkyLighting({ background = true, intensity = 1 }: { background?:
 
 /** In-canvas loading indicator for textures, HDRI and terrain. */
 export function SceneLoader({ label = "Loading the scene" }: { label?: string }) {
-  const { progress } = useProgress();
+  // Polled rather than subscribed: loaders report progress while other components are rendering.
+  const [progress, setProgress] = useState(0);
+  useEffect(() => {
+    const t = setInterval(() => setProgress(useProgress.getState().progress), 120);
+    return () => clearInterval(t);
+  }, []);
   return (
-    <Html center>
-      <div className="w-56 rounded-xl bg-ink-900/90 p-3 text-center text-xs text-warm shadow-xl" role="status">
+    <Html center zIndexRange={[5, 0]}>
+      <div className="mt-72 w-56 rounded-xl bg-ink-900/90 p-3 text-center text-xs text-warm shadow-xl" role="status">
         {label}... {Math.round(progress)}%
         <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-white/10">
           <div className="h-full bg-world2" style={{ width: `${progress}%` }} />

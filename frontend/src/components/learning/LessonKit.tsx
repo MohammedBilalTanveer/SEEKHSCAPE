@@ -4,6 +4,7 @@ import { BookOpen, CheckCircle2, Circle, ExternalLink } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { api, ApiError } from "../../api/client";
 import type { GuideFeedback, Lesson, LessonFact } from "../../api/types";
+import { offlineGuide, offlineLesson } from "../../features/tutor/offlineTutor";
 import { anonymousClientId } from "../../store/experimentStore";
 
 export const FACT_STATUS: Record<LessonFact["status"], { label: string; cls: string; hint: string }> = {
@@ -27,15 +28,35 @@ export function FactStatusBadge({ status }: { status: LessonFact["status"] }) {
 export function useLesson(id: string) {
   const [lesson, setLesson] = useState<Lesson | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [offline, setOffline] = useState(false);
   const load = useCallback(() => {
+    let live = true;
     setError(null);
+    const useBundled = () =>
+      offlineLesson(id).then((l) => {
+        if (!live) return;
+        setLesson((cur) => (cur?.id === id ? cur : l));
+        setOffline(true);
+        if (!l) setError("Could not load the lesson.");
+      });
+    // A sleeping server must not hold up the world: start from the bundled copy, then swap in the live lesson.
+    const slow = setTimeout(() => void useBundled(), 4000);
     api
       .lesson(id)
-      .then(setLesson)
-      .catch((e) => setError(e instanceof ApiError ? e.message : "Could not load the lesson."));
+      .then((l) => {
+        if (!live) return;
+        setLesson(l);
+        setOffline(false);
+      })
+      .catch(() => live && void useBundled())
+      .finally(() => clearTimeout(slow));
+    return () => {
+      live = false;
+      clearTimeout(slow);
+    };
   }, [id]);
   useEffect(load, [load]);
-  return { lesson, error, retry: load };
+  return { lesson, error, retry: () => void load(), offline };
 }
 
 export function FactCards({ lesson, ids }: { lesson: Lesson; ids: string[] }) {
@@ -172,17 +193,24 @@ export function useGuideMission(missionId: string, requiredVisits: string[], vis
   );
 
   const submit = useCallback(
-    async (text: string) => {
+    async (text: string, objectId?: string | null, language?: string) => {
       const t = text.trim();
       if (!t) return;
       setExplanation(text);
       setStatus("loading");
       setError(null);
       try {
-        const fb = await api.guideFeedback({ mission_id: missionId, student_text: t, context: { ...context, visited: [...visited], explored } });
+        const body = { mission_id: missionId, student_text: t, object_id: objectId ?? null, language, context: { ...context, visited: [...visited], explored } };
+        // Unreachable server: the bundled rubric answers instead (same rules, see offlineTutor.ts).
+        const fb = await api.guideFeedback(body).catch(async (e) => {
+          const local = e instanceof ApiError && (e.status === 0 || e.status >= 500) ? await offlineGuide(body) : null;
+          if (!local) throw e;
+          return local;
+        });
         setFeedback(fb);
         setStatus("idle");
-        if (explored && fb.understanding !== "not_yet") await complete(t, fb.understanding);
+        // Answers about one object are practice; the mission question decides completion.
+        if (!objectId && explored && fb.understanding !== "not_yet") await complete(t, fb.understanding);
       } catch (e) {
         setStatus("error");
         setError(e instanceof ApiError ? e.message : "The tutor is unavailable right now.");

@@ -4,6 +4,7 @@ import { useRef, useState } from "react";
 import type * as THREE from "three";
 import { TERMINAL_LABELS, type TerminalId } from "../../../features/circuit/circuitTypes";
 import { TERMINAL_OFFSETS } from "../../../features/circuit/layout";
+import { useExploration } from "../../../features/exploration/explorationStore";
 import { useExperimentStore } from "../../../store/experimentStore";
 
 const CAP_COLOR: Partial<Record<TerminalId, string>> = { "battery.pos": "#dc2626", "battery.neg": "#111827" };
@@ -26,7 +27,8 @@ export function Terminal({ id }: { id: TerminalId }) {
 
   const onClick = (e: ThreeEvent<MouseEvent>) => {
     e.stopPropagation();
-    clickTerminal(id);
+    // Walking past never wires anything by accident: mouse clicks count only in the bench close-up.
+    if (useExploration.getState().closeUp) clickTerminal(id);
   };
 
   const ringColor = isPending ? "#f59e0b" : hovered ? "#3b82f6" : isTarget ? "#93c5fd" : connected ? "#10b981" : "#94a3b8";

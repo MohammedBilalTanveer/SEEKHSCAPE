@@ -1,4 +1,4 @@
-import type { AttemptOut, AttemptResult, GuideFeedback, GuideRequest, Lesson, Mission, ProgressOut, PublicConfig, TutorFeedback, TutorRequest, VoiceSession, WireDTO } from "./types";
+import type { AttemptOut, AttemptResult, GuideFeedback, GuideRequest, Lesson, Mission, ProgressOut, PublicConfig, TutorFeedback, TutorRequest, VoiceSession, WireDTO, ConversationRequest, ConversationResponse } from "./types";
 
 /** Error carrying the backend's structured error code (never a stack trace). */
 export class ApiError extends Error {
@@ -73,4 +73,6 @@ export const api = {
   guideFeedback: (body: GuideRequest) => post<GuideFeedback>("/guide/feedback", body),
   attemptEvent: (attemptId: string, target: string) => post<{ recorded: boolean; visited: string[] }>(`/attempts/${encodeURIComponent(attemptId)}/events`, { kind: "visit", target }),
   lesson: (lessonId: string) => request<Lesson>(`/content/${encodeURIComponent(lessonId)}`, undefined, 75000),
+  // One endpoint for every input method (typed, Wispr desktop, browser speech, Wispr API). Long enough for an optional AI answer.
+  conversation: (body: ConversationRequest) => request<ConversationResponse>("/conversation/message", { method: "POST", body: JSON.stringify(body) }, 22000),
 };

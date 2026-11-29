@@ -154,6 +154,108 @@
           "bytes": 1031253
         }
       }
+    },
+    "dry_ground_01": {
+      "role": "Mohenjo-daro and Dholavira street and plain earth",
+      "page": "https://polyhaven.com/a/dry_ground_01",
+      "resolution": "1k",
+      "maps": {
+        "diffuse": {
+          "file": "textures/dry_ground_01/diffuse.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/dry_ground_01/dry_ground_01_diff_1k.jpg",
+          "bytes": 604799
+        },
+        "normal": {
+          "file": "textures/dry_ground_01/normal.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/dry_ground_01/dry_ground_01_nor_gl_1k.jpg",
+          "bytes": 243523
+        }
+      }
+    },
+    "wood_table_001": {
+      "role": "Science lab worktops and stools",
+      "page": "https://polyhaven.com/a/wood_table_001",
+      "resolution": "1k",
+      "maps": {
+        "diffuse": {
+          "file": "textures/wood_table_001/diffuse.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/wood_table_001/wood_table_001_diff_1k.jpg",
+          "bytes": 215573
+        },
+        "normal": {
+          "file": "textures/wood_table_001/normal.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/wood_table_001/wood_table_001_nor_gl_1k.jpg",
+          "bytes": 51927
+        }
+      }
+    },
+    "white_plaster_02": {
+      "role": "Science lab walls",
+      "page": "https://polyhaven.com/a/white_plaster_02",
+      "resolution": "1k",
+      "maps": {
+        "diffuse": {
+          "file": "textures/white_plaster_02/diffuse.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/white_plaster_02/white_plaster_02_diff_1k.jpg",
+          "bytes": 527219
+        },
+        "normal": {
+          "file": "textures/white_plaster_02/normal.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/white_plaster_02/white_plaster_02_nor_gl_1k.jpg",
+          "bytes": 652310
+        }
+      }
+    },
+    "floor_tiles_06": {
+      "role": "Science lab floor",
+      "page": "https://polyhaven.com/a/floor_tiles_06",
+      "resolution": "1k",
+      "maps": {
+        "diffuse": {
+          "file": "textures/floor_tiles_06/diffuse.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/floor_tiles_06/floor_tiles_06_diff_1k.jpg",
+          "bytes": 356257
+        },
+        "normal": {
+          "file": "textures/floor_tiles_06/normal.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/floor_tiles_06/floor_tiles_06_nor_gl_1k.jpg",
+          "bytes": 121299
+        }
+      }
+    },
+    "rocky_terrain_02": {
+      "role": "Geography field trips: slopes, rock and high ground",
+      "page": "https://polyhaven.com/a/rocky_terrain_02",
+      "resolution": "1k",
+      "maps": {
+        "diffuse": {
+          "file": "textures/rocky_terrain_02/diffuse.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rocky_terrain_02/rocky_terrain_02_diff_1k.jpg",
+          "bytes": 843188
+        },
+        "normal": {
+          "file": "textures/rocky_terrain_02/normal.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rocky_terrain_02/rocky_terrain_02_nor_gl_1k.jpg",
+          "bytes": 993692
+        }
+      }
+    },
+    "aerial_grass_rock": {
+      "role": "Geography field trips: plains and forested slopes; Sanchi hilltop",
+      "page": "https://polyhaven.com/a/aerial_grass_rock",
+      "resolution": "1k",
+      "maps": {
+        "diffuse": {
+          "file": "textures/aerial_grass_rock/diffuse.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/aerial_grass_rock/aerial_grass_rock_diff_1k.jpg",
+          "bytes": 666655
+        },
+        "normal": {
+          "file": "textures/aerial_grass_rock/normal.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/aerial_grass_rock/aerial_grass_rock_nor_gl_1k.jpg",
+          "bytes": 904956
+        }
+      }
     }
   },
   "hdri": {
