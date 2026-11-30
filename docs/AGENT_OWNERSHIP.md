@@ -2,6 +2,8 @@
 
 Lead: the main session (architecture, contracts, integration, all shared files). Each writing agent has its own Git worktree and branch from `feature/voice-first`. GPT-6 models named in the brief are not available in this tool, so every agent runs on the session's model.
 
+All five branches are merged into `feature/voice-first`. The only conflict was the two identical copies of `homePanel.ts`. Agent 6 changed nothing and reported 25 defects.
+
 | Agent | Branch | May edit |
 |---|---|---|
 | 1 Backend conversation and languages | `agent/backend` | `backend/app/services/intent_service.py`, `conversation_service.py` (not the frozen models or `validate_action`), `services/language_service.py` (new), `services/providers/*`, topic and waypoint aliases in `content/catalog.py` (not `CONTROLS`), `backend/app/tests/test_conversation.py`, new `test_languages.py`, `backend/app/tests/corpus/` |

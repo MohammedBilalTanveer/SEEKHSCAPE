@@ -17,7 +17,7 @@ Legend: ✅ verified by the build agent · ⬜ needs the developer (account acce
 - ✅ Asset licences recorded (`ASSET_CREDITS.md`: original Blender GLBs, CC0 Poly Haven textures and HDRI, public-domain Natural Earth, Terrain Tiles with attribution)
 - ✅ README has exact startup instructions
 - ✅ Clean local clone without `.env`: healthy, 39 browser tests passed (port 3200, 30 November 2026)
-- ⬜ **Organiser's exact problem statement** pasted into `docs/evaluation/PROBLEM_ALIGNMENT_EVIDENCE.md`
+- ✅ Problem statement: none is common to all teams (owner, from the organiser's FAQ); theme Education
 - ⬜ API keys that were pasted into chats replaced, and spending limits set
 - ⬜ Clean-clone test from the **GitHub URL** after pushing (`git clone … && docker compose up --build`)
 

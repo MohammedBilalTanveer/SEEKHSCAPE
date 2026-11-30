@@ -24,4 +24,3 @@ Status is always text plus a dot, never colour alone. Keys typed into a text box
 - Very small labels (10 to 11 px) remain in places.
 - Mouse capture can surprise keyboard users; "Explore without capturing the mouse" avoids it.
 - Hindi captions are not marked with `lang="hi"`.
-- Two advisory texts (`aria-live` status and caption) can both be read when Chirag answers.

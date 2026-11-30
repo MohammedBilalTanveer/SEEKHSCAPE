@@ -4,7 +4,7 @@ One dock and one conversation for the whole site. How a sentence becomes a reply
 
 ## States
 
-`idle → listening → reviewing → thinking → idle`, with `error` from any of them. The words are kept on error and on Cancel. Shown as: Ready, Listening, Transcribing, Review then send, Chirag is thinking, Chirag is speaking, Something went wrong.
+One machine (`voiceMachine.ts`): idle, requesting_permission, listening, transcribing, reviewing, understanding, navigating, guiding, executing, awaiting_confirmation, thinking, speaking, quiz, paused, error. Illegal transitions are refused. The words are kept on error and on Cancel.
 
 ## Input
 
@@ -15,7 +15,11 @@ One dock and one conversation for the whole site. How a sentence becomes a reply
 | Wispr Flow desktop app | the user's own app | Text insertion AUTOMATED TESTED; the app itself NOT VERIFIED. The site cannot detect or control it |
 | Direct Wispr API | an approved organisation key | MOCKED ONLY; off by default |
 
-Recording starts only on a click. It stops on Stop, error, 60 seconds, a hidden page, or leaving. The student reviews the text before sending.
+Recording starts only on a click or key press. A turn ends after 1.1 seconds of silence and is sent without Send. It goes to editable review instead when the recogniser is unsure (below 0.55), the words are not final, they were added to a typed draft, or the page was hidden. Typed text keeps Send. It also stops on Stop, error, 60 seconds or leaving.
+
+**Hands-free** is off on every page load. When the student turns it on, a Stop control stays visible; it ends on Escape, a hidden page, an error or two silent turns, and never listens while Chirag speaks.
+
+Each turn has an id: repeats are ignored, and a reply to an older turn or another world is dropped.
 
 ## Output
 
@@ -25,13 +29,6 @@ Chirag and the flying guide are one identity. The guide flies to the next stop a
 
 ## Languages
 
-| Language | Understanding | Replies | Status |
-|---|---|---|---|
-| English | yes | yes | AUTOMATED TESTED |
-| Hinglish | common phrases | English | AUTOMATED TESTED for listed phrases |
-| Hindi | catalogue names and common phrases; more with OpenAI | Short lines are draft translations. Lesson facts stay English unless OpenAI is on | PARTIAL, beta, no native review |
-| Kannada | dictation language only | English | PARTIAL, beta |
-
-The selected language decides replies. It is never switched silently. If the device has no Hindi voice, captions are shown and the dock says so.
+English, Hindi, Hinglish, Kannada, Tamil, Telugu, or Auto (replies in the script of the words just used). Status of every layer: [`MULTILINGUAL_TEST_MATRIX.md`](MULTILINGUAL_TEST_MATRIX.md). The choice is never switched silently. Text is never read by a voice of another script; captions are shown instead.
 
 Permission problems and other errors: [`OPERATIONS_AND_TROUBLESHOOTING.md`](OPERATIONS_AND_TROUBLESHOOTING.md). Manual checklist: [`TESTING_STRATEGY.md`](TESTING_STRATEGY.md).

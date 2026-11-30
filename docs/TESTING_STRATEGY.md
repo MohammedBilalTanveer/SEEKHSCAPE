@@ -6,6 +6,8 @@
 | Backend lint | Ruff | `ruff check app` (in the backend folder) |
 | Backend unit and integration | pytest | `python -m pytest -q` (in the backend folder, after `pip install -r requirements-dev.txt`) |
 | Browser journeys | Playwright | `npm --prefix frontend run e2e -- e2e/journeys.spec.ts` |
+| Voice journeys (fake recogniser) | Playwright | `npm --prefix frontend run e2e -- e2e/voice.spec.ts` |
+| Languages | pytest | `python -m pytest app/tests/test_languages.py -q -s -k summary` (in the backend folder) |
 | Accessibility | Playwright and axe | `npm --prefix frontend run e2e -- e2e/accessibility.spec.ts` |
 | Performance | Playwright | `npm --prefix frontend run e2e -- e2e/performance.spec.ts` |
 | Secrets | `tools/quality/secret_scan.py` | `python tools/quality/secret_scan.py` |
@@ -24,6 +26,8 @@ CI (`.github/workflows/ci.yml`) runs everything except the performance tests, wi
 ## Coverage
 
 Backend 96% of statements. Frontend 28% of lines, 78% of branches in executed files: 3D scenes cannot run in jsdom, so they count as zero there and are exercised by the browser tests instead. No threshold is set. Least covered: scene components, `ExplorationCanvas`, `wisprApiClient`.
+
+Voice and language checks by a person: [`evaluation/REAL_DEVICE_VOICE_TESTS.md`](evaluation/REAL_DEVICE_VOICE_TESTS.md).
 
 ## Manual checklist (Windows, Chrome or Edge)
 

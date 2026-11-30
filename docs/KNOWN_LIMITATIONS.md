@@ -2,7 +2,7 @@
 
 **Not verified on real equipment:** microphone, audible speech, Wispr desktop app, Wispr API, phones and tablets, screen readers, mouse capture in a normal browser, third-person view, slow laptops, port 3000 on this computer.
 
-**Voice and language:** browser speech depends on the browser and may send audio to its vendor. Hindi is a beta with draft lines; Kannada is dictation only. The rules and rubrics match words, so they can miss a correct idea said unusually. OpenAI sometimes offers a loosely related place.
+**Voice and language:** browser speech depends on the browser and may send audio to its vendor. Hindi, Hinglish, Kannada, Tamil and Telugu are betas whose wording no native speaker has checked, with lesson facts in English. On sentences the rules had not seen, 36 of 48 were understood. Without a server only English and Hinglish work. The rules and rubrics match words, so they can miss a correct idea said unusually. OpenAI sometimes offers a loosely related place.
 
 **Science:** the electricity bench checks paths, not volts. The workshop uses ideal wires, fixed-resistance bulbs and a simple LED. The pendulum has no friction. The particle chamber is a teaching model. Breadboard, optics and magnetism do not exist.
 
@@ -16,4 +16,6 @@
 
 **Engineering:** see the limits in [`SECURITY.md`](SECURITY.md), [`PERFORMANCE.md`](PERFORMANCE.md) and [`ACCESSIBILITY.md`](ACCESSIBILITY.md).
 
-**Evaluation:** the organiser's exact problem statement is missing, and the demo video has not been recorded.
+**Quizzes:** English only, checked against lesson facts but not by a teacher; running quizzes end when the server restarts; the electricity questions use the workshop lesson.
+
+**Evaluation:** the demo video has not been recorded.

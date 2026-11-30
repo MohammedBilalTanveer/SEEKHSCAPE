@@ -2,9 +2,9 @@
 
 **Speak. Explore. Understand.**
 
-SEEKHSCAPE is a voice-first 3D learning website for Classes 6 to 10. A student says what they want to learn ("take me inside the Great Pyramid", "why did they build covered drains?"). **Chirag**, the guide, answers or opens the right world, leads them through it, asks about what is in front of them and checks their spoken or typed explanation.
+SEEKHSCAPE is a voice-first 3D learning website for Classes 6 to 10. A student opens the page, Chirag greets them, and they say what they want to learn ("take me inside the Great Pyramid", "why did they build covered drains?"). **Chirag**, the guide, answers or opens the right world, leads them through it, asks about what is in front of them and checks their spoken or typed explanation.
 
-Science, history and geography: 14 walkable places, 29 missions. It runs with one Docker command, without keys or accounts.
+Science, history and geography: 14 walkable places, 29 missions, 40 voice controls, 120 multiple-choice questions. Six conversation languages (five are betas). It runs with one Docker command, without keys or accounts.
 
 ![SEEKHSCAPE science lab: a working circuit on the bench](docs/screenshots/immersive-lab-circuit.jpg)
 
@@ -18,7 +18,7 @@ Many students learn circuits by memorising diagrams. They rarely get to wire som
 
 The same is true of places: few classes can visit Mohenjo-daro or follow a river from glacier to delta. SEEKHSCAPE gives them somewhere to go, something to do, and someone to explain it to:
 
-1. **Ask** by voice or typing. Chirag answers, or opens the world and starts a tour.
+1. **Ask** by voice or typing. Chirag answers, or opens the world and starts the tour at once, with no further clicks.
 2. **Explore or experiment**: wire a circuit, lift a drain cover, climb the Grand Gallery, read a rain gauge. Results come from deterministic code, never from AI.
 3. **Explain** what you found, aloud or in writing.
 4. **Get feedback**: Chirag names what was right, corrects misconceptions and asks a follow-up.
@@ -148,8 +148,8 @@ Verified on 30 November 2026. Full results: [`docs/evaluation/FINAL_TEST_EVIDENC
 
 | Command | Result |
 |---|---|
-| `npm --prefix frontend run check` | ESLint clean, strict types, 144 tests passed, production build |
-| `ruff check app` and `python -m pytest -q` (backend folder, after `pip install -r requirements-dev.txt`) | clean, 218 tests passed |
+| `npm --prefix frontend run check` | ESLint clean, strict types, 416 tests passed, production build |
+| `ruff check app` and `python -m pytest -q` (backend folder, after `pip install -r requirements-dev.txt`) | clean, 1,420 tests passed |
 | `npm --prefix frontend run e2e` (needs the running site) | 39 browser tests passed: 16 journeys, 15 accessibility (axe, keyboard), 8 performance |
 | `python tools/quality/secret_scan.py` | clean |
 | `docker compose up --build` from a clean clone with no `.env` | healthy (port 3200 here); all browser tests passed; no AI service called |
@@ -194,7 +194,7 @@ The walkable worlds use original Blender models (Draco GLBs built by the scripts
 ## Limitations and roadmap
 
 - The worlds are reconstructions and simplified models; each states its scale and what is inferred. The Nile scene, globe and Circuit Workshop bench are not walkable. No ambient audio, KTX2 textures or rigged avatar yet.
-- Not tested on real equipment: microphone, audible speech, Wispr, phones, screen readers. Hindi replies are a beta, Kannada is dictation only. Full list: [`docs/KNOWN_LIMITATIONS.md`](docs/KNOWN_LIMITATIONS.md).
+- Not tested on real equipment: microphone, audible speech, Wispr, phones, screen readers. Hindi, Hinglish, Kannada, Tamil and Telugu are betas that no native speaker has reviewed, with lesson facts in English. Full list: [`docs/KNOWN_LIMITATIONS.md`](docs/KNOWN_LIMITATIONS.md).
 - Facts marked "search snippet" in `DATA_SOURCES.md` need a human check before classroom use.
 
 
@@ -206,4 +206,4 @@ The walkable worlds use original Blender models (Draco GLBs built by the scripts
 - Progress is anonymous and per device. There are no accounts or teacher view, by design for this round.
 
 **Roadmap**
-Reviewed Hindi and Kannada; login, teacher view and progress across devices; optics, magnetism and a breadboard; more places; lighter textures for phones; a small classroom pilot with teacher feedback. None of these exists yet.
+Reviewed wording and lessons in five Indian languages; login, teacher view and progress across devices; optics, magnetism and a breadboard; more places; lighter textures for phones; a small classroom pilot with teacher feedback. None of these exists yet.

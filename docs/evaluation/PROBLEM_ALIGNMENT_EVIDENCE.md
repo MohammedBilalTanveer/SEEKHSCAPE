@@ -24,7 +24,7 @@ The first column is the quality gate's wording.
 
 | Requirement | Feature | What the learner says or hears | Evidence | Status |
 |---|---|---|---|---|
-| Starts naturally with voice | Talk to Chirag on every page | "I want to learn about Mohenjo-daro" | Journey 4 | PARTIAL: verified by typing; a real microphone is not |
+| Starts naturally with voice | Chirag greets; one sentence opens the world and starts the tour | "I want to learn about Mohenjo-daro" | V1, V2 | AUTOMATED TESTED with a fake recogniser; a real microphone is not |
 | Voice leads to the right place | Intents and catalogue | "Take me inside the Great Pyramid" | `test_conversation.py` | AUTOMATED TESTED |
 | A question does not force navigation | Answer first, then an offer | "What is photosynthesis?" | Journey 3 | PASS |
 | Knows what is in front of the student | 54 object questions, selected object sent | "What does this drain do?" | `SharedVoiceDock.test.tsx`, `test_worlds.py` | AUTOMATED TESTED |
@@ -33,7 +33,7 @@ The first column is the quality gate's wording.
 | Explanations are marked and followed up | Tutors | an explanation, then a question back | Journey 2 | PASS |
 | Captions | Dock and history | | Accessibility tests | PASS |
 | Guide is part of the journey | Flying Chirag, nine tours | stop narration | `tours.test.ts`, `tourRunner.test.tsx` | AUTOMATED TESTED |
-| Multilingual learners | See VOICE_AND_LANGUAGE | Hinglish, Hindi | Rules tested; OpenAI Hindi called for real | PARTIAL, beta |
+| Multilingual learners | Six languages | The same request in each | V3, corpus of 270 sentences | PARTIAL, beta, no native review |
 | Useful without voice or AI | Fallbacks | | Journeys 7, 8, 12, no-key Docker | PASS |
 | Three-minute demo of the real product | Script ready | | [`DEMO_EVIDENCE.md`](DEMO_EVIDENCE.md) | **NOT DONE** |
 

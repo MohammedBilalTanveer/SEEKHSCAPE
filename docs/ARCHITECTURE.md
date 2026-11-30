@@ -71,7 +71,7 @@ Rules:
 - A mission explanation becomes `SUBMIT_MISSION_ANSWER` and goes to that world's own tutor, so grading never depends on the conversation layer.
 - The model never chooses routes, never runs code and never decides a simulation result. Unknown topic, waypoint or control IDs, or values out of bounds, are dropped.
 - The site never claims to detect or control the Wispr desktop app or its shortcut.
-- Hindi replies are beta (draft lines; lesson facts stay in English unless OpenAI is on). Kannada is dictation only.
+- Six conversation languages; status per layer in `MULTILINGUAL_TEST_MATRIX.md`. World handlers: `features/worldActions`. Quiz: `features/quiz`, `quiz_service.py`. Frozen contracts: `contracts/VOICE_CONTRACTS.md`.
 
 ## Guided tours and the flying companion
 
@@ -79,7 +79,7 @@ Rules:
 |---|---|
 | Tour data (stops = real waypoints, narration = lesson fact IDs) | `frontend/src/features/tours/tourCatalog.ts` |
 | Tour state machine (requested → introducing → guiding → explaining → waiting, pause, free explore, completed) | `features/tours/tourStore.ts` |
-| Runner (start after Start is pressed, real arrival test, stop narration, tour bar) | `components/exploration/TourRunner.tsx` |
+| Runner (starts as soon as the world opens when the student asked for it, real arrival test, opt-in automatic tour, stop narration, tour bar) | `components/exploration/TourRunner.tsx` |
 | Flying Chirag (follow, lead, explain/point, state light, collision pull-back, hide toggle) | `components/exploration/ChiragFlyer.tsx` |
 
 Guiding never moves the player. Only "take me to …" teleports, and that is labelled as a jump and does not count as a visit.
