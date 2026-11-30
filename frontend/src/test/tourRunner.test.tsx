@@ -25,11 +25,13 @@ beforeEach(() => {
 afterEach(() => vi.useRealTimers());
 
 describe("tour runner", () => {
-  it("waits for Start, introduces, guides to the first stop and explains it only on real arrival", () => {
+  it("starts without a second click on Start, introduces, guides to the first stop and explains it only on real arrival", () => {
     useTour.getState().request("mohenjo_daro_intro");
     render(<TourRunner def={MOHENJO} />);
-    expect(useTour.getState().status).toBe("loading_world"); // the learner has not pressed Start yet
-    act(() => useExploration.setState({ mode: "explore" }));
+    expect(useTour.getState().status).toBe("loading_world");
+    act(() => vi.advanceTimersByTime(100));
+    expect(useExploration.getState().mode).toBe("explore");
+    expect(playerLive.z).toBe(46); // nobody moved the player
     expect(useTour.getState().status).toBe("introducing");
     expect(lastLine()).toMatch(/^Welcome to Mohenjo-daro/);
     act(() => vi.advanceTimersByTime(1600));
@@ -51,6 +53,27 @@ describe("tour runner", () => {
     render(<TourRunner def={MOHENJO} />);
     act(() => vi.advanceTimersByTime(1600));
     expect(useTour.getState().target).toMatchObject({ waypointId: "bath" });
+  });
+
+  it("keeps the Start card when no tour was asked for", () => {
+    render(<TourRunner def={MOHENJO} />);
+    act(() => vi.advanceTimersByTime(3000));
+    expect(useExploration.getState().mode).toBe("intro");
+  });
+
+  it("the automatic tour is off by default, jumps with a label, and walking stops it", () => {
+    useTour.getState().request("mohenjo_daro_intro");
+    const { getByRole } = render(<TourRunner def={MOHENJO} />);
+    act(() => vi.advanceTimersByTime(100));
+    act(() => vi.advanceTimersByTime(1600));
+    act(() => vi.advanceTimersByTime(20000));
+    expect(useTour.getState().jumped).toBe(false);
+    act(() => getByRole("button", { name: "Auto" }).click());
+    act(() => vi.advanceTimersByTime(4100));
+    expect(useTour.getState().jumped).toBe(true);
+    expect(useExploration.getState().notice).toMatch(/^Automatic tour: jumped to/);
+    act(() => void window.dispatchEvent(new KeyboardEvent("keydown", { code: "KeyW" })));
+    expect(getByRole("button", { name: "Auto" }).getAttribute("aria-pressed")).toBe("false");
   });
 
   it("ignores a tour that belongs to another world", () => {

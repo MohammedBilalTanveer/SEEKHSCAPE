@@ -8,6 +8,7 @@ import { useEffect, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { pageTitle } from "../../config/brand";
 import { useExploration } from "../../features/exploration/explorationStore";
+import { isTourActive, useTour } from "../../features/tours/tourStore";
 import { useVoice } from "../../features/voice/voiceSession";
 
 export interface MissionTab {
@@ -57,7 +58,8 @@ export function WorldShell({ world, title, kicker, backTo, missions, activeMissi
   }, [openRail]);
   // New feedback from Chirag: it is spoken and captioned in the voice dock; the mission drawer shows the outcome.
   useEffect(() => {
-    if (companionSignal) setRailOpen(true);
+    // During a tour the 3D view stays clear: the same feedback is spoken and captioned.
+    if (companionSignal && !isTourActive(useTour.getState().status)) setRailOpen(true);
   }, [companionSignal]);
   const idx = missions?.findIndex((m) => m.id === activeMission) ?? -1;
 

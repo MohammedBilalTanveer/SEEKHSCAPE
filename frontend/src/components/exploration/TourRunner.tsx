@@ -1,5 +1,5 @@
 /**
- * Runs guided tours inside a walkable world: starts a requested tour once the learner has entered the world,
+ * Runs guided tours inside a walkable world: starts a requested tour as soon as its world is open (no extra click),
  * guides to each stop, explains it with reviewed lesson facts when the learner actually arrives, and waits for
  * "continue". Also handles one-off "guide me to ..." targets. Shows a compact tour bar with Pause / Next / Back /
  * Free explore / End, so the learner can always take control back.
@@ -14,7 +14,7 @@ import { playerLive, useExploration } from "../../features/exploration/explorati
 import type { WorldDef } from "../../features/exploration/types";
 import { isFieldTour, tourById, type GuidedTour } from "../../features/tours/tourCatalog";
 import { isTourActive, useTour } from "../../features/tours/tourStore";
-import { chiragSays } from "../../features/voice/voiceSession";
+import { chiragSays, useVoice } from "../../features/voice/voiceSession";
 
 type FactMap = Record<string, string>;
 const OFFLINE = (offline as unknown as { lessons: Record<string, { facts: { id: string; text: string }[] }> }).lessons;
@@ -53,7 +53,21 @@ export function TourRunner({ def }: { def: WorldDef }) {
   const worldKey = registry.world.conversationWorld ?? def.id;
   const stop = t.tour ? t.tour.stops[t.index] : null;
 
-  // 1. Start a requested tour when its world is on screen and the learner has pressed Start.
+  // 1a. The learner asked for this tour, so the world opens without a second click on Start. Nothing moves the player and
+  // the mouse is not captured (browsers allow that only from a click). Opening the page by its address keeps the Start card.
+  const requestedHere = Boolean(t.requested && tourById(t.requested.tourId)?.worldId === worldKey);
+  useEffect(() => {
+    if (!requestedHere || mode === "explore") return;
+    // after the page's own enterWorld effect, which always shows the card first
+    const timer = setTimeout(() => {
+      if (!useTour.getState().requested) return;
+      useExploration.getState().setMode("explore");
+      useExploration.getState().openPanel("none");
+    }, 60);
+    return () => clearTimeout(timer);
+  }, [requestedHere, mode]);
+
+  // 1. Start a requested tour when its world is on screen and the learner is in it.
   useEffect(() => {
     const req = t.requested;
     if (!req || mode !== "explore") return;
@@ -128,6 +142,40 @@ export function TourRunner({ def }: { def: WorldDef }) {
     }
   }, [t.status, t.tour]);
 
+  // 6. Opt-in automatic tour: waits for Chirag to finish, then goes on, with a labelled jump to each stop. Walking,
+  // pausing or talking stops it. It is off until the learner turns it on, and off again for the next tour.
+  const [auto, setAuto] = useState(false);
+  useEffect(() => setAuto(false), [t.tour]);
+  const turns = useVoice((s) => s.turns.filter((x) => x.who === "you").length);
+  useEffect(() => setAuto(false), [turns]);
+  useEffect(() => {
+    if (!auto) return;
+    const stop = (e: KeyboardEvent) => ["KeyW", "KeyA", "KeyS", "KeyD", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(e.code) && setAuto(false);
+    window.addEventListener("keydown", stop);
+    return () => window.removeEventListener("keydown", stop);
+  }, [auto]);
+  useEffect(() => {
+    if (!auto || !t.tour || mode !== "explore") return;
+    let waited = 0;
+    const id = setInterval(() => {
+      if (window.speechSynthesis?.speaking || document.hidden) return;
+      waited += 1;
+      const s = useTour.getState();
+      if (s.status === "guiding_to_stop" && s.target && waited >= 4) {
+        const wp = def.waypoints.find((w) => w.id === s.target!.waypointId);
+        if (!wp) return setAuto(false);
+        useExploration.getState().goTo(wp.pos, wp.yaw, wp.pitch ?? 0);
+        useExploration.getState().say(`Automatic tour: jumped to ${wp.label}`);
+        useTour.setState({ jumped: true });
+        waited = 0;
+      } else if (s.status === "waiting_for_answer" && waited >= 8) {
+        s.next();
+        waited = 0;
+      } else if (s.status === "paused" || s.status === "free_explore" || s.status === "completed") setAuto(false);
+    }, 1000);
+    return () => clearInterval(id);
+  }, [auto, t.tour, t.index, t.status, mode, def]);
+
   if (!t.tour || !["guiding_to_stop", "explaining_stop", "waiting_for_answer", "paused", "free_explore", "introducing"].includes(t.status)) return null;
   const paused = t.status === "paused" || t.status === "free_explore";
   return (
@@ -146,6 +194,11 @@ export function TourRunner({ def }: { def: WorldDef }) {
       <button className="tool-btn h-7 w-7" onClick={t.next} aria-label="Next stop">
         <ChevronRight size={15} aria-hidden />
       </button>
+      {!paused && (
+        <button className={`rounded-full px-2 py-1 hover:bg-white/10 ${auto ? "bg-world" : ""}`} onClick={() => setAuto(!auto)} aria-pressed={auto} title="Chirag moves you from stop to stop. Walk or pause to stop it.">
+          Auto
+        </button>
+      )}
       {t.status !== "free_explore" && (
         <button className="rounded-full px-2 py-1 hover:bg-white/10" onClick={t.freeExplore}>
           Free explore
