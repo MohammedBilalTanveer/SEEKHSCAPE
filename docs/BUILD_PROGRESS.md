@@ -446,3 +446,5 @@ Specification: the owner's final master improvement specification. Audit: [`IMPL
 | Tests | 1,420 backend, 416 frontend, 55 browser, all passing on a clean clone without keys; all GitHub jobs passed and 12 voice tests passed on the live site for `c4c9f09` | |
 
 Not built: auto-read ammeter, TOPIC_QUIZ, VOICE_CHALLENGE, offline understanding in Hindi script, Kannada, Tamil and Telugu. Per-question difficulty and misconception links.
+
+Pitch deck rebuilt (8 slides, text selectable) from `docs/pitch/pitch_deck.html`, with five new screenshots of the running site (`voice-*.jpg`, requests typed).

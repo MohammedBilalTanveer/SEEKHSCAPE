@@ -36,31 +36,41 @@
   .loop { display: flex; gap: 10px; align-items: stretch; margin: 6px 0 22px; }
   .step { flex: 1; background: #1d4ed8; color: #fff; border-radius: 12px; padding: 14px; font-size: 16px; font-weight: 600; text-align: center; }
   .step small { display: block; font-weight: 400; font-size: 13px; color: #dbeafe; margin-top: 4px; }
+  .shot { width: 100%; border-radius: 12px; border: 1px solid #cbd5e1; display: block; }
+  .cap { font-size: 13px; color: #475569; margin: 6px 0 0; }
+  .say { border-left: 4px solid #2563eb; padding: 2px 0 2px 14px; margin: 0 0 12px; font-size: 17px; line-height: 1.4; }
+  .say strong { color: #1e3a8a; }
 </style>
 </head>
 <body>
 
 <!-- 1 -->
 <section class="slide title">
-  <p class="kicker">Hackathon prototype · 2026</p>
-  <h1>SEEKHSCAPE</h1>
-  <p style="font-size:30px;font-weight:600;margin:6px 0 28px;color:#fcd34d">Speak. Explore. Understand.</p>
-  <p style="font-size:24px;max-width:960px">A voice-first, interactive 3D science laboratory. Students build experiments, explain their thinking out loud, and get guided feedback from an AI lab companion.</p>
-  <p style="font-size:20px;max-width:960px;margin-top:26px">The main demo is the <strong>Electricity Lab</strong> (Classes 8–10, three missions). It now also includes a Circuit Workshop, an Indus Valley city, Ancient Egypt with a walk inside the Great Pyramid, and a 3D Earth explorer.</p>
-  <div class="footer" style="color:#94a3b8"><span>Runs with one command: docker compose up --build → http://localhost:3000 (no API keys needed)</span><span>1 / 7</span></div>
+  <div style="display:grid;grid-template-columns:1fr 560px;gap:44px;align-items:center;height:560px">
+    <div>
+      <p class="kicker">Hackathon prototype · Education · 2026</p>
+      <h1>SEEKHSCAPE</h1>
+      <p style="font-size:28px;font-weight:600;margin:6px 0 24px;color:#fcd34d">Speak. Explore. Understand.</p>
+      <p style="font-size:22px"><strong>Tell Chirag what you want to learn. Step into the experience.</strong></p>
+      <p>A voice-first 3D learning website for Classes 6 to 10. One sentence opens a laboratory, a lost city or a river valley. Chirag guides the student, operates experiments on request, and asks them to explain what they found.</p>
+      <p style="margin-top:22px">Live: seekhscape.vercel.app<br>Code: github.com/MohammedBilalTanveer/SEEKHSCAPE</p>
+    </div>
+    <div><img class="shot" src="../screenshots/voice-home.jpg" alt="SEEKHSCAPE home page: Chirag greets the student and asks what they would like to learn"></div>
+  </div>
+  <div class="footer" style="color:#94a3b8"><span>Runs with one command, no API keys needed: docker compose up --build → http://localhost:3000</span><span>1 / 8</span></div>
 </section>
 
 <!-- 2 -->
 <section class="slide"><div class="accent"></div>
   <p class="kicker">Problem</p>
-  <h2>Students memorise circuit diagrams but rarely get to experiment</h2>
+  <h2>Students memorise diagrams and dates, and rarely get to try, visit and explain</h2>
   <div class="grid2">
     <div>
       <ul>
-        <li><strong>Who has this problem:</strong> school students learning abstract science (here, electric circuits), and teachers who want more hands-on practice for their classes.</li>
-        <li>Reading a diagram does not train <strong>prediction, manipulation and explanation</strong>. Students do not get to wire a circuit, see it fail, find the fault and explain why.</li>
+        <li><strong>Who has this problem:</strong> students in Classes 6 to 10, and teachers without a laboratory or the means to take a class to a site.</li>
+        <li>Reading a diagram does not train <strong>prediction, manipulation and explanation</strong>. Wiring a circuit, seeing it fail and finding the fault does. So does walking through a place and asking why it was built that way.</li>
         <li>Practical time is limited by equipment, class time, supervision, cost and safety.</li>
-        <li>Misconceptions such as "the bulb uses up the current" or "one wire is enough" go unnoticed without one-to-one feedback.</li>
+        <li>Reading and typing in English is a barrier for students who think in another language or a mix, and who can explain more easily aloud.</li>
       </ul>
     </div>
     <div class="card">
@@ -71,155 +81,166 @@
       <p class="muted" style="font-size:13px;margin-top:10px">Having a lab does not guarantee enough practice time per student. We do not claim every student lacks lab access.</p>
     </div>
   </div>
-  <div class="footer"><span>Source: Report on UDISE+ 2025-26 (existing structure), Ministry of Education, Govt. of India, 2026, Table 7.23 p.152.</span><span>2 / 7</span></div>
+  <div class="footer"><span>Source: Report on UDISE+ 2025-26 (existing structure), Ministry of Education, Govt. of India, 2026, Table 7.23 p.152.</span><span>2 / 8</span></div>
 </section>
 
 <!-- 3 -->
 <section class="slide"><div class="accent"></div>
-  <p class="kicker">Solution and working prototype</p>
-  <h2>A mission loop: experiment, observe, explain, improve</h2>
+  <p class="kicker">Solution</p>
+  <h2>One spoken sentence takes the student all the way</h2>
   <div class="loop">
-    <div class="step">1. Mission<small>"Light It Up"</small></div>
-    <div class="step">2. Build in 3D<small>battery, switch, bulb, wires</small></div>
-    <div class="step">3. Observe<small>bulb lights only if the circuit is truly complete</small></div>
-    <div class="step">4. Explain by voice<small>Wispr Flow dictation, or typing</small></div>
-    <div class="step">5. Feedback<small>Chirag spots misconceptions</small></div>
+    <div class="step">1. Ask<small>"I want to learn about Mohenjo-daro"</small></div>
+    <div class="step">2. Arrive<small>the world opens and its tour starts, no more clicks</small></div>
+    <div class="step">3. Do<small>walk, inspect, wire a circuit, by voice or hand</small></div>
+    <div class="step">4. Explain<small>aloud or typed, in your own words</small></div>
+    <div class="step">5. Improve<small>feedback, a follow-up, a quick check</small></div>
   </div>
   <div class="grid2">
+    <div><img class="shot" style="max-height:340px;object-fit:cover" src="../screenshots/voice-tour-sanchi.jpg" alt="Sanchi: the guided tour has started and Chirag is explaining the southern approach"><p class="cap">After "take me to Sanchi" on the home page: the tour is already running.</p></div>
     <div class="card">
-      <h3><span class="tag now">Works today</span></h3>
+      <h3><span class="tag now">Works today</span> 14 walkable places, 29 missions</h3>
       <ul>
-        <li>3D electricity lab (React Three Fiber): click terminals to wire, animated knife switch, glowing bulb, current-flow animation</li>
-        <li><strong>Deterministic circuit engine</strong> (no AI): open circuit, short circuit, switch open, switch in series; unit-tested and re-checked on the server</li>
-        <li>3 missions with step guidance, hints, reset and a completion screen</li>
-        <li>Rules tutor that works offline and detects 4 common misconceptions; optional Gemini with schema validation and fallback</li>
-        <li>Keyboard and SVG-diagram controls; works without WebGL; anonymous progress in SQLite</li>
-      </ul>
-    </div>
-    <div class="card">
-      <h3><span class="tag next">Roadmap (not built yet)</span></h3>
-      <ul>
-        <li>Blender-authored GLB lab and components (the procedural scene is designed to be swapped out)</li>
-        <li>Breadboard and multimeter; physics, chemistry and biology stations; terrain/elevation view</li>
-        <li>Tutor replies in Hindi and Kannada</li>
-        <li>Missions written by teachers</li>
-        <li>Direct Wispr API microphone mode is coded but waits for API approval</li>
+        <li><strong>Science:</strong> laboratory (circuits, pendulum, particles, plant cell) and a Circuit Workshop</li>
+        <li><strong>Indian history:</strong> Mohenjo-daro, Dholavira, Sanchi</li>
+        <li><strong>Ancient Egypt:</strong> Giza Plateau, inside the Great Pyramid, the Nile's seasons</li>
+        <li><strong>Geography:</strong> globe, terrain profiles, eight landscapes from real elevation data</li>
+        <li>Nine guided tours led by a flying Chirag. Chirag never moves the student without saying so.</li>
       </ul>
     </div>
   </div>
-  <div class="footer"><span>AI never decides whether the circuit works. It only gives tutoring and feedback on explanations.</span><span>3 / 7</span></div>
-</section>
-
-
-<!-- 4 (new) -->
-<section class="slide"><div class="accent"></div>
-  <p class="kicker">Beyond the lab: built and tested</p>
-  <h2>One voice-first loop, several learning worlds</h2>
-  <div class="grid2">
-    <div class="card">
-      <h3><span class="tag now">Works today</span></h3>
-      <ul>
-        <li><strong>Circuit Workshop:</strong> LED polarity, series vs parallel, Ohm's law with an ammeter and voltmeter, a rheostat dimmer and a short-circuit hunt with a fuse. A deterministic solver decides the results and the server re-checks them.</li>
-        <li><strong>Indus Valley:</strong> an evidence-labelled Harappan city with artefacts, plus a timeline.</li>
-        <li><strong>Ancient Egypt:</strong> the Giza Plateau, a guided walk through the Great Pyramid's mapped passages with a section map, the Nile's seasons, and an evidence-sorting activity.</li>
-        <li><strong>Earth Explorer:</strong> a 3D globe built from public-domain Natural Earth data, with rivers, India's landforms, monsoon winds and a continent quiz.</li>
-      </ul>
-    </div>
-    <div class="card">
-      <h3>How we keep it honest</h3>
-      <ul>
-        <li>Every History and Geography fact carries a source and a label: evidence, interpretation, debated or reconstruction.</li>
-        <li>Chirag's feedback uses only reviewed lesson content. If a question is outside the lesson, he says so rather than guessing.</li>
-        <li>Uncertain spaces such as the pyramid's "Big Void" are shown as detected but unknown. There are no invented rooms.</li>
-        <li>Unfinished topics (physics, chemistry, biology stations, terrain view) are shown as "Coming next".</li>
-      </ul>
-    </div>
-  </div>
-  <div class="footer"><span>All worlds run with no API keys inside the same Docker setup. Tutor replies are in English for now.</span><span>4 / 7</span></div>
+  <div class="footer"><span>Built with React, Three.js, FastAPI and Blender models made for this project.</span><span>3 / 8</span></div>
 </section>
 
 <!-- 4 -->
 <section class="slide"><div class="accent"></div>
+  <p class="kicker">Voice is the interface, not a feature</p>
+  <h2>Students can do the experiment by talking</h2>
+  <div class="grid2" style="grid-template-columns:1fr 1.1fr">
+    <div>
+      <p class="say"><strong>Student:</strong> "Connect battery positive to the left terminal of the switch."<br><strong>Chirag:</strong> connects it, then says what really happened.</p>
+      <p class="say"><strong>Student:</strong> "Connect a wire."<br><strong>Chirag:</strong> "Which terminal should the wire start from?" Never guesses.</p>
+      <p class="say"><strong>Student:</strong> "What happens if I close the switch?"<br><strong>Chirag:</strong> answers. A question never operates anything.</p>
+      <ul style="margin-top:16px">
+        <li><strong>40 voice controls</strong> across science, history and geography, with undo and a confirmed reset</li>
+        <li>Clear speech is sent by itself; unclear speech is shown for review</li>
+        <li><strong>AI never decides a result.</strong> Circuit and physics code does, and the server re-checks mission circuits</li>
+        <li>Microphone only after a press. Hands-free is opt-in and always visible</li>
+      </ul>
+    </div>
+    <div><img class="shot" src="../screenshots/voice-lab-lit.jpg" alt="The laboratory bench: a circuit wired by commands, the bulb is glowing"><p class="cap">This circuit was picked up, placed, wired and switched on entirely by commands to Chirag (typed for this picture).</p></div>
+  </div>
+  <div class="footer"><span>Every request becomes one of a fixed list of checked actions. A language model cannot run code or invent an action.</span><span>4 / 8</span></div>
+</section>
+
+<!-- 5 -->
+<section class="slide"><div class="accent"></div>
+  <p class="kicker">Language, assessment and trust</p>
+  <h2>Six languages, and checks made on the server</h2>
+  <div class="grid2" style="grid-template-columns:1fr 1.05fr">
+    <div>
+      <table>
+        <tr><th>Language</th><th>Understands and replies</th><th>Lesson facts</th></tr>
+        <tr><td>English</td><td>tested</td><td>English, with sources</td></tr>
+        <tr><td>Hindi, Hinglish</td><td>beta</td><td>English</td></tr>
+        <tr><td>Kannada, Tamil, Telugu</td><td>beta</td><td>English</td></tr>
+      </table>
+      <p style="font-size:15px" class="muted">On sentences the rules had not seen, 36 of 48 were understood and none caused a wrong action (a small set we wrote ourselves). Real microphones, spoken voices and native-speaker review are still to come.</p>
+      <ul>
+        <li><strong>Missions</strong> need an explanation. Tutors work from rules and reviewed facts, and catch misconceptions</li>
+        <li><strong>120 multiple-choice questions</strong> on 18 topics, answered by voice, touch, keyboard or typing. The answer key stays on the server</li>
+        <li><strong>Honest history:</strong> facts carry a source and a label (evidence, interpretation, debated, reconstruction)</li>
+        <li><strong>Everyone:</strong> typing, captions, keyboard lists, a 2D diagram without 3D</li>
+      </ul>
+    </div>
+    <div><img class="shot" src="../screenshots/voice-quiz.jpg" alt="A quick check on Sanchi with four answers, over the 3D scene"><p class="cap">"Quiz me", then "option B". The 3D place stays in view.</p></div>
+  </div>
+  <div class="footer"><span>Tested automatically: 1,420 backend, 416 frontend and 55 browser tests pass, on a clean clone with no keys.</span><span>5 / 8</span></div>
+</section>
+
+<!-- 6 -->
+<section class="slide"><div class="accent"></div>
   <p class="kicker">Target users and potential reach</p>
-  <h2>Classes 8–10 first, with teachers as the channel</h2>
+  <h2>Classes 6 to 10, with teachers as the channel</h2>
   <div class="grid2">
     <div>
       <ul>
-        <li><strong>Primary:</strong> students in Classes 8–10 learning electricity and circuits.</li>
-        <li><strong>Secondary:</strong> science teachers who want extra practice activities, and schools with limited practical equipment. Parents helping at home come later.</li>
+        <li><strong>Primary:</strong> students in Classes 6 to 10, including those who explain better by speaking or in a mix of languages.</li>
+        <li><strong>Secondary:</strong> teachers who want practice activities, and schools with little practical equipment. Parents come later.</li>
       </ul>
       <h3 style="margin-top:20px">Sizing method (UDISE+ 2025-26)</h3>
       <table>
         <tr><th>Segment</th><th>Enrolment</th></tr>
         <tr><td>All school enrolment (pre-primary to higher secondary)</td><td>24.72 crore</td></tr>
-        <tr><td>Secondary, Classes 9–10 (reported)</td><td>3.83 crore</td></tr>
-        <tr><td>Upper primary, Classes 6–8 (reported)</td><td>6.32 crore</td></tr>
-        <tr><td><em>Class 8 alone (our estimate: one-third of Classes 6–8; not reported separately)</em></td><td><em>≈ 2.1 crore</em></td></tr>
-        <tr><td><strong>Classes 8–10 target segment (estimate)</strong></td><td><strong>≈ 5.9 crore</strong></td></tr>
+        <tr><td>Upper primary, Classes 6 to 8 (reported)</td><td>6.32 crore</td></tr>
+        <tr><td>Secondary, Classes 9 and 10 (reported)</td><td>3.83 crore</td></tr>
+        <tr><td><strong>Classes 6 to 10 target segment (sum)</strong></td><td><strong>10.15 crore</strong></td></tr>
       </table>
     </div>
     <div class="card">
       <h3>A realistic first cohort</h3>
       <ul>
-        <li>1–2 partner schools, each with one science-teacher champion</li>
-        <li>A small Class 8–10 pilot (one or two sections)</li>
-        <li>Run on existing school computers or laptops. UDISE+ reports computers in 69.9% and internet in 67.4% of all schools.</li>
+        <li>1 or 2 partner schools, each with one teacher champion</li>
+        <li>One or two sections of Classes 8 to 10, starting with electricity and one history site</li>
+        <li>Existing school computers. UDISE+ reports computers in 69.9% and internet in 67.4% of all schools</li>
+        <li>No accounts, no names, no audio stored</li>
       </ul>
-      <p class="muted" style="font-size:14px;margin-top:12px"><strong>No pilot has been secured yet.</strong> This is the planned first step, not a claim of traction. The total market is enrolment, not addressable demand. Device and internet access will narrow it.</p>
+      <p class="muted" style="font-size:14px;margin-top:12px"><strong>There are no users and no pilot yet.</strong> This is the planned first step, not a claim of traction. Enrolment is not addressable demand: device and internet access will narrow it.</p>
     </div>
   </div>
-  <div class="footer"><span>Source: UDISE+ 2025-26 report (existing structure), Ministry of Education, Table 1 p.28–29; Tables 7.9 and 7.11. Class 8 split is our estimate.</span><span>5 / 7</span></div>
+  <div class="footer"><span>Source: UDISE+ 2025-26 report (existing structure), Ministry of Education, Table 1 p.28–29; Tables 7.9 and 7.11. The sum is ours.</span><span>6 / 8</span></div>
 </section>
 
-<!-- 5 -->
+<!-- 7 -->
 <section class="slide"><div class="accent"></div>
   <p class="kicker">Dependencies, cost and fallbacks</p>
-  <h2>Every external service is optional. The core lesson always works.</h2>
+  <h2>Every external service is optional</h2>
   <table>
     <tr><th style="width:24%">Dependency</th><th style="width:38%">How it is used</th><th>Fallback if unavailable</th></tr>
-    <tr><td>Browser speech recognition (optional)</td><td>Feature-detected microphone mode in supported browsers; availability varies by browser</td><td>Wispr desktop dictation or typing; the mode is hidden if unsupported</td></tr>
-    <tr><td>Three.js / React Three Fiber; Blender and GLB (planned)</td><td>3D lab rendered in the browser from bundled assets; no runtime model downloads</td><td>Interactive 2D circuit diagram when WebGL is unavailable; all missions still playable</td></tr>
-    <tr><td>Wispr Flow <strong>desktop app</strong> (demo laptop)</td><td>Installed app types speech into the focused explanation box using its hotkey (Caps Lock on the demo device). <em>Not an embedded SDK; needs no SEEKHSCAPE API key.</em> The developer has a one-month organisation-provided Pro entitlement. Judges and students may not have the app.</td><td>Typing always works. The page never claims the app is detected.</td></tr>
-    <tr><td>Wispr Flow <strong>Voice Interface API</strong> (optional)</td><td>Browser mic → Wispr WebSocket with a short-lived token minted by FastAPI. The org key stays on the server. Needs Wispr approval and an issued key. <strong>Not active today.</strong></td><td>Shown as "not configured". Desktop dictation and typing continue to work.</td></tr>
-    <tr><td>Gemini (optional)</td><td>Richer tutor wording from structured, schema-validated output; receives the simulator state</td><td>Built-in rules tutor, used for a missing key, timeout, invalid output, or a reply that contradicts the simulator</td></tr>
-    <tr><td>FastAPI + SQLite</td><td>Missions, tutor, anonymous progress on a Docker volume</td><td>Progress kept in browser localStorage; the lab keeps working</td></tr>
+    <tr><td>Browser speech recognition and voices</td><td>Talk to Chirag in supported browsers such as Chrome or Edge. The browser's maker may process the audio</td><td>Wispr dictation or typing; captions when no voice is installed</td></tr>
+    <tr><td>Wispr Flow <strong>desktop app</strong></td><td>The student's own app types into Chirag's box. No SEEKHSCAPE key. The page cannot detect or control it</td><td>Browser speech or typing</td></tr>
+    <tr><td>Wispr Flow <strong>Voice Interface API</strong></td><td>Coded, tested only with mocks, off by default. Needs an approved organisation key, kept on the server</td><td>Shown as "not configured"; the others work</td></tr>
+    <tr><td>OpenAI (optional)</td><td>General questions, and requests the rules do not understand. Receives lesson facts and no identity</td><td>Built-in rules and lesson facts</td></tr>
+    <tr><td>Gemini (optional)</td><td>Feedback on electricity explanations, checked against the simulator</td><td>Built-in rules tutor, also when the reply contradicts the simulator</td></tr>
+    <tr><td>Three.js and Blender models</td><td>3D in the browser from bundled files</td><td>Interactive 2D diagram and lists</td></tr>
+    <tr><td>FastAPI and SQLite (Docker; Vercel and Render online)</td><td>Conversation, tutoring, quizzes, anonymous progress. Render's free plan sleeps and loses progress on restart</td><td>Bundled lessons and a tutor in the browser; quizzes need the server</td></tr>
   </table>
-  <p style="font-size:16px;margin-top:14px"><strong>Cost controls:</strong> short voice sessions (90 s max), token rate limit (5 per 10 minutes per client), no raw audio stored, compact tutor context, rules tutor by default, and usage review before any scale-up.</p>
-  <div class="footer"><span>No internet? The local circuit simulation, missions and typed rules tutor all run inside the Docker containers.</span><span>6 / 7</span></div>
+  <p style="font-size:16px;margin-top:12px"><strong>Cost controls:</strong> commands and tours are handled by rules without a model. Models are optional, for general questions, unclear requests and electricity feedback. Budgets per session, per address and in total, capped output length, spending that cannot be raised by changing the browser id, and no audio stored.</p>
+  <div class="footer"><span>Once built, the site runs in Docker without internet: experiments, missions, typed requests, tutoring and quizzes.</span><span>7 / 8</span></div>
 </section>
 
-<!-- 6 -->
+<!-- 8 -->
 <section class="slide"><div class="accent"></div>
-  <p class="kicker">Launch plan and growth</p>
+  <p class="kicker">Launch plan and roadmap</p>
   <h2>Validate one learning loop, then expand</h2>
   <div class="grid3">
     <div class="card">
-      <h3>Phase 1 · Pilot</h3>
+      <h3><span class="tag next">Next</span> Phase 1 · Verify and pilot</h3>
       <ul>
-        <li>Teacher-led demos in 1–2 schools</li>
-        <li>Small student pilot on the electricity missions</li>
-        <li>Measure: completion rate, misconceptions caught, explanation quality, device performance, how clear and age-appropriate it is</li>
+        <li>Real microphones, phones and screen readers; native speakers check the wording; a teacher checks the questions</li>
+        <li>Teacher-led demos in 1 or 2 schools</li>
+        <li>Measure: requests understood first time, misconceptions caught, explanation quality, device performance</li>
       </ul>
     </div>
     <div class="card">
-      <h3>Phase 2 · Improve</h3>
+      <h3><span class="tag next">Later</span> Phase 2 · Improve</h3>
       <ul>
-        <li>Polish the electricity missions from pilot feedback before adding any new topic</li>
-        <li>Blender GLB assets; low-spec device mode</li>
-        <li>Hindi and Kannada feedback; predict-then-test prompts</li>
+        <li>Reviewed lessons in Hindi, Kannada, Tamil and Telugu</li>
+        <li>Teacher view, login, progress across devices</li>
+        <li>Lighter models and textures for phones and slow laptops</li>
+        <li>Persistent database for school use</li>
       </ul>
     </div>
     <div class="card">
-      <h3>Phase 3 · Grow</h3>
+      <h3><span class="tag next">Later</span> Phase 3 · Grow</h3>
       <ul>
-        <li>More physics labs (resistance, series and parallel, magnetism) after the first loop is validated</li>
-        <li>Missions written by teachers</li>
-        <li>Curriculum-aligned labs and school deployments; more Indian languages</li>
+        <li>Optics, magnetism and a breadboard; more places and periods</li>
+        <li>Missions written by teachers, aligned to the curriculum</li>
+        <li>Free for students; paid school deployments with a teacher view are the model to test</li>
       </ul>
     </div>
   </div>
-  <p style="font-size:20px;margin-top:26px"><strong>Ask:</strong> pilot schools and science teachers who want to try SEEKHSCAPE with their Class 8–10 students.</p>
-  <div class="footer"><span>SEEKHSCAPE: a practice and concept-understanding companion. It does not replace teachers or physical labs.</span><span>7 / 7</span></div>
+  <p style="font-size:20px;margin-top:26px"><strong>Ask:</strong> pilot schools, teachers, and native speakers of Hindi, Kannada, Tamil and Telugu who want to try SEEKHSCAPE with students of Classes 6 to 10.</p>
+  <div class="footer"><span>SEEKHSCAPE is a practice and concept-understanding companion. It does not replace teachers or physical labs.</span><span>8 / 8</span></div>
 </section>
 
 </body>
