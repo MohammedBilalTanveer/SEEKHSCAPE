@@ -19,6 +19,8 @@ from app.core.config import Settings
 from app.core.limits import RateLimiter
 from app.schemas.models import RequestModel
 from app.services import intent_service as I
+from app.services import language_service as L
+from app.services.language_service import T, reply_language, say
 from app.services.providers.openai_provider import OpenAIError, OpenAIProvider
 
 Lang = Literal["en", "hi", "hinglish", "kn", "ta", "te"]
@@ -122,56 +124,14 @@ class ConversationResponse(BaseModel):
 
 
 # ------------------------------------------------------------------------------------------- reply text
-# English is the reviewed language. Hindi lines are short draft translations (beta, flagged for native review in
-# docs/BUILD_PROGRESS.md, Stage 20). Lesson facts stay in English unless an AI provider translates them.
-T: dict[str, dict[str, str]] = {
-    "open": {"en": "Let's go to {title}.", "hi": "चलिए, {title} चलते हैं।"},
-    "tour": {"en": "Let's explore {title} together. I'll guide you.", "hi": "चलिए, साथ में {title} घूमते हैं। मैं रास्ता दिखाऊँगा।"},
-    "here_tour": {"en": "We're already in {title}. Starting the guided walk.", "hi": "हम {title} में ही हैं। सैर शुरू करते हैं।"},
-    "confirm_topic": {"en": "Did you mean {title}?", "hi": "क्या आपका मतलब {title} है?"},
-    "which": {"en": "Which one: {options}?", "hi": "कौन सा: {options}?"},
-    "unavailable": {"en": "{title} isn't built yet.", "hi": "{title} अभी तैयार नहीं है।"},
-    "offer": {"en": "Would you like to explore {title}?", "hi": "क्या आप {title} में घूमना चाहेंगे?"},
-    "lang": {"en": "Okay, I'll answer in English.", "hi": "ठीक है, अब मैं हिंदी में जवाब दूँगा।"},
-    "follow": {"en": "Follow me to the {label}.", "hi": "मेरे पीछे आइए, {label} की ओर।"},
-    "taking": {"en": "Taking you to the {label}.", "hi": "आपको {label} ले चलता हूँ।"},
-    "no_waypoint": {"en": "I can't find that place here. Try one of: {labels}.", "hi": "वह जगह यहाँ नहीं मिली। इनमें से कोई चुनिए: {labels}।"},
-    "paused": {"en": "Tour paused. Say \"continue\" when you're ready.", "hi": "सैर रुकी है। तैयार हों तो \"continue\" बोलिए।"},
-    "free": {"en": "Explore on your own. Ask me anything, or say \"continue the tour\".", "hi": "खुद घूमिए। कुछ भी पूछिए, या \"continue the tour\" बोलिए।"},
-    "no_tour": {"en": "There's no guided tour here yet. Ask me about anything you see.", "hi": "यहाँ अभी कोई गाइडेड सैर नहीं है। जो दिखे उसके बारे में पूछिए।"},
-    "control": {"en": "{label}: {value}.", "hi": "{label}: {value}।"},
-    "control_confirm": {"en": "{label}? This clears what you have done so far. Say yes to continue.", "hi": "{label}? इससे अब तक का काम मिट जाएगा। आगे बढ़ने के लिए हाँ बोलिए।"},
-    "no_control": {"en": "I can't do that here.", "hi": "यह यहाँ नहीं हो सकता।"},
-    "hint": {"en": "Here's your next step: {objective}", "hi": "अगला कदम: {objective}"},
-    "hint_none": {"en": "Look around and walk up to something interesting, then press E or tap it to inspect it.", "hi": "आसपास देखिए, किसी चीज़ के पास जाइए और उसे देखने के लिए E दबाइए या टैप कीजिए।"},
-    "inspect_none": {"en": "Walk up to an object and press E (or tap it) to inspect it, then ask me about it.", "hi": "किसी चीज़ के पास जाकर E दबाइए (या टैप कीजिए), फिर मुझसे पूछिए।"},
-    "decline": {"en": "No problem. Ask me anything, or keep exploring.", "hi": "कोई बात नहीं। कुछ भी पूछिए, या घूमते रहिए।"},
-    "yes_nothing": {"en": "Okay.", "hi": "ठीक है।"},
-    "unclear": {"en": "Sorry, I didn't catch that. You can ask a question, or say \"I want to learn about Mohenjo-daro\".", "hi": "माफ़ कीजिए, समझ नहीं आया। कोई सवाल पूछिए, या बोलिए \"मुझे मोहनजोदड़ो के बारे में सीखना है\"।"},
-    "offline_qa": {"en": "I don't have a checked answer to that in my lessons, and the AI answer service isn't switched on here, so I won't guess.",
-                   "hi": "इसका जाँचा हुआ जवाब मेरे पाठों में नहीं है, और यहाँ AI सेवा चालू नहीं है, इसलिए मैं अंदाज़ा नहीं लगाऊँगा।"},
-    "hello": {"en": "Hi! I'm Chirag. Ask me a question, or tell me what you'd like to explore, like \"take me inside the Great Pyramid\".",
-              "hi": "नमस्ते! मैं चिराग हूँ। कोई सवाल पूछिए, या बताइए कि आप क्या देखना चाहते हैं।"},
-    "find_out": {"en": "I don't have a checked explanation of that offline, but you can find out for yourself. {summary}",
-                 "hi": "इसकी जाँची हुई व्याख्या अभी मेरे पास नहीं है, पर आप खुद पता लगा सकते हैं। {summary}"},
-    "unsafe": {"en": "Let's keep to learning. Ask me about science, history or geography.", "hi": "चलिए पढ़ाई की बात करते हैं। विज्ञान, इतिहास या भूगोल के बारे में पूछिए।"},
-}
-GREETING = re.compile(r"^(hi|hello|hey|namaste|namaskar|good (morning|afternoon|evening))( there)?$")
-KN_NOTE = "Kannada replies are not available yet: I'll answer in English. Your Kannada dictation language is still selected."
-
-
+# Reply templates live in language_service (English reviewed; the others are unreviewed drafts). Lesson facts stay in English
+# unless an AI provider translates them.
 def name_in(t: Topic, lang: str) -> str:
     """English sentences use the spoken name (\"the inside of the Great Pyramid\"); other languages use the plain title."""
     return t.name if lang == "en" else t.title
 
 
-def say(key: str, lang: str, **kw: str) -> str:
-    table = T[key]
-    return table.get(lang, table["en"]).format(**kw)
-
-
-def reply_language(pref: str) -> str:
-    return pref if pref in ("en", "hi") else "en"
+_WHAT_IS = re.compile(r"^(what|who|where)\b|^tell me about\b|\b(kahan|kahaan|kya hai|kya tha|kaun|batao|bataiye)\b|क्या|कहां|कौन|बताओ|बताइए|ಏನು|ಎಲ್ಲಿ|ಯಾರು|ಹೇಳಿ|ಹೇಳು|ತಿಳಿಸಿ|என்ன|எங்கே|எங்கு|யார்|சொல்|ఏమిటి|ఏంటి|ఎక్కడ|ఎవరు|చెప్ప")
 
 
 # ------------------------------------------------------------------------------------------- grounding
@@ -324,6 +284,23 @@ def _topics_for_model() -> list[dict]:
 
 
 # ------------------------------------------------------------------------------------------- pipeline
+_GROUND = ("battery.pos", "battery.neg", "bulb.a", "bulb.b", "switch.a", "switch.b")
+
+
+def _letters(n: int) -> list[str]:
+    return list("ABCDEF"[:n])
+
+
+def _last_line(req: ConversationRequest) -> str:
+    """What Chirag said last, for short follow-ups ("left"). It only selects between fixed answers; it is never executed."""
+    return next((h.text for h in reversed(req.history) if h.role == "chirag"), "")
+
+
+def _end_question(part: str, lang: str) -> str:
+    sides = ("pos", "neg") if part == "battery" else ("a", "b")
+    return say("which_end", lang, part=L.PART[part][lang], a=L.SIDE[sides[0]][lang], b=L.SIDE[sides[1]][lang])
+
+
 class ConversationService:
     def __init__(self, settings: Settings, provider: OpenAIProvider | None = None):
         self.s = settings
@@ -344,57 +321,100 @@ class ConversationService:
 
     def _resp(self, req: ConversationRequest, intent: str, message: str, *, lang: str, input_lang: str, confidence: float = 0.9,
               provider: str = "rules", status: str | None = None, **kw) -> ConversationResponse:
-        actions = [v for a in kw.pop("actions", []) if (v := validate_action(a, req)) and v.missing is None]
+        proposed = kw.pop("actions", [])
+        actions = [v for a in proposed if (v := validate_action(a, req)) and v.missing is None]
         pending = kw.pop("pending_action", None)
+        wanted_pending = pending is not None
         pending = validate_action(pending, req) if pending else None
+        # The message may only promise what validation kept.
+        dropped = {a.type for a in proposed} - {a.type for a in actions}
+        if dropped & {"OPEN_TOPIC", "NAVIGATE_TO_WAYPOINT", "CONTROL_EXPERIMENT", "START_QUIZ"} and not actions:
+            message = say("no_control", lang)
+        if wanted_pending and pending is None and kw.get("clarification"):
+            message = say("no_control", lang)
+            kw["clarification"] = None
         return ConversationResponse(message=message, language=lang, input_language=input_lang, intent=intent, confidence=round(confidence, 2),
                                     provider=provider, provider_status=status or self.s.openai_status, actions=actions, pending_action=pending,
-                                    requires_confirmation=pending is not None, utterance_id=req.utterance_id, **kw)
+                                    requires_confirmation=pending is not None and pending.missing is None, utterance_id=req.utterance_id, **kw)
 
     async def handle(self, req: ConversationRequest, client_key: str = "anon", address: str = "local") -> ConversationResponse:
         self._address = address
         input_lang, _conf = I.detect_language(req.text)
         lang = reply_language(req.preferred_language)
+        r = lambda intent, msg, **kw: self._resp(req, intent, msg, lang=kw.pop("lang", lang), input_lang=input_lang, **kw)  # noqa: E731
+        pending = req.pending_action
+        partial = validate_action(pending, req) if pending and pending.missing else None
+
+        if req.confidence is not None and req.confidence < I.ASK and not I.is_short_command(req.text):
+            # Not understood well enough to act on: keep whatever was waiting, so nothing is lost.
+            keep = validate_action(pending, req) if pending else None
+            return r("UNCLEAR", say("repeat_please", lang), confidence=req.confidence, pending_action=keep, note="low_confidence")
+
+        quiz_open = req.quiz is not None
+        if quiz_open and not req.quiz.answered and not (pending and (I.is_yes(req.text) or I.is_no(req.text))):
+            found = I.parse_option(req.text, [o.text for o in req.quiz.options])
+            if found:
+                return self._quiz_answer(req, found, lang, input_lang)
+
+        if pending and pending.missing:
+            if partial is None:  # e.g. the learner has left that world: the request has expired
+                if I.is_yes(req.text) or I.is_no(req.text):
+                    return r("DECLINE", say("cancelled", lang), confidence=0.9)
+            else:
+                filled = self._fill(req, partial, lang, input_lang)
+                if filled:
+                    return filled
+
         c = I.classify(req.text, world_id=req.world_id, mission_id=req.mission_id, available_waypoints=req.available_waypoints,
                        available_controls=req.available_controls, tour_active=req.tour_active, inspected_object_id=req.inspected_object_id,
-                       pending_confirmation=req.pending_action is not None)
+                       pending_confirmation=pending is not None, quiz_open=quiz_open)
         r = lambda intent, msg, **kw: self._resp(req, intent, msg, lang=kw.pop("lang", lang), input_lang=input_lang, confidence=kw.pop("confidence", c.confidence), **kw)  # noqa: E731
 
+        # "What should the quiz be about?" -> "electricity"
+        if c.intent in ("GENERAL_QA", "ANSWER_MISSION", "UNCLEAR", "DISCOVER_TOPIC") and not c.refused and len(req.text.split()) <= 6 and _last_line(req) in T["quiz_topic"].values():
+            res = I.resolve_topic(req.text)
+            if res.topic and not I.negated(req.text):
+                return self._start_quiz(req, I.Classification("START_QUIZ", res.confidence, topic=res.topic), lang, input_lang)
+
+        if c.refused == "negated":
+            return r("DECLINE", say("cancelled" if pending else "not_done", lang))
+        if c.refused == "other_world":
+            return self._other_world(req, c, lang, input_lang)
+        if c.refused == "not_here":
+            return r("UNCLEAR", say("no_control", lang), note="control_unavailable")
+        if c.intent == "GREETING":
+            return r("GREETING", say("hello", lang))
         if c.intent == "CONFIRM":
-            act = validate_action(req.pending_action, req) if req.pending_action else None
+            act = validate_action(pending, req) if pending and not pending.missing else None
             if not act:
                 return r("CONFIRM", say("yes_nothing", lang))
-            msg = say("tour" if act.start_tour else "open", lang, title=name_in(TOPIC_INDEX[act.topic_id], lang)) if act.type == "OPEN_TOPIC" else say("yes_nothing", lang)
-            return r("CONFIRM", msg, actions=[act])
+            return r("ANSWER_QUIZ" if act.type == "QUIZ_ANSWER" else "CONFIRM", self._confirmed(act, lang), actions=[act])
         if c.intent == "DECLINE":
-            return r("DECLINE", say("decline", lang))
+            return r("DECLINE", say("decline", lang) if not pending or pending.type == "OPEN_TOPIC" else say("cancelled", lang))
         if c.intent == "STOP_OR_PAUSE":
+            if pending:
+                return r("DECLINE", say("cancelled", lang), actions=[Action(type="SPEECH_CONTROL", control="stop")])
             acts = [Action(type="SPEECH_CONTROL", control="stop")] + ([Action(type="TOUR_CONTROL", control="pause")] if c.tour_control else [])
             return r("STOP_OR_PAUSE", "", actions=acts)
         if c.intent == "REPEAT_OR_SLOW":
             return r("REPEAT_OR_SLOW", "", actions=[Action(type="SPEECH_CONTROL", control=c.speech_control)])
         if c.intent == "CHANGE_LANGUAGE":
-            if c.language == "kn":
-                return r("CHANGE_LANGUAGE", KN_NOTE, lang="en", actions=[Action(type="SET_LANGUAGE", language="kn")], note="kannada_replies_unavailable")
             return r("CHANGE_LANGUAGE", say("lang", c.language), lang=c.language, actions=[Action(type="SET_LANGUAGE", language=c.language)])
+        if c.intent == "CLOSE_PANEL":
+            return r("CLOSE_PANEL", "", actions=[Action(type="CLOSE_PANEL")])
+        if c.intent == "START_QUIZ":
+            return self._start_quiz(req, c, lang, input_lang)
+        if c.intent == "QUIZ_CONTROL":
+            if not quiz_open:
+                here = I.topic_of_world(req.world_id)
+                if c.quiz_control == "again" and here:
+                    return self._start_quiz(req, I.Classification("START_QUIZ", 0.9, topic=here), lang, input_lang)
+                return r("QUIZ_CONTROL", say("quiz_none", lang))
+            return r("QUIZ_CONTROL", "", actions=[Action(type="QUIZ_CONTROL", control=c.quiz_control)])
         if c.intent == "TOUR_CONTROL":
-            if c.tour_control in ("next", "previous", "pause", "free_explore") and req.tour_active:
-                msg = say("paused", lang) if c.tour_control == "pause" else say("free", lang) if c.tour_control == "free_explore" else ""
-                return r("TOUR_CONTROL", msg, actions=[Action(type="TOUR_CONTROL", control=c.tour_control)])
-            here = next((t for t in TOPICS if t.world_id and t.world_id == req.world_id and t.tour_id), None)
-            if c.tour_control in ("resume", "next") and here:
-                return r("START_GUIDED_TOUR", say("here_tour", lang, title=name_in(here, lang)),
-                         actions=[Action(type="OPEN_TOPIC", topic_id=here.id, start_tour=True)])
-            if c.tour_control == "free_explore":
-                return r("TOUR_CONTROL", say("free", lang), actions=[Action(type="TOUR_CONTROL", control="free_explore")])
-            return r("TOUR_CONTROL", say("no_tour", lang))
-        if c.intent == "CONTROL_EXPERIMENT":
-            ctl = CONTROL_INDEX[c.control_id]
-            act = Action(type="CONTROL_EXPERIMENT", control_id=ctl.id, value=c.value)
-            if ctl.confirm:
-                return r("CONTROL_EXPERIMENT", say("control_confirm", lang, label=ctl.label), pending_action=act)
-            # The world performs the change and reports the real result (or why it could not), so no message here.
-            return r("CONTROL_EXPERIMENT", "", actions=[act])
+            return self._tour(req, c, lang, input_lang)
+        if c.intent in ("CONTROL_EXPERIMENT", "EXPLAIN_EXPERIMENT"):
+            return self._control(req, c.control, c.intent, c.confidence, lang, input_lang)
         if c.intent == "MISSION_HELP":
             if req.objective:
                 return r("MISSION_HELP", say("hint", lang, objective=req.objective), actions=[Action(type="SHOW_HINT")])
@@ -405,26 +425,196 @@ class ConversationService:
             return r("INSPECT_OBJECT", say("inspect_none", lang))
         if c.intent == "NAVIGATE_TO_WAYPOINT":
             label = next(w.label for w in waypoints_of(req.world_id) if w.id == c.waypoint_id)
-            teleport = re.search(r"\b(take me|bring me|le chalo|le jao)\b", I.normalise(req.text)) is not None
+            teleport = I.TELEPORT.search(I.normalise(req.text)) is not None
             return r("NAVIGATE_TO_WAYPOINT", say("taking" if teleport else "follow", lang, label=label),
                      actions=[Action(type="NAVIGATE_TO_WAYPOINT", waypoint_id=c.waypoint_id, mode="teleport" if teleport else "guide")])
         if c.intent in ("DISCOVER_TOPIC", "START_GUIDED_TOUR"):
             return self._discover(req, c, lang, input_lang)
+        if quiz_open and not req.quiz.answered and c.intent in ("ANSWER_MISSION", "UNCLEAR") or (quiz_open and not req.quiz.answered and c.intent == "GENERAL_QA" and c.confidence < 0.6):
+            return self._quiz_answer(req, I.OptionMatch(ambiguous=True), lang, input_lang)
         if c.intent == "ANSWER_MISSION":
             return r("ANSWER_MISSION", "", actions=[Action(type="SUBMIT_MISSION_ANSWER")])
         if c.intent == "GENERAL_QA":
-            if GREETING.search(I.normalise(req.text)):
-                return r("GREETING", say("hello", lang))
+            if c.options:
+                return self._discover(req, c, lang, input_lang)
             if c.confidence < 0.6 and not c.topic:  # not a question and nothing recognised
                 return await self._unclear(req, lang, input_lang, client_key)
             return await self._answer(req, c, lang, input_lang, client_key)
         return await self._unclear(req, lang, input_lang, client_key)
 
+    # ------------------------------------------------------------------------------------- confirmations, tours
+    def _confirmed(self, act: Action, lang: str) -> str:
+        if act.type == "OPEN_TOPIC":
+            return say("tour" if act.start_tour else "open", lang, title=name_in(TOPIC_INDEX[act.topic_id], lang))
+        if act.type == "START_QUIZ":
+            return say("quiz_start", lang, title=name_in(TOPIC_INDEX[act.topic_id], lang))
+        # The world, or the quiz, reports what really happened.
+        return "" if act.type in ("CONTROL_EXPERIMENT", "QUIZ_ANSWER") else say("yes_nothing", lang)
+
+    def _tour(self, req: ConversationRequest, c: I.Classification, lang: str, input_lang: str) -> ConversationResponse:
+        r = lambda intent, msg, **kw: self._resp(req, intent, msg, lang=lang, input_lang=input_lang, confidence=c.confidence, **kw)  # noqa: E731
+        if req.tour_active:
+            msg = say("paused", lang) if c.tour_control == "pause" else say("free", lang) if c.tour_control == "free_explore" else ""
+            return r("TOUR_CONTROL", msg, actions=[Action(type="TOUR_CONTROL", control=c.tour_control)])
+        here = next((t for t in TOPICS if t.world_id and t.world_id == req.world_id and t.tour_id), None)
+        if c.tour_control == "resume" and here:
+            return r("START_GUIDED_TOUR", say("here_tour", lang, title=name_in(here, lang)),
+                     actions=[Action(type="OPEN_TOPIC", topic_id=here.id, start_tour=True)])
+        if c.tour_control == "free_explore":
+            return r("TOUR_CONTROL", say("free", lang), actions=[Action(type="TOUR_CONTROL", control="free_explore")])
+        return r("TOUR_CONTROL", say("tour_not_running" if here else "no_tour", lang))
+
+    # ------------------------------------------------------------------------------------- controls
+    def _ask(self, req: ConversationRequest, question: str, act: Action, confidence: float, lang: str, input_lang: str, **kw) -> ConversationResponse:
+        """One focused question; the partial action waits in pending_action and never reaches a world."""
+        return self._resp(req, kw.pop("intent", "CONTROL_EXPERIMENT"), question, lang=lang, input_lang=input_lang, confidence=confidence, pending_action=act, clarification=question, **kw)
+
+    def _control(self, req: ConversationRequest, m: I.ControlMatch, intent: str, confidence: float, lang: str, input_lang: str) -> ConversationResponse:
+        ctl = CONTROL_INDEX[m.control_id]
+        act = Action(type="CONTROL_EXPERIMENT", control_id=ctl.id, value=m.value, params=m.params, missing=m.missing)
+        if m.missing:
+            return self._ask(req, self._question(m, lang), act, confidence, lang, input_lang, note=m.problem)
+        if ctl.confirm:
+            label = L.CONTROL_LABELS.get(ctl.id, {}).get(lang, ctl.label)
+            return self._resp(req, intent, say("control_confirm", lang, label=label), lang=lang, input_lang=input_lang, confidence=confidence, pending_action=act)
+        if confidence < I.ACT:
+            what = f"{ctl.label}: {m.value}" if m.value else ctl.label
+            return self._resp(req, intent, say("confirm_action", lang, what=what), lang=lang, input_lang=input_lang, confidence=confidence, pending_action=act)
+        # The world performs the change and reports the real result (or why it could not), so no message here.
+        return self._resp(req, intent, "", lang=lang, input_lang=input_lang, confidence=confidence, actions=[act])
+
+    def _question(self, m: I.ControlMatch, lang: str) -> str:
+        c = CONTROL_INDEX[m.control_id]
+        if m.missing in ("from", "to"):
+            if m.problem == "same_terminal":
+                return say("same_terminal", lang)
+            ask = _end_question(m.part, lang) if m.part else say(f"missing_{m.missing}", lang)
+            return f"{say('unknown_terminal', lang)} {ask}" if m.problem == "unknown_terminal" else ask
+        if c.number and m.missing == "value":
+            low, high = (f"{n:g}" for n in c.number)
+            if m.problem == "out_of_range":
+                return say("out_of_range", lang, label=c.label, value=f"{m.number:g}", low=low, high=high, unit=c.unit)
+            return say("missing_number", lang, label=c.label, low=low, high=high, unit=c.unit)
+        choices = dict(c.params).get(m.missing, c.values)
+        return say("missing_choice", lang, label=c.label, choices=L.join_or(list(choices), lang))
+
+    def _fill(self, req: ConversationRequest, partial: Action, lang: str, input_lang: str) -> ConversationResponse | None:
+        """The turn after a question: it answers it, cancels it, repeats it, or (None) is a new request that replaces it."""
+        ctl = CONTROL_INDEX[partial.control_id]
+        have = I.ControlMatch(ctl.id, partial.value, dict(partial.params), partial.missing)
+        ask_again = lambda m: self._control(req, m, "CONTROL_EXPERIMENT", 0.9, lang, input_lang)  # noqa: E731
+        if I.is_no(req.text):
+            return self._resp(req, "DECLINE", say("cancelled", lang), lang=lang, input_lang=input_lang)
+        if I.is_yes(req.text):
+            return ask_again(have)
+        if I.STOP.search(I.trim(I.normalise(req.text))):
+            return self._resp(req, "DECLINE", say("cancelled", lang), lang=lang, input_lang=input_lang, actions=[Action(type="SPEECH_CONTROL", control="stop")])
+        if I.negated(req.text):
+            return self._resp(req, "DECLINE", say("cancelled", lang), lang=lang, input_lang=input_lang)
+        new = I.classify(req.text, world_id=req.world_id, mission_id=req.mission_id, available_waypoints=req.available_waypoints,
+                         available_controls=req.available_controls, tour_active=req.tour_active, quiz_open=req.quiz is not None)
+        wiring = partial.missing in ("from", "to")
+        same = new.intent == "CONTROL_EXPERIMENT" and new.control and new.control.control_id == ctl.id and not new.refused
+        if same and wiring and len(I.parse_terminals(req.text)) == 2:
+            return None  # a complete new wire replaces the unfinished one
+        if new.intent not in ("GENERAL_QA", "ANSWER_MISSION", "UNCLEAR") and not same and not (new.intent == "DISCOVER_TOPIC" and new.confidence < I.ACT):
+            return None
+        if new.intent == "GENERAL_QA" and new.confidence >= 0.8 or I.is_question(req.text) and not same:
+            return None  # a question is answered; the unfinished request is dropped
+        if wiring:
+            return self._fill_wire(req, partial, lang, input_lang)
+        if partial.missing == "value":
+            if same and not new.control.missing:
+                return ask_again(new.control)
+            if ctl.id == "lab.disconnect":
+                terms = I.parse_terminals(req.text)
+                if terms:
+                    return ask_again(I.wire(ctl.id, "between", terms, I.normalise(req.text)))
+            got = I.fill_value(ctl.id, req.text)
+            if got and ctl.id == "lab.disconnect" and got.value == "between":
+                got = I.ControlMatch(ctl.id, "between", {}, "from")
+            return ask_again(got or have)
+        layer = I.fill_layer(req.text) if partial.missing == "layer" else None
+        if layer:
+            return ask_again(I.ControlMatch(ctl.id, partial.value, {**partial.params, "layer": layer}))
+        return ask_again(have)
+
+    def _fill_wire(self, req: ConversationRequest, partial: Action, lang: str, input_lang: str) -> ConversationResponse:
+        ctl_id, missing = partial.control_id, partial.missing
+        ask = lambda m: self._control(req, m, "CONTROL_EXPERIMENT", 0.9, lang, input_lang)  # noqa: E731
+        t = I.normalise(req.text)
+        terms = I.parse_terminals(req.text)
+        if not terms:
+            # "left", answering "Which end of the bulb: left or right?"
+            side = I.parse_side(req.text)
+            part = next((p for p in L.PART if _last_line(req) and _end_question(p, lang) in _last_line(req)), None)
+            tid = f"{part}.{side}" if side and part else None
+            if tid not in _GROUND:
+                return ask(I.ControlMatch(ctl_id, partial.value, dict(partial.params), missing, "unknown_terminal" if I.foreign_part(t) else None))
+            terms = [(part, tid)]
+        if len(terms) == 2 and missing == "from":
+            m = I.wire(ctl_id, partial.value, terms, t)
+            return ask(m)
+        if len(terms) == 2:  # two terminals when one was asked for: which one?
+            return ask(I.ControlMatch(ctl_id, partial.value, dict(partial.params), missing))
+        part, tid = terms[0]
+        if tid is None:
+            return ask(I.ControlMatch(ctl_id, partial.value, dict(partial.params), missing, part=part))
+        params = {**partial.params, missing: tid}
+        if params.get("from") == params.get("to"):
+            return ask(I.ControlMatch(ctl_id, partial.value, dict(partial.params), missing, "same_terminal"))
+        nxt = next((n for n in ("from", "to") if n not in params), None)
+        return ask(I.ControlMatch(ctl_id, partial.value, params, nxt))
+
+    def _other_world(self, req: ConversationRequest, c: I.Classification, lang: str, input_lang: str) -> ConversationResponse:
+        """A real control, but not in this world: say where it is and offer to go. Nothing runs here."""
+        topic = I.topic_for_control(c.control_id)
+        offer = self._offer(topic, req)
+        if not offer:
+            return self._resp(req, "UNCLEAR", say("no_control", lang), lang=lang, input_lang=input_lang, confidence=c.confidence, note="control_unavailable")
+        title = name_in(topic, lang)
+        return self._resp(req, "UNCLEAR", f"{say('other_world', lang, title=title)} {say('offer', lang, title=title)}", lang=lang, input_lang=input_lang,
+                          confidence=c.confidence, pending_action=offer, note="control_elsewhere")
+
+    # ------------------------------------------------------------------------------------- quiz
+    def _start_quiz(self, req: ConversationRequest, c: I.Classification, lang: str, input_lang: str) -> ConversationResponse:
+        r = lambda msg, **kw: self._resp(req, "START_QUIZ", msg, lang=lang, input_lang=input_lang, confidence=c.confidence, **kw)  # noqa: E731
+        if c.options:
+            names = [o.title for o in c.options]
+            q = say("which", lang, options=L.join_or(names, lang))
+            return r(q, clarification=q, options=[Option(topic_id=o.id, title=o.title) for o in c.options])
+        t = c.topic
+        if not t:
+            q = say("quiz_topic", lang)
+            return r(q, clarification=q)
+        if t.status != "available":
+            closest = TOPIC_INDEX.get(t.closest or "")
+            act = Action(type="START_QUIZ", topic_id=closest.id) if closest else None
+            tail = f" {say('confirm_topic', lang, title=name_in(closest, lang))}" if closest else ""
+            return r(say("unavailable", lang, title=t.title) + tail, pending_action=act)
+        act = Action(type="START_QUIZ", topic_id=t.id)
+        if c.confidence < I.ACT:
+            return r(say("confirm_topic", lang, title=name_in(t, lang)), pending_action=act)
+        return r(say("quiz_start", lang, title=name_in(t, lang)), actions=[act])
+
+    def _quiz_answer(self, req: ConversationRequest, found: I.OptionMatch, lang: str, input_lang: str) -> ConversationResponse:
+        r = lambda msg, **kw: self._resp(req, "ANSWER_QUIZ", msg, lang=lang, input_lang=input_lang, **kw)  # noqa: E731
+        letters = _letters(len(req.quiz.options))
+        if found.index is None or found.ambiguous:
+            q = say("quiz_which", lang, letters=L.join_or(letters, lang))
+            return r(q, clarification=q, confidence=0.6)
+        act = Action(type="QUIZ_ANSWER", value=req.quiz.options[found.index].id)
+        if found.asked:
+            return r(say("quiz_confirm", lang, letter=letters[found.index]), pending_action=act, confidence=0.7)
+        return r("", actions=[act], confidence=0.95)
+
+    # ------------------------------------------------------------------------------------- topics and questions
     def _discover(self, req: ConversationRequest, c: I.Classification, lang: str, input_lang: str) -> ConversationResponse:
         r = lambda intent, msg, **kw: self._resp(req, intent, msg, lang=lang, input_lang=input_lang, confidence=kw.pop("confidence", c.confidence), **kw)  # noqa: E731
         if c.options:
             names = [o.title for o in c.options]
-            return r("DISCOVER_TOPIC", say("which", lang, options=" or ".join(names)), options=[Option(topic_id=o.id, title=o.title) for o in c.options])
+            msg = say("which", lang, options=L.join_or(names, lang))
+            return r("DISCOVER_TOPIC", msg, clarification=msg, options=[Option(topic_id=o.id, title=o.title) for o in c.options])
         t = c.topic
         if t.status != "available":
             closest = TOPIC_INDEX.get(t.closest or "")
@@ -433,7 +623,9 @@ class ConversationService:
                 return r("DISCOVER_TOPIC", f"{msg} {say('offer', lang, title=name_in(closest, lang))}", pending_action=Action(type="OPEN_TOPIC", topic_id=closest.id, start_tour=True))
             return r("DISCOVER_TOPIC", msg)
         act = Action(type="OPEN_TOPIC", topic_id=t.id, start_tour=bool(t.tour_id), waypoint_id=c.waypoint_id)
-        if c.confidence < 0.9:  # fuzzy match: never open without the learner saying yes
+        if c.confidence < I.ASK:
+            return r("UNCLEAR", say("repeat_please", lang))
+        if c.confidence < I.ACT:  # fuzzy match: never open without the learner saying yes
             return r("DISCOVER_TOPIC", say("confirm_topic", lang, title=name_in(t, lang)), pending_action=act)
         if t.world_id and t.world_id == req.world_id:
             return r("START_GUIDED_TOUR", say("here_tour", lang, title=name_in(t, lang)) if t.tour_id else say("no_tour", lang), actions=[act])
@@ -450,7 +642,8 @@ class ConversationService:
         # Ignore only the place's own name, so "Ganga nadi kahan..." is not answered by every fact that says Ganga,
         # while "What is the Great Bath?" still finds the Great Bath fact.
         ignore = _terms(c.topic.title) if c.topic else set()
-        hits = search_facts(req.text, prefer_lesson=(c.topic.lesson_id if c.topic else None) or current_lesson, ignore=ignore)
+        # The transcript itself, plus English search words for native-script terms (only used to find reviewed facts).
+        hits = search_facts(f"{req.text} {L.english_terms(req.text)}", prefer_lesson=(c.topic.lesson_id if c.topic else None) or current_lesson, ignore=ignore)
         offer_topic = c.topic or (topic_for_fact(hits[0][1], hits[0][3].text, req.world_id) if hits else None)
         status = self.s.openai_status
         provider = self.openai
@@ -459,11 +652,14 @@ class ConversationService:
                 status = "rate_limited"
             else:
                 facts = [{"id": f.id, "text": f.text, "status": f.status} for _s, _l, _lesson, f in hits]
-                ctx = {"route": req.route, "world": req.world_id, "mission": req.mission_id}
+                ctx = {"route": req.route, "world": req.world_id, "mission": req.mission_id, "experiment": req.experiment,
+                       "quiz_question_on_screen": req.quiz.question if req.quiz and not req.quiz.answered else None}
                 try:
                     out = await provider.answer(req.text, lang, facts, _topics_for_model(), ctx, [t.model_dump() for t in req.history[-self.s.conversation_max_turns:]])
                     if not out["safe"]:
                         return r("GENERAL_QA", say("unsafe", lang), provider="openai", status="used")
+                    if req.experiment.get("bulb") in ("off", "not glowing") and L.claims_bulb_on(out["answer"]):
+                        raise OpenAIError("invalid_response", "contradicts the circuit")
                     grounded = [(lesson, f) for _s, _l, lesson, f in hits if f.id in out["grounded_fact_ids"]]
                     # A loose word match is not enough to offer a world: the student named it, or the answer used its facts.
                     suggested = TOPIC_INDEX.get(out["suggested_topic_id"] or "") or c.topic or (offer_topic if grounded else None)
@@ -476,7 +672,7 @@ class ConversationService:
                     status = f"fallback_{e.kind}"
                 finally:
                     limits.AI_BUDGET.release()
-        # Rules / lesson answer: curated summary or reviewed facts only.
+        # Rules / lesson answer: curated summary or reviewed facts only. They exist in English; other languages say so.
         offer = self._offer(offer_topic, req)
         tail = f" {say('offer', lang, title=name_in(offer_topic, lang))}" if offer else ""
         note = "lesson_in_english" if lang != "en" else None
@@ -484,12 +680,13 @@ class ConversationService:
             _s, _lid, lesson, fact = hits[0]
             extra = [f for _s2, _l2, _ls2, f in hits[1:] if _l2 == _lid]
             text = " ".join([fact.text, *(f.text for f in extra)])
-            lead = {"en": "From my lessons: ", "hi": "मेरे पाठ के अनुसार (अंग्रेज़ी में): "}.get(lang, "From my lessons: ")
-            return r("GENERAL_QA", lead + text + tail, provider="lesson", status=status, pending_action=offer, grounded=True,
+            return r("GENERAL_QA", say("lesson_lead", lang) + text + tail, provider="lesson", status=status, pending_action=offer, grounded=True,
                      sources=_sources(lesson, fact), note=note)
         if c.topic:
-            what_is = re.search(r"^(what|who|where)\b|^tell me about\b|\b(kahan|kahaan|kya hai|kaun)\b", I.normalise(req.text)) is not None
-            msg = c.topic.summary if c.topic.status != "available" or what_is else say("find_out", lang, summary=c.topic.summary)
+            what_is = _WHAT_IS.search(I.normalise(req.text)) is not None
+            msg = c.topic.summary if lang == "en" else say("lesson_lead", lang) + c.topic.summary
+            if c.topic.status == "available" and not what_is:
+                msg = say("find_out", lang, summary=msg)
             return r("GENERAL_QA", msg + tail, provider="lesson", status=status, pending_action=offer, grounded=True, note=note)
         return r("GENERAL_QA", say("offline_qa", lang), provider="rules", status=status, confidence=0.3)
 
@@ -498,21 +695,25 @@ class ConversationService:
         status = self.s.openai_status
         if provider is not None and self._may_call_openai(client_key):
             try:
-                wps = [{"id": w.id, "label": w.label} for w in waypoints_of(req.world_id)]
+                wps = [{"id": w.id, "label": w.label} for w in waypoints_of(req.world_id) if req.available_waypoints is None or w.id in req.available_waypoints]
                 out = await provider.classify(req.text, ["GENERAL_QA", "DISCOVER_TOPIC", "NAVIGATE_TO_WAYPOINT", "UNCLEAR"], _topics_for_model(), wps)
-                if out["intent"] == "NAVIGATE_TO_WAYPOINT" and out["waypoint_id"] and out["confidence"] >= 0.7:
-                    c = I.Classification("NAVIGATE_TO_WAYPOINT", out["confidence"], waypoint_id=out["waypoint_id"])
-                    label = next(w.label for w in waypoints_of(req.world_id) if w.id == c.waypoint_id)
-                    return self._resp(req, c.intent, say("follow", lang, label=label), lang=lang, input_lang=input_lang, confidence=c.confidence,
-                                      provider="openai", status="used", actions=[Action(type="NAVIGATE_TO_WAYPOINT", waypoint_id=c.waypoint_id, mode="guide")])
-                if out["intent"] == "DISCOVER_TOPIC" and out["topic_id"] in TOPIC_INDEX:
+                conf = out["confidence"]
+                refused = I.negated(req.text)
+                if out["intent"] == "NAVIGATE_TO_WAYPOINT" and conf >= I.ASK and not refused:
+                    act = validate_action(Action(type="NAVIGATE_TO_WAYPOINT", waypoint_id=out["waypoint_id"], mode="guide"), req)
+                    label = next((w.label for w in waypoints_of(req.world_id) if act and w.id == act.waypoint_id), None)
+                    if label:
+                        kw = {"actions": [act]} if conf >= I.ACT else {"pending_action": act}
+                        msg = say("follow", lang, label=label) if conf >= I.ACT else say("confirm_topic", lang, title=label)
+                        return self._resp(req, "NAVIGATE_TO_WAYPOINT", msg, lang=lang, input_lang=input_lang, confidence=conf, provider="openai", status="used", **kw)
+                if out["intent"] == "DISCOVER_TOPIC" and out["topic_id"] in TOPIC_INDEX and conf >= I.ASK and not refused:
                     t = TOPIC_INDEX[out["topic_id"]]
                     # model-suggested destinations are always confirmed by the learner
                     return self._resp(req, "DISCOVER_TOPIC", say("confirm_topic", lang, title=name_in(t, lang)), lang=lang, input_lang=input_lang,
-                                      confidence=out["confidence"], provider="openai", status="used",
+                                      confidence=conf, provider="openai", status="used",
                                       pending_action=Action(type="OPEN_TOPIC", topic_id=t.id, start_tour=bool(t.tour_id)))
                 if out["intent"] == "GENERAL_QA":
-                    return await self._answer(req, I.Classification("GENERAL_QA", out["confidence"]), lang, input_lang, client_key)
+                    return await self._answer(req, I.Classification("GENERAL_QA", conf), lang, input_lang, client_key)
                 status = "used"
             except OpenAIError as e:
                 status = f"fallback_{e.kind}"
