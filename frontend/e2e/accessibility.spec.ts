@@ -23,6 +23,7 @@ for (const path of ["/", "/science", "/history", "/geography", "/science/circuit
   });
 
 test("axe: a world's entry card, exploring and mission panel", async ({ page }) => {
+  test.slow(); // scans of a software-rendered world can take minutes on a small machine
   await page.goto("/history/india?site=mohenjo-daro");
   await expect(page.getByRole("dialog", { name: "Mohenjo-daro" })).toBeVisible();
   await page.waitForTimeout(2000);
@@ -34,6 +35,7 @@ test("axe: a world's entry card, exploring and mission panel", async ({ page }) 
 });
 
 test("axe: a world's pause menu, inspector and voice options", async ({ page }) => {
+  test.slow(); // scans of a software-rendered world can take minutes on a small machine
   await enterWorld(page, "/history/india?site=mohenjo-daro");
   const menu = await openPlaces(page);
   expect.soft(await scan(page), "pause menu").toEqual([]);

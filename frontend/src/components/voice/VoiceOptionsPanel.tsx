@@ -77,7 +77,7 @@ export function VoiceOptionsPanel({ inWorld, field, onClose }: { inWorld: boolea
         <button className={BTN} onClick={() => setSlow(!slow)} aria-pressed={slow}>
           <Gauge size={13} aria-hidden /> {slow ? "Slower speech: on" : "Slower speech: off"}
         </button>
-        <button className={BTN} onClick={() => setMuted(!muted)} aria-label={muted ? "Turn Chirag's voice on" : "Mute Chirag's voice"}>
+        <button className={BTN} onClick={() => setMuted(!muted)} aria-label={muted ? "Voice: off. Turn Chirag's voice on" : "Voice: on. Mute Chirag's voice"}>
           {muted ? <VolumeX size={13} aria-hidden /> : <Volume2 size={13} aria-hidden />} {muted ? "Voice: off" : "Voice: on"}
         </button>
         {micSupported() && (
