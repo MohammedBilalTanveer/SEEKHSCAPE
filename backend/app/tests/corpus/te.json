@@ -1,0 +1,43 @@
+{
+  "language": "te",
+  "discovery": [
+    ["మొహెంజోదారో గురించి నేర్చుకోవాలనుకుంటున్నాను.", "history.india.mohenjo_daro"],
+    ["నాకు విద్యుత్ సర్క్యూట్ గురించి నేర్చుకోవాలి.", "science.electricity"],
+    ["నన్ను పిరమిడ్ లోపలికి తీసుకెళ్లండి", "history.egypt.great_pyramid"],
+    ["గంగా నదిని చూపించండి", "geography.ganga"],
+    ["సాంచి స్తూపం చూడాలి", "history.india.sanchi"],
+    ["ధోలావీరకు వెళ్దాం", "history.india.dholavira"],
+    ["మొక్క కణం గురించి నేర్పించండి", "science.plant_cell"],
+    ["హిమాలయాలను చూపించు", "geography.landforms"],
+    ["లోలకం గురించి తెలుసుకోవాలి", "science.pendulum"],
+    ["నైలు నదిని చూద్దాం", "history.egypt.nile"]
+  ],
+  "questions": [
+    ["మొహెంజోదారో అంటే ఏమిటి?", "history.india.mohenjo_daro"],
+    ["గంగా నది ఎక్కడ పుడుతుంది?", "geography.ganga"],
+    ["పిరమిడ్లను ఎవరు కట్టారు?", "history.egypt.giza"],
+    ["కిరణజన్య సంయోగక్రియ అంటే ఏంటి", "science.plant_cell"],
+    ["స్విచ్ మూసివేస్తే ఏమవుతుంది?", null],
+    ["సాంచి స్తూపాన్ని ఎవరు నిర్మించారు", "history.india.sanchi"],
+    ["రుతుపవనాలు ఎందుకు వస్తాయి?", "geography.monsoon"],
+    ["లోలకం ఎలా పనిచేస్తుంది?", "science.pendulum"],
+    ["నైలు నది గురించి చెప్పండి", "history.egypt.nile"],
+    ["హిమాలయాలు ఎంత ఎత్తు?", "geography.landforms"]
+  ],
+  "actions": [
+    ["బ్యాటరీ ప్లస్‌ను స్విచ్ ఎడమ కొనకు కలపండి", "science-lab", {"control_id": "lab.connect", "params": {"from": "battery.pos", "to": "switch.a"}}],
+    ["స్విచ్ ఆన్ చేయండి", "science-lab", {"control_id": "lab.switch", "value": "close"}],
+    ["స్విచ్ తెరవండి", "science-lab", {"control_id": "lab.switch", "value": "open"}],
+    ["కణాలను వాయువుగా మార్చండి", "science-lab", {"control_id": "chemistry.state", "value": "gas"}],
+    ["నీటిని మరిగించు", "science-lab", {"control_id": "chemistry.state", "value": "gas"}],
+    ["కాలువ మూత ఎత్తండి", "mohenjo-daro", {"control_id": "mohenjo.drain_covers", "value": "lift"}],
+    ["వర్షాకాలం చూపించండి", "dholavira", {"control_id": "dholavira.season", "value": "monsoon"}],
+    ["స్ఫింక్స్‌ను పరిశీలించండి", "giza", {"control_id": "giza.inspect", "value": "sphinx"}],
+    ["పిరమిడ్ లోపలికి వెళ్దాం", "giza", {"control_id": "giza.enter"}],
+    ["వర్షం మొదలుపెట్టండి", "field-monsoon", {"control_id": "geo.monsoon", "value": "start"}]
+  ],
+  "confirm": [["అవును", "yes"], ["సరే", "yes"], ["వద్దు", "no"], ["రద్దు చేయండి", "no"], ["అవును, చేయండి", "yes"]],
+  "tour": [["పర్యటన ఆపండి", "pause"], ["ముందుకు వెళ్దాం", "next"], ["మునుపటి చోటుకు వెళ్దాం", "previous"], ["పర్యటన మళ్లీ మొదలుపెట్టండి", "resume"], ["నేనే తిరిగి చూస్తాను", "free_explore"]],
+  "quiz_options": ["మూసిన మురుగు కాలువలు", "పెద్ద రాతి కాలువలు", "భూగర్భ రైలు", "గాలి మరలు"],
+  "quiz": [["ఎ", 0], ["ఎంపిక బి", 1], ["రెండవది", 1], ["గాలి మరలు", 3], ["నా సమాధానం భూగర్భ రైలు", 2]]
+}

@@ -51,6 +51,9 @@ _ANY = f"\\w{_DEV}{_TAM}{_TEL}{_KAN}"
 def phrase_pattern(phrase: str) -> str:
     """Whole words in Latin and Devanagari. Kannada, Tamil and Telugu add endings to a word, so a stem also matches."""
     body = re.escape(phrase)
+    # a final virama disappears before a vowel ending ("பல்ப்" + "ஐ" = "பல்பை")
+    if len(phrase) >= 5 and phrase[-1] in "\u0bcd\u0c4d\u0ccd":
+        body = re.escape(phrase[:-1])
     agglutinative = re.search(f"[{_TAM}{_TEL}{_KAN}]", phrase) is not None
     return f"(?<![{_ANY}]){body}" if agglutinative else f"(?<![{_ANY}]){body}(?![{_ANY}])"
 
@@ -70,7 +73,7 @@ _SCRIPTS = (("kn", _KAN), ("ta", _TAM), ("te", _TEL), ("hi", _DEV))
 _HINGLISH = set("""mujhe mujhko hai hain kya kyun kyon kyu kaise kahan kahaan baare mein chalo le dikhao samjhao nadi batao bataiye karo kar andar
 seekhna sikhna jaana hota hoti kaun kab nahi nahin haan aap ka ki ke ko se tak aur jodo hatao kholo band chalu rakho uthao pehla pehli doosra dusra
 teesra wala wali agla pichla roko ruko phir dobara dheere theek mat banao dhakkan lagao jawab yeh ye woh isko isse iska hum hua raha rahi chahiye
-chahta chahti sikhao padhao bolo suno dekhna dekho ghumao ghumna jaldi abhi thoda aage pichhe""".split())
+chahta chahti sikhao padhao bolo suno dekhna dekho ghumao ghumna jaldi abhi thoda aage pichhe kisne kisko kitna kitni kitne tha thi bana banao banaye hata ooncha toh doon""".split())
 _ROMAN = {
     "kn": set("nanage beku kaliyabeku torisu heli helu bagge karedukondu hogu haudu beda mundina hinde nilisu kannadadalli maadi madi yenu yake hege".split()),
     "ta": set("enakku venum vendum kathukanum katrukolla kaattu kaattunga sollu sollunga patri pathi pesu pesunga aama illai vendam adutha niruthu epdi yenna enna la".split()),
@@ -88,10 +91,10 @@ def detect_language(text: str) -> tuple[str, float]:
     toks = normalise(text).split()
     if not toks:
         return "en", 0.0
-    english = len(set(toks) & {"the", "is", "are", "what", "how", "why", "me", "to", "of", "a", "i", "want", "and", "does", "do"})
+    english = len(set(toks) & {"the", "is", "are", "what", "how", "why", "me", "to", "of", "a", "i", "want", "and", "does"})
     roman = {lang: sum(1 for w in toks if w in vocab) for lang, vocab in _ROMAN.items()}
     top = max(roman, key=lambda k: roman[k])
-    hits = sum(1 for w in toks if w in _HINGLISH)
+    hits = sum(1 for w in toks if w in _HINGLISH) + (len(toks) > 1 and toks[-1] in ("do", "lo"))  # "hata do", "on kar do"
     if roman[top] >= 2 and roman[top] > hits and roman[top] > english:
         return top, min(0.8, 0.4 + 0.15 * roman[top])
     if hits > english and (hits >= 2 or len(toks) <= 3):

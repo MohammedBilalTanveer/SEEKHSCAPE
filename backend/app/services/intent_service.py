@@ -140,7 +140,8 @@ def _is(t: str, phrases: set[str]) -> bool:
     if t in phrases or trim(t) in phrases:
         return True
     toks = t.split()
-    return 1 < len(toks) <= 3 and len(set(toks)) == 1 and toks[0] in phrases  # "yes yes"
+    # "yes yes", "yes, go ahead": only phrases from the same list, nothing else
+    return 1 < len(toks) <= 6 and any(" ".join(toks[:i]) in phrases and _is(" ".join(toks[i:]), phrases) for i in range(1, len(toks)))
 
 
 def is_yes(text: str) -> bool:
@@ -159,6 +160,16 @@ _NEG_EXEMPT = P(r"\b(don't|dont|do not|can't|cannot) (know|understand|get|rememb
                 r"समझ (में )?(नहीं|नही)|(नहीं|नही) (पता|समझ|आता|आया)|पता (नहीं|नही)")
 
 
+#: Orders not to do something, even when the verb itself was not recognised.
+_PROHIBIT = P(r"^(please )?(do not|don't|dont|never)\b", r"\bmat (karo|karna|kijiye|jodo|kholo|dikhao|hatao|lagao|banao|badlo|jao|chalo)\b|\bmat$", r"(?<![ऀ-ॿ])मत(?![ऀ-ॿ])", r"ಬೇಡ(ಿ|ಿರಿ)?(?![ಀ-೿])",
+              r"(ாதே|ாதீர்கள்|ாதீங்க|வேண்டாம்)(?![஀-௿])", r"(?<!్)కండి(?![ఀ-౿])|వద్దు(?![ఀ-౿])")
+
+
+def prohibited(text: str) -> bool:
+    t = normalise(text)
+    return _PROHIBIT.search(_NEG_EXEMPT.sub(" ", t)) is not None
+
+
 def negated(text: str) -> bool:
     t = normalise(text)
     return _NEG.search(_NEG_EXEMPT.sub(" ", t)) is not None
@@ -167,13 +178,13 @@ def negated(text: str) -> bool:
 _ASK_YOU = P(r"^(please )?(can|could|will|would) (you|we|i)\b", r"\b(aap|tum)\b.*\b(sakte|sakti|doge|denge)\b", r"(आप|तुम).*(सकते|सकती|देंगे|दोगे)",
              r"முடியுமா", r"ಬಹುದಾ|ಬಹುದೇ|ತ್ತೀರಾ|ಬಲ್ಲಿರಾ", r"గలరా|తారా(?![ఀ-౿])|వచ్చా(?![ఀ-౿])")
 QUESTION = P(
-    r"^(what|what's|why|how|who|when|where|which|whose|is|are|was|were|am|do|does|did|can|could|should|would|will|has|have|explain|describe|tell me|define|if)\b",
+    r"^(what|what's|why|how|who|when|where|which|whose|is|are|was|were|am|do(?! not)|does|did|can|could|should|would|will|has|have|explain|describe|tell me|define|if)\b",
     r"\b(what happens|what will happen|what would happen|what if|how (do|does|did|can|to|many|much|long|far)|why)\b",
     r"\b(kya|kyun|kyon|kyu|kaise|kaisa|kaisi|kaun|kab|kahan|kahaan|kitna|kitne|kitni|batao|bataiye|bata do|agar)\b",
     r"(?<![ऀ-ॿ])(क्या|क्यों|कैसे|कैसा|कैसी|कौन|कब|कहां|कितना|कितने|कितनी|किस|किसने|बताओ|बताइए|बता दो|अगर|यदि)(?![ऀ-ॿ])",
     r"(?<![ಀ-೿])(ಏನ|ಯಾಕೆ|ಏಕೆ|ಹೇಗೆ|ಯಾರ|ಯಾವ|ಎಲ್ಲಿ|ಎಷ್ಟ|ಹೇಳಿ|ಹೇಳು|ತಿಳಿಸಿ|ವಿವರಿಸ)",
     r"(?<![஀-௿])(என்ன|ஏன்|எப்படி|யார்|எப்போது|எங்கே|எங்கு|எத்தனை|எவ்வளவு|எது|எந்த|எதற்கு|எதனால்|சொல்லு|சொல்லுங்கள்|விளக்கு|விளக்குங்கள்)",
-    r"(?<![ఀ-౿])(ఏమిటి|ఏమి|ఏంటి|ఏం|ఎందుకు|ఎలా|ఎవరు|ఎవరి|ఎప్పుడు|ఎక్కడ|ఎంత|ఎన్ని|ఏది|ఏ|చెప్పు|చెప్పండి|వివరించు|వివరించండి)(?![ఀ-౿])", r"అంటే ఏ")
+    r"(?<![ఀ-౿])(ఏమిటి|ఏమి|ఏంటి|ఏం|ఎందుకు|ఎలా|ఎవరు|ఎవరి|ఎప్పుడు|ఎక్కడ|ఎంత|ఎన్ని|ఏది|ఏ|చెప్పు|చెప్పండి|వివరించు|వివరించండి)(?![ఀ-౿])", r"అంటే ఏ|(?<![ఀ-౿])ఏమ")
 #: "if I close it ..." and reports ("the switch is open because ...") are not requests.
 _STATEMENT = P(r"\b(is|are|was|were|because|if|when|so that|isn't|aren't|kyunki|kyonki|isliye|jab|agar)\b", r"(?<!na )(?<!ni )(?<!ne )\b(hai|hain|tha|thi|hota|hoti)\b",
                r"(?<![ऀ-ॿ])(क्योंकि|इसलिए|जब|अगर)(?![ऀ-ॿ])", r"(?<!ना )(?<!नी )(?<!ने )(?<![ऀ-ॿ])(है|हैं|था|थी|होता|होती)(?![ऀ-ॿ])", r"\b(karne|kholne|jodne|dabane|lagane) (se|par)\b", r"(करने|खोलने|जोड़ने|दबाने) (से|पर)",
@@ -189,12 +200,16 @@ _VERB_FIRST = P(r"^(add|adjust|attach|begin|boil|bring|change|check|choose|clear
                 r"inspect|join|keep|lead|leave|let|lift|link|look|lower|make|measure|melt|open|pick|place|play|point|press|put|raise|reduce|release|remove|replace|reset|restart|reveal|run|select|set|show|shut|solidify|start|step|stop|study|swing|switch|take|time|turn|undo|unplug|use|vapou?rise|view|warm|wire|zoom|come|see|trace|walk|teach|explore|visit)\b")
 
 
+#: romanised Hindi puts the verb last ("bahar niklo", "mass 300 gram karo")
+_ROMAN_VERB_LAST = P(r"\b(karo|kardo|kar do|kijiye|rakho|rakh do|niklo|nikalo|jao|chalo|dikhao|hatao|jodo|lagao|uthao|banao|badlo|badhao|ghatao|kholo|roko|chalao|dekho|naapo|napo|pighlao|ubalo|jamao|do)$")
+
+
 def imperative(text: str) -> bool:
     """Is this phrased as a command? Only English word order tells; the other languages are guarded by endings (_STATEMENT)."""
     t = trim(normalise(text))
     if re.search("[ऀ-೿]", t) or detect_language(text)[0] != "en":
         return True
-    return _VERB_FIRST.search(_LEAD.sub("", t)) is not None
+    return _VERB_FIRST.search(_LEAD.sub("", t)) is not None or _ROMAN_VERB_LAST.search(t) is not None
 
 
 def is_question(text: str) -> bool:
@@ -225,7 +240,7 @@ NEXT = P(r"^(continue|resume|go on|carry on|next|next (one|stop|place)|move on|a
          r"^(తర్వాత|తరువాత|తర్వాతిది|కొనసాగించు|కొనసాగించండి|ముందుకు)$|కొనసాగించ|ముందుకు (వెళ్|పద|సాగ)|(తర్వాతి|తరువాతి) (చోటు|స్థల|ప్రదేశ|స్టాప్)")
 TOUR_START = P(r"\b(start|begin|restart)( the| a)?( guided)? (tour|walkthrough|walk)\b", r"^(show me around|guide me|give me a tour|tour|start tour)( please)?$", r"\b(tour|sair) (shuru|chalu|start) kar", r"(सैर|टूर|यात्रा) (शुरू|चालू)",
                r"(ಪ್ರವಾಸ|ಸುತ್ತಾಟ|ಟೂರ್)\S* (ಶುರು|ಆರಂಭ|ಪ್ರಾರಂಭ)", r"(பயண|டூர)\S* (தொடங்க|ஆரம்பி)", r"(పర్యటన|టూర్)\S* (మొదలు|ప్రారంభ)")
-PREVIOUS = P(r"\b(previous|last|earlier) (stop|place)\b", r"\bgo back( to the (previous|last) (stop|place))?$", r"^(previous|back)$", r"\bpichhe\b", r"\b(peeche|pichle|pichhla|pichla) (chalo|jao|stop|jagah)\b", r"^(पीछे|पिछला)$|पीछे (चलो|जाओ|चलिए)|पिछल(े|ी) (स्टॉप|जगह|पड़)",
+PREVIOUS = P(r"\b(previous|last|earlier) (stop|place)\b", r"\bgo back( to the (previous|last) (stop|place))?$", r"^(previous|back)$", r"\bpichhe\b", r"\b(peeche|pichle|pichhle|pichhli|pichhla|pichla) (chalo|jao|stop|jagah)\b", r"^(पीछे|पिछला)$|पीछे (चलो|जाओ|चलिए)|पिछल(े|ी) (स्टॉप|जगह|पड़)",
              r"^ಹಿಂದೆ$|ಹಿಂದಿನ (ಸ್ಥಳ|ನಿಲ್ದಾಣ|ಜಾಗ)|ಹಿಂದೆ (ಹೋಗ|ಸಾಗ)|ಹಿಂದಕ್ಕೆ", r"^(முந்தைய|பின்னால்)$|முந்தைய (இட|நிறுத்த)|பின்னால் (செல்|போ)|முந்தின இட", r"^(వెనక్కి|మునుపటిది)$|(మునుపటి|ముందటి|గత) (చోటు|స్థల|ప్రదేశ|స్టాప్)|వెనక్కి (వెళ్|పద)|వెనకకు")
 REPEAT = P(r"\b(repeat|say (that|it) again|once more|again please|come again|phir se (bolo|batao|sunao|kaho)|dobara (bolo|batao|sunao|kaho)|fir se (bolo|batao|sunao))\b", r"^(dobara|phir se|fir se)$",
            r"फिर से (बोलो|बताओ|बोलिए|बताइए|कहो|सुनाओ)|(दोबारा|दुबारा) (बोलो|बताओ|बोलिए|बताइए|कहो|सुनाओ)|दोहराओ|दोहराइए|एक बार (और|फिर)", r"(ಮತ್ತೆ|ಮತ್ತೊಮ್ಮೆ|ಇನ್ನೊಮ್ಮೆ) ಹೇಳ|ಪುನರಾವರ್ತ",
@@ -249,14 +264,14 @@ _QUIZ_REPEAT = P(r"\brepeat( the| that)? (question|options)\b", r"\bread( me)? (
 _QUIZ_EXPLAIN = P(r"^explain( the| this| that)?( answer| why| it)?$", r"^why$", r"^(samjhao|samjha do)$", r"^(समझाओ|समझाइए)$", r"^ವಿವರಿಸ", r"^விளக்கு", r"^వివరించ")
 _QUIZ_AGAIN = P(r"\b(try|play|start|take|do)( the| this| it)?( quiz)? again\b", r"\b(restart|redo) (the )?quiz\b", r"\bquiz (phir se|dobara)", r"क्विज (फिर से|दोबारा)", r"ಕ್ವಿಜ್ ಮತ್ತೆ|ಮತ್ತೆ ಕ್ವಿಜ್", r"மீண்டும் (க்விஸ்|வினாடி வினா)", r"మళ్ల?ీ క్విజ్")
 DISCOVER = P(
-    r"\b(i (want|would like|wanna|need) to (learn|know|study|explore|see|visit|go|understand)|i('d| would) like to (learn|see|explore|visit|understand|know))\b", r"\b(learn|study) about\b",
+    r"\b(i (want|would like|wanna|need) to (learn|know|study|explore|see|visit|go|understand)|i('d| would) like to (learn|see|explore|visit|study|go|understand|know))\b", r"\b(learn|study) about\b",
     r"\b(take me|bring me|show me|teach me|let'?s (learn|explore|go|see|visit|study)|can (we|you|i) (explore|see|visit|go|learn|open)|lead me|guide me)\b",
     # bare verbs only at the start, so an explanation like "the switch is open" is never a navigation request
     r"^(please )?(open|go to|go inside|visit|explore|start|enter|learn|show)\b",
-    r"\b(seekhna|sikhna|seekhni|jaanna|janna|samajhna|padhna|padhao|sikhao|le chalo|le chaliye|dikhao|dikhaiye|dikha do|chalo|chalte|chalein|le jao|kholo|khol do|ghumao|ghoomna|ghumna|dekhna|jaana|jana)\b",
-    r"(?<![ऀ-ॿ])(सीखना|सीखनी|जानना|समझना|पढ़ना|पढ़ाओ|पढ़ाइए|सिखाओ|सिखाइए|दिखाओ|दिखाइए|दिखा दो|ले चलो|ले चलिए|ले जाओ|चलो|चलिए|चलें|खोलो|खोलिए|घुमाओ|घूमना|देखना|देखनी|जाना|दिखा सकते)(?![ऀ-ॿ])",
+    r"\b(seekhna|sikhna|seekhni|jaanna|janna|samajhna|padhna|padhao|sikhao|le chalo|le chaliye|dikhao|dikhaiye|dikha do|dikha sakte|chalo|chalte|chalein|le jao|kholo|khol do|ghumao|ghoomna|ghumna|dekhna|jaana|jana)\b",
+    r"(?<![ऀ-ॿ])(सीखना|सीखनी|जानना|समझना|पढ़ना|पढ़ाओ|पढ़ाइए|सिखाओ|सिखाइए|दिखाओ|दिखाइए|दिखा दो|ले चलो|ले चलिए|ले जाओ|चलो|चलिए|चलें|चलते|खोलो|खोलिए|घुमाओ|घूमना|देखना|देखनी|जाना|दिखा सकते)(?![ऀ-ॿ])",
     r"ಕಲಿಯ|ಕಲಿಸ|ತೋರಿಸ|ಕರೆದುಕೊಂಡು|ಕರೆದೊಯ್|ತೆರೆಯ|ತೆರೆ(?![ಀ-೿])|ನೋಡಬೇಕು|ನೋಡೋಣ|ನೋಡಲು|ಹೋಗೋಣ|ಹೋಗಬೇಕು|ತಿಳಿಯಬೇಕು|ತಿಳಿದುಕೊಳ್ಳಬೇಕು|ಅನ್ವೇಷಿಸ|ಹೋಗಿ|ಹೋಗು",
-    r"கற்றுக்கொள்ள|கற்றுக் கொள்ள|கத்துக்க|கற்க|கற்பி|கற்றுக்கொடு|கற்றுத் தா|சொல்லிக்கொடு|சொல்லிக் கொடு|படிக்க|காட்டு|காண்பி|அழைத்து|கூட்டிட்டு|கூட்டிச்|திற|பார்க்க (வேண்டும்|விரும்பு|ணும்|லாம்)|பார்க்கணும்|பார்க்கலாம்|போகலாம்|போக வேண்டும்|போகணும்|செல்லலாம்|செல்ல வேண்டும்|செல்ல விரும்பு|அறிய விரும்பு|தெரிந்துகொள்ள",
+    r"கற்றுக்கொள்ள|கற்றுக் கொள்ள|கத்துக்க|கற்க|கற்பி|கற்றுக்கொடு|கற்றுத் தா|சொல்லிக்கொடு|சொல்லிக் கொடு|படிக்க|காட்டு|காண்பி|அழைத்து|கூட்டிட்டு|கூட்டிச்|திற|பார்க்க (வேண்டும்|விரும்பு|ணும்|லாம்)|பார்க்கணும்|பார்க்கலா|போகலா|போக வேண்டும்|போகணும்|செல்லலாம்|செல்ல வேண்டும்|செல்ல விரும்பு|அறிய விரும்பு|தெரிந்துகொள்ள",
     r"నేర్చుకో|నేర్ప|చూపించ|చూపు|చూపండి|తీసుకెళ్|తీసుకువెళ్|తీసుకు వెళ్|తెరువు|తెరవండి|తెరవ|చూడాలి|చూడాలను|చూద్దాం|వెళ్దాం|వెళ్లాలి|వెళ్ళాలి|తెలుసుకోవాలి|తెలుసుకోవాలను|ఓపెన్ చేయ",
     r"\b(kaliyabeku|kaliyalu|torisu|torisi|karedukondu hogu|kathukanum|kathukka|kaattu|kaattunga|kootitu po|nerchukovali|nerchukovaali|chupinchu|chupinchandi|teesukellu|teesukellandi)\b",
 )
@@ -368,10 +383,10 @@ _STARTV = P(r"\b(start|begin|run|play|bring|turn on|switch on|show|shuru|chalu|c
 _STOPV = P(r"\b(stop|end|halt|turn off|switch off|roko|rok do|band)\b", "रोको|रोक|" + _DEVB + "बंद", "ನಿಲ್ಲಿಸ", "நிறுத்து|நிறுத்தவும்", "ఆపు|ఆపండి|ఆప|నిలిప")
 #: going somewhere or learning: not a control
 _GOING = P(r"\b(take me|bring me|guide me|lead me|go to|walk (me )?to|learn|teach|study|about|le chalo|le chaliye|seekhna|sikhna|baare)\b", "ले चलो|ले चलिए|सीखना|सिखाओ|के बारे", "ಕರೆದುಕೊಂಡು|ಕರೆದೊಯ್|ಕಲಿ|ಬಗ್ಗೆ", "அழைத்து|கூட்டி|கற்|பற்றி", "తీసుకె|తీసుకువె|నేర్|గురించి")
-_INSPECTV = P(r"\b(inspect|examine|look at|look closely at|check out|study|jaancho|janch karo|jaanch karo|dhyan se dekho|paas se dekho|inspect karo)\b", "जांचो|जांच करो|जांच कीजिए|ध्यान से देखो|ध्यान से देखिए|पास से देखो|निरीक्षण", "ಪರೀಕ್ಷಿಸ|ಪರಿಶೀಲಿಸ|ಹತ್ತಿರದಿಂದ ನೋಡ|ಗಮನಿಸ", "ஆராய்|பரிசோதி|உற்றுப் பார்|கூர்ந்து பார்|ஆய்வு செய்", "పరిశీలించ|పరీక్షించ|దగ్గరగా చూ|గమనించ")
+_INSPECTV = P(r"\b(inspect|examine|look at|look closely at|check out|study|jaancho|janch karo|jaanch karo|dhyan se dekho|paas se dekho|inspect karo)\b", "जांचो|जांच करो|जांच कीजिए|ध्यान से देखो|ध्यान से देखिए|पास से देखो|निरीक्षण", "ಪರೀಕ್ಷಿಸ|ಪರಿಶೀಲಿಸ|ಹತ್ತಿರದಿಂದ ನೋಡ|ಗಮನಿಸ", "ஆராய|பரிசோதி|உற்றுப் பார்|கூர்ந்து பார்|ஆய்வு செய்", "పరిశీలించ|పరీక్షించ|దగ్గరగా చూ|గమనించ")
 
 _SOLID = P(r"\b(solid|ice|thos|baraf|barf)\b", "ठोस|बर्फ", "ಘನ|ಮಂಜುಗಡ್ಡೆ|ಐಸ್", "திட|திண்ம|பனிக்கட்டி|ஐஸ்", "ఘన|మంచు|ఐస్")
-_LIQUID = P(r"\b(liquid|drav|taral)\b", r"\b(to|into|as|make it) (a )?water\b", r"\bpaani (bana|mein badal)", "द्रव|तरल|पानी (बना|में बदल)", "ದ್ರವ|ನೀರಾಗಿ", "திரவ|நீராக", "ద్రవ|నీరుగా|నీటిగా")
+_LIQUID = P(r"\b(liquid|drav|taral)\b", r"\b(to|into|as|make it) (a )?water\b", r"\bpaani (bana|mein badal)", "द्रव(?!्यमान)|तरल|पानी (बना|में बदल)", "ದ್ರವ|ನೀರಾಗಿ", "திரவ|நீராக", "ద్రవ|నీరుగా|నీటిగా")
 _GAS = P(r"\b(gas|steam|vapou?r|gais|bhaap|bhap)\b", "गैस|भाप", "ಅನಿಲ|ಗ್ಯಾಸ್|ಆವಿ|ಹಬೆ", "வாயு|நீராவி|ஆவி|கேஸ்", "వాయు|ఆవిరి|గ్యాస్")
 _MELT = P(r"\b(melt|pighlao|pighla do)\b", "पिघलाओ|पिघला", "ಕರಗಿಸ", "உருக்கு|உருக்கவும்", "కరిగించ")
 _BOIL = P(r"\b(boil|evaporate|vapou?rise|ubalo|ubal do)\b", "उबालो|उबाल", "ಕುದಿಸ", "கொதிக்க", "మరిగించ|ఉడికించ")
@@ -452,7 +467,7 @@ _OBJECTS: dict[str, tuple[str, dict[str, re.Pattern]]] = {
         "pillar": W("pillar|ashokan pillar|stambh|स्तंभ|स्तम्भ|ಸ್ತಂಭ|தூண்|தூணை|స్తంభ"), "vedika": W("vedika|railing|railings|वेदिका|ವೇದಿಕಾ|வேதிகா|వేదిక"), "anda": W("anda|dome|अंड|अण्ड|गुंबद|ಅಂಡ|ಗುಮ್ಮಟ|அண்ட|குவிமாட|అండ|గుమ్మట"),
         "medhi": W("medhi|terrace|मेधी|ಮೇಧಿ|மேதி|మేధి"), "harmika": W("harmika|हर्मिका|ಹರ್ಮಿಕಾ|ஹர்மிகா|హర్మిక")}),
     "giza": ("giza.inspect", {
-        "khafre": W("khafre|second pyramid|pyramid of khafre|खफ़रे|ಖಫ್ರೆ|காஃப்ரே|ఖఫ్రే"), "menkaure": W("menkaure|third pyramid|pyramid of menkaure|मेनकौर|ಮೆನ್ಕೌರೆ|மென்கௌரே|మెన్కౌరే"), "sphinx": W("sphinx|great sphinx|स्फिंक्स|ಸ್ಫಿಂಕ್ಸ್|ஸ்பிங்க்ஸ்|స్ఫింక్స్"),
+        "khafre": W("khafre|second pyramid|pyramid of khafre|खफ़रे|ಖಫ್ರೆ|காஃப்ரே|ఖఫ్రే"), "menkaure": W("menkaure|third pyramid|pyramid of menkaure|मेनकौर|ಮೆನ್ಕೌರೆ|மென்கௌரே|మెన్కౌరే"), "sphinx": W("sphinx|great sphinx|स्फिंक्स|ಸ್ಫಿಂಕ್ಸ್|ஸ்பிங்க்ஸ்|ஸ்பிங்க்ஸ|స్ఫింక్స్"),
         "causeway": W("causeway|valley temple|temple|मंदिर|ದೇವಾಲಯ|கோயில்|கோவில்|దేవాలయ|గుడి"), "cemeteries": W("cemetery|cemeteries|mastaba|mastabas|tombs|कब्र|मस्तबा|ಸಮಾಧಿ|கல்லறை|సమాధ"), "workers": W("workers|workers' town|workers town|मजदूर|ಕಾರ್ಮಿಕ|தொழிலாளர்|కార్మిక"),
         "great": W("great pyramid|khufu|pyramid of khufu|महान पिरामिड|ಮಹಾ ಪಿರಮಿಡ್|பெரிய பிரமிட|గొప్ప పిరమిడ్|గ్రేట్ పిరమిడ్")}),
     "pyramid-interior": ("pyramid.inspect", {
@@ -817,7 +832,7 @@ def parse_option(text: str, options: list[str]) -> OptionMatch | None:
         return None
     letters = {_LETTERS[w] for w in toks if w in _LETTERS}
     if len(toks) == 1 and _OPTION_WORD.search(t) and toks[0] in _SPOKEN_LETTERS:
-        letters = {_SPOKEN_LETTERS[toks[0]]}
+        return OptionMatch(_SPOKEN_LETTERS[toks[0]], asked=asked) if _SPOKEN_LETTERS[toks[0]] < n else OptionMatch(ambiguous=True)
     plain = [w for w in toks if w not in _LETTERS and not _OR_WORD.search(w)]
     if letters and (not plain or (_OPTION_WORD.search(t) and len(plain) <= 2 and toks[0] in _LETTERS)):
         if len(letters) > 1:
@@ -912,7 +927,7 @@ def classify(text: str, *, world_id: str | None = None, mission_id: str | None =
     if pending_confirmation and is_no(text):
         return Classification("DECLINE", 0.95)
     c = _classify(text, t, world_id, mission_id, available_waypoints, available_controls, tour_active, quiz_open)
-    if c.intent in COMMANDS and negated(text):
+    if (c.intent in COMMANDS and negated(text)) or (c.intent in ("GENERAL_QA", "UNCLEAR", "ANSWER_MISSION") and prohibited(text) and not _WH_START.search(t)):
         return Classification("DECLINE", 0.9, refused="negated")
     return c
 
@@ -979,7 +994,6 @@ def _classify(text: str, t: str, world_id: str | None, mission_id: str | None, a
                 return Classification("EXPLAIN_EXPERIMENT" if cid == "lab.status" else "CONTROL_EXPERIMENT", 0.9, control_id=cid, control=ControlMatch(cid))
     discover = DISCOVER.search(t) is not None and not _SHOW_HOW.search(t) and not _WH_START.search(t) and not re.search(r"\bwhat (happens|will happen|would happen)\b|\bwhat if\b", t)
     asks = asks or _SHOW_HOW.search(t) is not None
-    question = asks and not discover
     # ---- controls of this world
     statement = _STATEMENT.search(t) is not None
     if not (asks and not (discover and _ASK_YOU.search(t))) and not statement and imperative(text):
@@ -1020,7 +1034,7 @@ def _classify(text: str, t: str, world_id: str | None, mission_id: str | None, a
             if other != world_id and (m := match_control(text, other)):
                 return Classification("UNCLEAR", 0.9, control_id=m.control_id, refused="other_world")
     if asks or not mission_id:
-        return Classification("GENERAL_QA", 0.8 if question else 0.5, topic=res.topic)
+        return Classification("GENERAL_QA", 0.8 if asks else 0.5, topic=res.topic)
     # In a mission, a statement that is not a command is the learner's explanation.
     return Classification("ANSWER_MISSION", 0.7, topic=res.topic)
 
