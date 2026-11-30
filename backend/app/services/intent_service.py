@@ -231,7 +231,7 @@ _TOUR_W = W("tour|walkthrough|guided walk|sair|सैर|टूर|यात्�
 PAUSE_TOUR = P(r"^pause\b", r"\bpause (the |this )?(tour|walkthrough|guide|walk)\b", r"\b(tour|walkthrough|sair) (ko )?(roko|rok do|rokiye|pause karo)\b", r"\bpause kar", r"\bhold on\b", r"\bwait here\b", r"\bthoda ruko\b",
                r"(टूर|सैर|यात्रा) (को )?(रोको|रोक दो|रोकिए|रोक दीजिए)|थोड़ा रुको|पॉज", r"(ಪ್ರವಾಸ|ಸುತ್ತಾಟ|ಟೂರ್)\S* (ನಿಲ್ಲಿಸ|ತಡೆ|ವಿರಾಮ)|ಸ್ವಲ್ಪ ನಿಲ್ಲಿಸ|ವಿರಾಮ ಕೊಡ|ಪಾಸ್ ಮಾಡ",
                r"(பயண|டூர)\S* (நிறுத்|இடைநிறுத்)|இடைநிறுத்த|கொஞ்சம் நிறுத்த|பாஸ் செய்", r"(పర్యటన|టూర్|యాత్ర)\S* (ఆప|నిలిప|విరామ)|కాసేపు ఆప|పాజ్ చేయ")
-FREE = P(r"\b(explore|look around|walk) (on my own|by myself|myself|alone|freely)\b", r"\bfree explore\b", r"\bexplore freely\b", r"\bstop guiding\b", r"\bend the tour\b", r"\bleave the tour\b", r"\b(let me|i want to) explore\b$",
+FREE = P(r"\b(explore|look around|walk) (on my own|by myself|myself|alone|freely)\b", r"\bfree explore\b", r"\bexplore freely\b", r"\bstop guiding\b", r"\bend the tour\b", r"\b(leave|exit|quit) the tour\b", r"\b(let me|i want to) explore\b$",
          r"\bkhud (se )?(dekh|ghoom)", r"\bakele (ghoom|dekh)", r"खुद (से )?(देख|घूम)|अकेले (घूम|देख)", r"ನಾನೇ (ನೋಡ|ಸುತ್ತ|ಅನ್ವೇಷ)|ಸ್ವತಂತ್ರವಾಗಿ", r"நானே (சுற்ற|பார்|ஆராய)|தனியாக(ச்)? சுற்ற|சுதந்திரமாக", r"నేనే (చూ|తిర|అన్వేష)|స్వేచ్ఛగా|ఒంటరిగా (తిర|చూ)")
 RESUME_PAUSED = P(r"\b(resume|unpause)\b", r"\b(tour|sair) phir se (shuru|chalu)\b", r"(सैर|टूर|यात्रा) (फिर से|दोबारा) (शुरू|चालू)", r"(ಪ್ರವಾಸ|ಸುತ್ತಾಟ|ಟೂರ್)\S* (ಮತ್ತೆ|ಪುನಃ) (ಶುರು|ಆರಂಭ|ಪ್ರಾರಂಭ)", r"(பயண|டூர)\S* மீண்டும் தொடங்க", r"(పర్యటన|టూర్)\S* (మళ్లీ|మళ్ళీ|తిరిగి) (మొదలు|ప్రారంభ)")
 NEXT = P(r"^(continue|resume|go on|carry on|next|next (one|stop|place)|move on|aage|aage chalo|aage badho|chalo aage|agla|agla stop|agli jagah|keep going)$", r"\b(continue|resume) (the |with the )?(tour|walkthrough)\b", r"\bnext (stop|place)\b",
@@ -267,12 +267,12 @@ DISCOVER = P(
     r"\b(i (want|would like|wanna|need) to (learn|know|study|explore|see|visit|go|understand)|i('d| would) like to (learn|see|explore|visit|study|go|understand|know))\b", r"\b(learn|study) about\b",
     r"\b(take me|bring me|show me|teach me|let'?s (learn|explore|go|see|visit|study)|can (we|you|i) (explore|see|visit|go|learn|open)|lead me|guide me)\b",
     # bare verbs only at the start, so an explanation like "the switch is open" is never a navigation request
-    r"^(please )?(open|go to|go inside|visit|explore|start|enter|learn|show)\b",
+    r"^(please )?(open|go to|go back to|go inside|visit|explore|start|enter|learn|show)\b",
     r"\b(seekhna|sikhna|seekhni|jaanna|janna|samajhna|padhna|padhao|sikhao|le chalo|le chaliye|dikhao|dikhaiye|dikha do|dikha sakte|chalo|chalte|chalein|le jao|kholo|khol do|ghumao|ghoomna|ghumna|dekhna|jaana|jana)\b",
     r"(?<![ऀ-ॿ])(सीखना|सीखनी|जानना|समझना|पढ़ना|पढ़ाओ|पढ़ाइए|सिखाओ|सिखाइए|दिखाओ|दिखाइए|दिखा दो|ले चलो|ले चलिए|ले जाओ|चलो|चलिए|चलें|चलते|खोलो|खोलिए|घुमाओ|घूमना|देखना|देखनी|जाना|दिखा सकते)(?![ऀ-ॿ])",
     r"ಕಲಿಯ|ಕಲಿಸ|ತೋರಿಸ|ಕರೆದುಕೊಂಡು|ಕರೆದೊಯ್|ತೆರೆಯ|ತೆರೆ(?![ಀ-೿])|ನೋಡಬೇಕು|ನೋಡೋಣ|ನೋಡಲು|ಹೋಗೋಣ|ಹೋಗಬೇಕು|ತಿಳಿಯಬೇಕು|ತಿಳಿದುಕೊಳ್ಳಬೇಕು|ಅನ್ವೇಷಿಸ|ಹೋಗಿ|ಹೋಗು",
     r"கற்றுக்கொள்ள|கற்றுக் கொள்ள|கத்துக்க|கற்க|கற்பி|கற்றுக்கொடு|கற்றுத் தா|சொல்லிக்கொடு|சொல்லிக் கொடு|படிக்க|காட்டு|காண்பி|அழைத்து|கூட்டிட்டு|கூட்டிச்|திற|பார்க்க (வேண்டும்|விரும்பு|ணும்|லாம்)|பார்க்கணும்|பார்க்கலா|போகலா|போக வேண்டும்|போகணும்|செல்லலாம்|செல்ல வேண்டும்|செல்ல விரும்பு|அறிய விரும்பு|தெரிந்துகொள்ள",
-    r"నేర్చుకో|నేర్ప|చూపించ|చూపు|చూపండి|తీసుకెళ్|తీసుకువెళ్|తీసుకు వెళ్|తెరువు|తెరవండి|తెరవ|చూడాలి|చూడాలను|చూద్దాం|వెళ్దాం|వెళ్లాలి|వెళ్ళాలి|తెలుసుకోవాలి|తెలుసుకోవాలను|ఓపెన్ చేయ",
+    r"నేర్చుకో|నేర్ప|చూపించ|చూపు|చూపండి|తీసుకెళ్|తీసుకువెళ్|తీసుకు వెళ్|తెరువు|తెరవండి|తెరవ|చూడాలి|చూడాలన|చూద్దాం|వెళ్దాం|వెళ్లాలి|వెళ్ళాలి|తెలుసుకోవాలి|తెలుసుకోవాలను|ఓపెన్ చేయ",
     r"\b(kaliyabeku|kaliyalu|torisu|torisi|karedukondu hogu|kathukanum|kathukka|kaattu|kaattunga|kootitu po|nerchukovali|nerchukovaali|chupinchu|chupinchandi|teesukellu|teesukellandi)\b",
 )
 TOUR = P(r"\b(tour|walkthrough|walk me through|take me through|guide me through|show me around|guided)\b")
@@ -355,7 +355,7 @@ def parse_side(text: str) -> str | None:
 _DEVB = "(?<![ऀ-ॿ])"
 _WIRE = W("wire|wires|taar|cable|wiring|तार|तारों|वायर|ತಂತಿ|ವೈರ್|ವೈರನ್|கம்பி|வயர்|ஒயர்|வயரை|తీగ|వైర్|వైరు|వైరు")
 _DISCONNECT = P(r"\b(disconnect|remove|delete|unplug|detach|take (off|out|away)|hatao|hata do|nikalo|nikal do)\b", _DEVB + "(हटाओ|हटा|हटाइए|निकालो|निकाल|डिस्कनेक्ट)", "ತೆಗೆ|ಡಿಸ್ಕನೆಕ್ಟ್|ಬೇರ್ಪಡಿಸ", "அகற்ற|நீக்க|எடுத்துவிடு|எடு(?!த்துக்)|துண்டி|டிஸ்கனெக்ட்|கழற்ற", "తీసివేయ|తీసేయ|తొలగించ|డిస్కనెక్ట్|విడదీయ|తీయి|తీయండి")
-_CONNECT = P(r"\b(connect|join|attach|link|hook up|jodo|jod do|jodiye|joro|jodna|wire up)\b", r"\b(add|put|draw|make|run|place|use) (a |one |another |the )?(new )?wire\b", r"\b(wire|taar) (lagao|laga do|jodo)\b", r"\bwire the\b",
+_CONNECT = P(r"\b(connect|join|attach|link|hook( up)?|jodo|jod do|jodiye|joro|jodna|wire up)\b", r"\b(add|put|draw|make|run|place|use) (a |one |another |the )?(new )?wire\b", r"\b(wire|taar) (lagao|laga do|jodo)\b", r"\bwire the\b",
              _DEVB + "(जोड़ो|जोड़ दो|जोड़िए|जोड़ें|जोड़ना|जोड़ दीजिए|कनेक्ट)", "(तार|वायर) (लगाओ|लगा)", "(?<![ಀ-೿])(ಜೋಡಿಸ|ಸೇರಿಸ|ಕನೆಕ್ಟ್|ಸಂಪರ್ಕಿಸ|ಸಂಪರ್ಕ ಮಾಡ)", "(?<![஀-௿])(இணை|கனெக்ட்|சேர்த்து|சேர்|பொருத்து)", "(?<![ఀ-౿])(కలప|కలుపు|కనెక్ట్|జత చేయ|జతచేయ|జోడించ)")
 _LAST = P(r"\b(last|latest|recent|newest|aakhri|akhri|akhiri|pichhla|pichla)\b", "आखिरी|आख़िरी|अंतिम|पिछला", "ಕೊನೆ|ಕಡೆಯ", "கடைசி", "చివరి")
 _BETWEEN = P(r"\b(between|beech|from)\b", "बीच", "ನಡುವ|ಮಧ್ಯ", "இடையே|இடையில்|நடுவில்", "మధ్య")
@@ -370,7 +370,7 @@ _STATUS = P(r"\bwhy (is|isn't|does|doesn't|won't|is it|are).*\b(not|n't|isn't|do
             "बल्ब क्यों नहीं|(सर्किट|परिपथ) (समझाओ|जांचो|की जांच|पूरा है)", "ಬಲ್ಬ್ (ಯಾಕೆ|ಏಕೆ) (ಉರಿಯ|ಹೊತ್ತ|ಬೆಳಗ)|ಸರ್ಕ್ಯೂಟ್ (ವಿವರಿಸ|ಪರಿಶೀಲಿಸ)", "பல்ப் ஏன் (எரிய|ஒளிர)|ஏன் பல்ப் (எரிய|ஒளிர)|(சுற்றை|சர்க்யூட்டை) விளக்கு", "బల్బు? ఎందుకు (వెలగ|వెలుగ)|సర్క్యూట్\\S* వివరించ")
 _ON = P(r"\bon\b", r"\b(chalu|jalao|jala do|dabao)\b", "ऑन|चालू|दबाओ|दबा दो|जलाओ", "ಆನ್|ಒತ್ತ", "ஆன்|போடு|போடவும்|அழுத்து|இயக்கு", "ఆన్|వేయి|వేయండి|నొక్క")
 _OFF = P(r"\boff\b", r"\b(bujhao|bujha do)\b", "ऑफ|बुझा", "ಆಫ್|ಆರಿಸ", "ஆஃப்|ஆப்|அணை", "ఆఫ్|ఆర్పు|ఆర్పండి|ఆపు|ఆపండి")
-_CLOSE = P(r"\b(close|shut|press)\b", "क्लोज", "ಮುಚ್ಚಿ|ಮುಚ್ಚು|ಕ್ಲೋಸ್", "மூடு|மூடவும்|க்ளோஸ்|குளோஸ்|கிளோஸ்", "మూయ|మూసి|మూసే|క్లోజ్")
+_CLOSE = P(r"\b(close|shut)\b", "क्लोज", "ಮುಚ್ಚಿ|ಮುಚ್ಚು|ಕ್ಲೋಸ್", "மூடு|மூடவும்|க்ளோஸ்|குளோஸ்|கிளோஸ்", "మూయ|మూసి|మూసే|క్లోజ్")
 _OPEN = P(r"\b(open|kholo|khol do|kholiye)\b", "खोलो|खोलिए|खोल दो|ओपन", "ತೆರೆ|ಓಪನ್", "திற|ஓபன்", "తెరువు|తెరవ|తెరిచ|తెరు|ఓపెన్")
 _BAND = P(r"\bband\b", _DEVB + "बंद")
 _LIGHT = P(_PARTS["bulb"].pattern, r"\blight\b", "लाइट|ಲೈಟ್|லைட்|లైట్")
@@ -392,7 +392,7 @@ _MELT = P(r"\b(melt|pighlao|pighla do)\b", "पिघलाओ|पिघला",
 _BOIL = P(r"\b(boil|evaporate|vapou?rise|ubalo|ubal do)\b", "उबालो|उबाल", "ಕುದಿಸ", "கொதிக்க", "మరిగించ|ఉడికించ")
 _FREEZE = P(r"\b(freeze|solidify|jamao|jama do)\b", "जमाओ|जमा दो", "ಹೆಪ್ಪುಗಟ್ಟಿಸ", "உறைய", "గడ్డకట్టించ")
 _TEMP = P(r"\b(temperature|temp|taapmaan|tapmaan|tapman|degrees?|celsius)\b", "तापमान|डिग्री", "ತಾಪಮಾನ|ಉಷ್ಣ|ಡಿಗ್ರಿ", "வெப்பநிலை|டிகிரி", "ఉష్ణోగ్రత|డిగ్రీ")
-_HEAT = P(r"\b(heat|warm|cool|garam|thanda)\b", "गर्म|गरम|ठंडा", "ಬಿಸಿ ಮಾಡ|ತಂಪ", "சூடா|சூடு|குளிர", "వేడి చేయ|వేడిచేయ|చల్ల")
+_HEAT = P(r"(?:^|\bto )(heat|warm|cool)\b|\b(hotter|colder|warmer|cooler|garam|thanda)\b", "गर्म|गरम|ठंडा", "ಬಿಸಿ ಮಾಡ|ತಂಪ", "சூடா|சூடு|குளிர", "వేడి చేయ|వేడిచేయ|చల్ల")
 _LENGTH = P(r"\b(length|long|longer|shorter|lambai|lambaai)\b", "लंबाई|लम्बाई", "ಉದ್ದ", "நீள", "పొడవ")
 _MASS = P(r"\b(mass|weight|heavier|lighter|bob|dravyaman|wazan|vajan)\b", "द्रव्यमान|वजन|भार", "ದ್ರವ್ಯರಾಶಿ|ತೂಕ", "நிறை|எடை", "ద్రవ్యరాశి|బరువు")
 _PENDULUM = P(r"\b(pendulum|string|swing)\b", "लोलक|पेंडुलम", "ಲೋಲಕ|ಪೆಂಡುಲಮ್", "ஊசல|ஊசலின்|பெண்டுலம்", "లోలక|పెండ్యులం")
@@ -613,7 +613,7 @@ def _match_lab(t: str, text: str) -> ControlMatch | None:
             return ControlMatch("lab.switch", missing="value") if has_switch else ControlMatch("lab.switch", "open")
         if close != opened:
             return ControlMatch("lab.switch", "close" if close else "open")
-        if close and opened:
+        if (close and opened) or (has_switch and P(r"\b(flip|toggle|press|throw)\b").search(t)):
             return ControlMatch("lab.switch", missing="value")
     picked = [k for k, p in _PARTS.items() if p.search(t)]
     if _PICK.search(t) and len(picked) == 1 and not going:
@@ -664,9 +664,11 @@ def _match_dholavira(t: str, _text: str) -> ControlMatch | None:
 
 def _match_sanchi(t: str, _text: str) -> ControlMatch | None:
     m = _match_inspect("sanchi", t)
+    phase = _one(_PHASES, t)
+    if phase and P(r"^go to\b.*\b(phase|period)\b").search(t):
+        return ControlMatch("sanchi.phase", phase)
     if m or _GOING.search(t):
         return m
-    phase = _one(_PHASES, t)
     pillar = _OBJECTS["sanchi"][1]["pillar"].search(t)
     if not pillar and phase and (_SETV.search(t) or _SHOWV.search(t)):
         return ControlMatch("sanchi.phase", phase)
@@ -1031,7 +1033,7 @@ def _classify(text: str, t: str, world_id: str | None, mission_id: str | None, a
     # A command that exists, but in another world: say so, never run it here.
     if not asks and not statement and imperative(text) and not mission_id_answers(t, mission_id):
         for other in _MATCHERS:
-            if other != world_id and (m := match_control(text, other)):
+            if other != world_id and (m := match_control(text, other)) and (not m.missing or m.missing in ("from", "to")):
                 return Classification("UNCLEAR", 0.9, control_id=m.control_id, refused="other_world")
     if asks or not mission_id:
         return Classification("GENERAL_QA", 0.8 if asks else 0.5, topic=res.topic)

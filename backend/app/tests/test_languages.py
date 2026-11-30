@@ -371,7 +371,7 @@ def test_yes_to_a_question_about_a_missing_end_repeats_the_question(word):
     assert not r.actions and r.pending_action and r.pending_action.missing == "to" and r.clarification == L.say("missing_to", "en")
 
 
-@pytest.mark.parametrize("word", ["cancel", "no", "stop", "never mind", "रद्द करो", "रहने दो", "nahi", "ಬೇಡ", "ರದ್ದು ಮಾಡಿ", "வேண்டாம்", "வத்து".replace("வத்து", "ரத்து செய்"), "వద్దు", "రద్దు చేయండి", "don't connect it"])
+@pytest.mark.parametrize("word", ["cancel", "no", "stop", "never mind", "रद्द करो", "रहने दो", "nahi", "ಬೇಡ", "ರದ್ದು ಮಾಡಿ", "வேண்டாம்", "ரத்து செய்", "వద్దు", "రద్దు చేయండి", "don't connect it"])
 def test_cancelling_an_unfinished_request(word):
     for p in (Action(type="CONTROL_EXPERIMENT", control_id="lab.connect", params={"from": "battery.pos"}, missing="to"), RESET):
         r = lab(word, pending_action=p)
@@ -427,7 +427,7 @@ def test_the_same_command_twice_gives_the_same_validated_action():
 # ------------------------------------------------------------------------------------ numbers
 @pytest.mark.parametrize("text,control,value", [
     ("set the temperature to 60", "chemistry.temperature", "60"), ("set the temperature to minus ten degrees", "chemistry.temperature", "-10"), ("heat it to 99.5 degrees", "chemistry.temperature", "99.5"),
-    ("set the pendulum length to fifty", "physics.length", "50"), ("set the pendulum length to half a metre".replace("half a", "0.5"), "physics.length", "50"), ("set the mass to one hundred and fifty grams", "physics.mass", "150"),
+    ("set the pendulum length to fifty", "physics.length", "50"), ("set the pendulum length to 0.5 metre", "physics.length", "50"), ("set the mass to one hundred and fifty grams", "physics.mass", "150"),
     ("make the mass 0.2 kg", "physics.mass", "200"), ("change the length from 30 to 80 cm", "physics.length", "80"), ("तापमान ६० डिग्री करो", "chemistry.temperature", "60"), ("ತಾಪಮಾನ 60 ಡಿಗ್ರಿ ಮಾಡಿ", "chemistry.temperature", "60"),
     ("வெப்பநிலையை 60 ஆக மாற்று", "chemistry.temperature", "60"), ("ఉష్ణోగ్రతను 60 కి మార్చండి", "chemistry.temperature", "60"), ("ಲೋಲಕದ ಉದ್ದ ಐವತ್ತು ಸೆಂಟಿಮೀಟರ್ ಮಾಡಿ", "physics.length", "50"),
     ("ஊசலின் நீளத்தை ஐம்பது சென்டிமீட்டர் ஆக மாற்று", "physics.length", "50"), ("లోలకం పొడవు యాభై సెంటీమీటర్లు చేయండి", "physics.length", "50"),
@@ -558,6 +558,27 @@ def test_a_bare_next_starts_nothing(text):
 @pytest.mark.parametrize("text", ["start the tour", "टूर शुरू करो", "tour shuru karo", "ಪ್ರವಾಸ ಶುರು ಮಾಡಿ", "பயணத்தைத் தொடங்கு", "పర్యటన మొదలుపెట్టండి"])
 def test_asking_for_the_tour_starts_it(text):
     assert ask(text, world_id="mohenjo-daro").actions[0].start_tour
+
+
+@pytest.mark.parametrize("text,world,expected", [
+    ("flip the switch", "science-lab", ("lab.switch", "value")), ("make it hotter", "science-lab", ("chemistry.temperature", "value")), ("connect them", "science-lab", ("lab.connect", "from")),
+    ("change the season", "dholavira", ("dholavira.season", "value")),
+])
+def test_incomplete_commands_ask_one_question(text, world, expected):
+    r = ask(text, world_id=world)
+    assert not r.actions and (r.pending_action.control_id, r.pending_action.missing) == expected and r.clarification
+
+
+@pytest.mark.parametrize("text", ["show me something cool", "I want to see the King", "hold my hand", "stop the music", "open the pod bay doors", "take it easy"])
+@pytest.mark.parametrize("world", ["science-lab", "mohenjo-daro", "geo-explorer", None])
+def test_loose_talk_operates_nothing(text, world):
+    r = ask(text, world_id=world)
+    assert not [a for a in r.actions if a.type == "CONTROL_EXPERIMENT"] and (r.pending_action is None or r.pending_action.type == "OPEN_TOPIC")
+
+
+def test_going_back_to_a_named_place_is_navigation():
+    assert ask("go back to the entrance", world_id="pyramid-interior").actions[0].waypoint_id == "entrance"
+    assert ask("exit the tour", world_id="pyramid-interior", tour_active=True).actions[0].control == "free_explore"
 
 
 # ------------------------------------------------------------------------------------ confidence, scope and safety
