@@ -320,12 +320,14 @@ export function execute(a: ConversationAction, text: string) {
       if (a.control === "slower") return repeatSlower();
       return;
     case "SET_LANGUAGE":
-      if (a.language) useVoice.getState().setLanguage(a.language);
+      if (a.language && (a.language === "en" || a.language === "hi" || a.language === "kn")) useVoice.getState().setLanguage(a.language);
       return;
     case "CONTROL_EXPERIMENT": {
       const fn = a.control_id ? registry.world.controls?.[a.control_id] : undefined;
       if (!fn) return chiragSays("I can't do that here.");
-      const said = fn(a.value);
+      if (a.missing) return; // a partial action waits for its argument and never runs
+      const out = fn(a.value, a.params ?? {});
+      const said = typeof out === "object" ? [out.say, out.state, out.next].filter(Boolean).join(" ") : out;
       const control = CATALOG.controls.find((c) => c.id === a.control_id);
       // undefined: say a plain confirmation; "": the world already spoke; text: the world's own result or refusal
       if (said === undefined) chiragSays(`${control?.label ?? "Done"}${a.value ? `: ${a.value}` : ""}.`);

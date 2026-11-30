@@ -777,14 +777,152 @@
     "close",
     "open"
    ],
-   "confirm": false
+   "confirm": false,
+   "number": null,
+   "unit": "",
+   "params": {},
+   "optional": [],
+   "reversible": true
+  },
+  {
+   "id": "lab.connect",
+   "world_id": "science-lab",
+   "label": "Connect two terminals",
+   "values": [],
+   "confirm": false,
+   "number": null,
+   "unit": "",
+   "params": {
+    "from": [
+     "battery.pos",
+     "battery.neg",
+     "bulb.a",
+     "bulb.b",
+     "switch.a",
+     "switch.b"
+    ],
+    "to": [
+     "battery.pos",
+     "battery.neg",
+     "bulb.a",
+     "bulb.b",
+     "switch.a",
+     "switch.b"
+    ]
+   },
+   "optional": [],
+   "reversible": true
+  },
+  {
+   "id": "lab.disconnect",
+   "world_id": "science-lab",
+   "label": "Remove a wire",
+   "values": [
+    "last",
+    "between"
+   ],
+   "confirm": false,
+   "number": null,
+   "unit": "",
+   "params": {
+    "from": [
+     "battery.pos",
+     "battery.neg",
+     "bulb.a",
+     "bulb.b",
+     "switch.a",
+     "switch.b"
+    ],
+    "to": [
+     "battery.pos",
+     "battery.neg",
+     "bulb.a",
+     "bulb.b",
+     "switch.a",
+     "switch.b"
+    ]
+   },
+   "optional": [
+    "from",
+    "to"
+   ],
+   "reversible": true
+  },
+  {
+   "id": "lab.undo",
+   "world_id": "science-lab",
+   "label": "Undo the last change",
+   "values": [],
+   "confirm": false,
+   "number": null,
+   "unit": "",
+   "params": {},
+   "optional": [],
+   "reversible": true
+  },
+  {
+   "id": "lab.pick",
+   "world_id": "science-lab",
+   "label": "Pick up a component",
+   "values": [
+    "battery",
+    "switch",
+    "bulb"
+   ],
+   "confirm": false,
+   "number": null,
+   "unit": "",
+   "params": {},
+   "optional": [],
+   "reversible": true
+  },
+  {
+   "id": "lab.place",
+   "world_id": "science-lab",
+   "label": "Place the component on the bench",
+   "values": [],
+   "confirm": false,
+   "number": null,
+   "unit": "",
+   "params": {},
+   "optional": [],
+   "reversible": true
+  },
+  {
+   "id": "lab.status",
+   "world_id": "science-lab",
+   "label": "Explain the circuit",
+   "values": [],
+   "confirm": false,
+   "number": null,
+   "unit": "",
+   "params": {},
+   "optional": [],
+   "reversible": false
+  },
+  {
+   "id": "lab.demo",
+   "world_id": "science-lab",
+   "label": "Show me how (demonstration)",
+   "values": [],
+   "confirm": false,
+   "number": null,
+   "unit": "",
+   "params": {},
+   "optional": [],
+   "reversible": true
   },
   {
    "id": "lab.reset",
    "world_id": "science-lab",
    "label": "Reset the experiment",
    "values": [],
-   "confirm": true
+   "confirm": true,
+   "number": null,
+   "unit": "",
+   "params": {},
+   "optional": [],
+   "reversible": false
   },
   {
    "id": "chemistry.state",
@@ -795,7 +933,88 @@
     "liquid",
     "gas"
    ],
-   "confirm": false
+   "confirm": false,
+   "number": null,
+   "unit": "",
+   "params": {},
+   "optional": [],
+   "reversible": true
+  },
+  {
+   "id": "chemistry.temperature",
+   "world_id": "science-lab",
+   "label": "Chamber temperature",
+   "values": [],
+   "confirm": false,
+   "number": [
+    -20,
+    120
+   ],
+   "unit": "degrees Celsius",
+   "params": {},
+   "optional": [],
+   "reversible": true
+  },
+  {
+   "id": "physics.length",
+   "world_id": "science-lab",
+   "label": "Pendulum length",
+   "values": [],
+   "confirm": false,
+   "number": [
+    20,
+    100
+   ],
+   "unit": "centimetres",
+   "params": {},
+   "optional": [],
+   "reversible": true
+  },
+  {
+   "id": "physics.mass",
+   "world_id": "science-lab",
+   "label": "Pendulum mass",
+   "values": [],
+   "confirm": false,
+   "number": [
+    100,
+    500
+   ],
+   "unit": "grams",
+   "params": {},
+   "optional": [],
+   "reversible": true
+  },
+  {
+   "id": "physics.time",
+   "world_id": "science-lab",
+   "label": "Time one swing",
+   "values": [],
+   "confirm": false,
+   "number": null,
+   "unit": "",
+   "params": {},
+   "optional": [],
+   "reversible": false
+  },
+  {
+   "id": "biology.part",
+   "world_id": "science-lab",
+   "label": "Plant cell part",
+   "values": [
+    "wall",
+    "membrane",
+    "nucleus",
+    "vacuole",
+    "chloroplast",
+    "mitochondrion"
+   ],
+   "confirm": false,
+   "number": null,
+   "unit": "",
+   "params": {},
+   "optional": [],
+   "reversible": true
   },
   {
    "id": "dholavira.season",
@@ -805,7 +1024,12 @@
     "monsoon",
     "dry"
    ],
-   "confirm": false
+   "confirm": false,
+   "number": null,
+   "unit": "",
+   "params": {},
+   "optional": [],
+   "reversible": true
   },
   {
    "id": "sanchi.phase",
@@ -816,7 +1040,12 @@
     "shunga",
     "satavahana"
    ],
-   "confirm": false
+   "confirm": false,
+   "number": null,
+   "unit": "",
+   "params": {},
+   "optional": [],
+   "reversible": true
   },
   {
    "id": "mohenjo.drain_covers",
@@ -826,16 +1055,404 @@
     "lift",
     "replace"
    ],
-   "confirm": false
+   "confirm": false,
+   "number": null,
+   "unit": "",
+   "params": {},
+   "optional": [],
+   "reversible": true
+  },
+  {
+   "id": "mohenjo.inspect",
+   "world_id": "mohenjo-daro",
+   "label": "Inspect an object",
+   "values": [
+    "street",
+    "drain",
+    "well",
+    "house",
+    "seal",
+    "weights",
+    "beads",
+    "pottery",
+    "citadel",
+    "bath",
+    "granary",
+    "stupa"
+   ],
+   "confirm": false,
+   "number": null,
+   "unit": "",
+   "params": {},
+   "optional": [],
+   "reversible": true
+  },
+  {
+   "id": "dholavira.inspect",
+   "world_id": "dholavira",
+   "label": "Inspect an object",
+   "values": [
+    "ground",
+    "castle",
+    "signboard",
+    "reservoir",
+    "bailey",
+    "middle-town",
+    "lower-town",
+    "stream",
+    "dam"
+   ],
+   "confirm": false,
+   "number": null,
+   "unit": "",
+   "params": {},
+   "optional": [],
+   "reversible": true
+  },
+  {
+   "id": "sanchi.inspect",
+   "world_id": "sanchi",
+   "label": "Inspect an object",
+   "values": [
+    "torana-south",
+    "pillar",
+    "vedika",
+    "anda",
+    "medhi",
+    "harmika",
+    "torana-north"
+   ],
+   "confirm": false,
+   "number": null,
+   "unit": "",
+   "params": {},
+   "optional": [],
+   "reversible": true
+  },
+  {
+   "id": "mohenjo.plan",
+   "world_id": "mohenjo-daro",
+   "label": "City plan",
+   "values": [
+    "show",
+    "hide"
+   ],
+   "confirm": false,
+   "number": null,
+   "unit": "",
+   "params": {},
+   "optional": [],
+   "reversible": true
+  },
+  {
+   "id": "dholavira.plan",
+   "world_id": "dholavira",
+   "label": "Overview model",
+   "values": [
+    "show",
+    "hide"
+   ],
+   "confirm": false,
+   "number": null,
+   "unit": "",
+   "params": {},
+   "optional": [],
+   "reversible": true
+  },
+  {
+   "id": "sanchi.plan",
+   "world_id": "sanchi",
+   "label": "Overview model",
+   "values": [
+    "show",
+    "hide"
+   ],
+   "confirm": false,
+   "number": null,
+   "unit": "",
+   "params": {},
+   "optional": [],
+   "reversible": true
+  },
+  {
+   "id": "giza.view",
+   "world_id": "giza",
+   "label": "Time view",
+   "values": [
+    "today",
+    "old-kingdom"
+   ],
+   "confirm": false,
+   "number": null,
+   "unit": "",
+   "params": {},
+   "optional": [],
+   "reversible": true
+  },
+  {
+   "id": "giza.inspect",
+   "world_id": "giza",
+   "label": "Inspect a monument",
+   "values": [
+    "great",
+    "khafre",
+    "menkaure",
+    "sphinx",
+    "causeway",
+    "cemeteries",
+    "workers"
+   ],
+   "confirm": false,
+   "number": null,
+   "unit": "",
+   "params": {},
+   "optional": [],
+   "reversible": true
+  },
+  {
+   "id": "giza.enter",
+   "world_id": "giza",
+   "label": "Enter the Great Pyramid",
+   "values": [],
+   "confirm": false,
+   "number": null,
+   "unit": "",
+   "params": {},
+   "optional": [],
+   "reversible": true
+  },
+  {
+   "id": "pyramid.inspect",
+   "world_id": "pyramid-interior",
+   "label": "Inspect a place",
+   "values": [
+    "entrance",
+    "descending",
+    "plugs",
+    "tunnel",
+    "subterranean",
+    "ascending",
+    "queens",
+    "gallery",
+    "ante",
+    "kings"
+   ],
+   "confirm": false,
+   "number": null,
+   "unit": "",
+   "params": {},
+   "optional": [],
+   "reversible": true
+  },
+  {
+   "id": "pyramid.section",
+   "world_id": "pyramid-interior",
+   "label": "Section map",
+   "values": [
+    "show",
+    "hide"
+   ],
+   "confirm": false,
+   "number": null,
+   "unit": "",
+   "params": {},
+   "optional": [],
+   "reversible": true
+  },
+  {
+   "id": "pyramid.voids",
+   "world_id": "pyramid-interior",
+   "label": "Detected voids on the map",
+   "values": [
+    "show",
+    "hide"
+   ],
+   "confirm": false,
+   "number": null,
+   "unit": "",
+   "params": {},
+   "optional": [],
+   "reversible": true
+  },
+  {
+   "id": "pyramid.exit",
+   "world_id": "pyramid-interior",
+   "label": "Leave the pyramid",
+   "values": [],
+   "confirm": false,
+   "number": null,
+   "unit": "",
+   "params": {},
+   "optional": [],
+   "reversible": true
+  },
+  {
+   "id": "nile.season",
+   "world_id": "egypt-nile",
+   "label": "Nile season",
+   "values": [
+    "akhet",
+    "peret",
+    "shemu"
+   ],
+   "confirm": false,
+   "number": null,
+   "unit": "",
+   "params": {},
+   "optional": [],
+   "reversible": true
   },
   {
    "id": "geo.monsoon",
    "world_id": "field-monsoon",
    "label": "Monsoon",
    "values": [
-    "start"
+    "start",
+    "stop"
    ],
-   "confirm": false
+   "confirm": false,
+   "number": null,
+   "unit": "",
+   "params": {},
+   "optional": [],
+   "reversible": true
+  },
+  {
+   "id": "geo.view",
+   "world_id": "geo-explorer",
+   "label": "View",
+   "values": [
+    "globe",
+    "map",
+    "terrain"
+   ],
+   "confirm": false,
+   "number": null,
+   "unit": "",
+   "params": {},
+   "optional": [],
+   "reversible": true
+  },
+  {
+   "id": "geo.layer",
+   "world_id": "geo-explorer",
+   "label": "Map layer",
+   "values": [
+    "on",
+    "off"
+   ],
+   "confirm": false,
+   "number": null,
+   "unit": "",
+   "params": {
+    "layer": [
+     "borders",
+     "continents",
+     "rivers",
+     "regions",
+     "monsoon",
+     "graticule"
+    ]
+   },
+   "optional": [],
+   "reversible": true
+  },
+  {
+   "id": "geo.region",
+   "world_id": "geo-explorer",
+   "label": "Region of India",
+   "values": [
+    "himalayas",
+    "plains",
+    "thar",
+    "deccan",
+    "western-ghats",
+    "eastern-ghats"
+   ],
+   "confirm": false,
+   "number": null,
+   "unit": "",
+   "params": {},
+   "optional": [],
+   "reversible": true
+  },
+  {
+   "id": "geo.river",
+   "world_id": "geo-explorer",
+   "label": "River",
+   "values": [
+    "ganga",
+    "yamuna",
+    "brahmaputra",
+    "indus",
+    "narmada",
+    "krishna",
+    "nile",
+    "amazon",
+    "yangtze",
+    "mississippi",
+    "congo",
+    "danube",
+    "volga",
+    "mekong",
+    "niger",
+    "murray",
+    "parana",
+    "huang-he"
+   ],
+   "confirm": false,
+   "number": null,
+   "unit": "",
+   "params": {},
+   "optional": [],
+   "reversible": true
+  },
+  {
+   "id": "geo.ganga_point",
+   "world_id": "geo-explorer",
+   "label": "End of the Ganga",
+   "values": [
+    "source",
+    "mouth"
+   ],
+   "confirm": false,
+   "number": null,
+   "unit": "",
+   "params": {},
+   "optional": [],
+   "reversible": true
+  },
+  {
+   "id": "geo.terrain",
+   "world_id": "geo-explorer",
+   "label": "Terrain region",
+   "values": [
+    "india",
+    "himalaya",
+    "western-ghats"
+   ],
+   "confirm": false,
+   "number": null,
+   "unit": "",
+   "params": {},
+   "optional": [],
+   "reversible": true
+  },
+  {
+   "id": "geo.profile",
+   "world_id": "geo-explorer",
+   "label": "Elevation profile",
+   "values": [
+    "himalaya-ns",
+    "ghats-ew",
+    "india-ns"
+   ],
+   "confirm": false,
+   "number": null,
+   "unit": "",
+   "params": {},
+   "optional": [],
+   "reversible": true
   }
  ]
 }

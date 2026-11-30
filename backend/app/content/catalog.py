@@ -226,24 +226,76 @@ FIELD_STOPS: dict[str, tuple[Waypoint, ...]] = {
 }
 
 
+TERMINALS = ("battery.pos", "battery.neg", "bulb.a", "bulb.b", "switch.a", "switch.b")
+ANY_WORLD = "*"
+
+
 @dataclass(frozen=True)
 class Control:
+    """One thing a voice command may do. FROZEN CONTRACT (docs/contracts/VOICE_CONTRACTS.md): ids, values and params."""
+
     id: str
     world_id: str
     label: str
+    #: allowed `value`s; empty with number=None means the control takes no value
     values: tuple[str, ...] = ()
     confirm: bool = False
+    #: inclusive range when `value` is a number (sent as text)
+    number: tuple[float, float] | None = None
+    unit: str = ""
+    #: named arguments and their allowed values
+    params: tuple[tuple[str, tuple[str, ...]], ...] = ()
+    #: arguments that may be left out
+    optional: tuple[str, ...] = ()
+    reversible: bool = True
 
 
 #: Simulation and scene controls a voice command may operate. Execution happens in the world, which re-checks.
 CONTROLS: tuple[Control, ...] = (
+    # ------------------------------------------------------------------ science laboratory
     Control("lab.switch", "science-lab", "Knife switch", ("close", "open")),
-    Control("lab.reset", "science-lab", "Reset the experiment", (), confirm=True),
+    Control("lab.connect", "science-lab", "Connect two terminals", params=(("from", TERMINALS), ("to", TERMINALS))),
+    Control("lab.disconnect", "science-lab", "Remove a wire", ("last", "between"), params=(("from", TERMINALS), ("to", TERMINALS)), optional=("from", "to")),
+    Control("lab.undo", "science-lab", "Undo the last change"),
+    Control("lab.pick", "science-lab", "Pick up a component", ("battery", "switch", "bulb")),
+    Control("lab.place", "science-lab", "Place the component on the bench"),
+    Control("lab.status", "science-lab", "Explain the circuit", reversible=False),
+    Control("lab.demo", "science-lab", "Show me how (demonstration)"),
+    Control("lab.reset", "science-lab", "Reset the experiment", (), confirm=True, reversible=False),
     Control("chemistry.state", "science-lab", "Particle chamber state", ("solid", "liquid", "gas")),
+    Control("chemistry.temperature", "science-lab", "Chamber temperature", number=(-20, 120), unit="degrees Celsius"),
+    Control("physics.length", "science-lab", "Pendulum length", number=(20, 100), unit="centimetres"),
+    Control("physics.mass", "science-lab", "Pendulum mass", number=(100, 500), unit="grams"),
+    Control("physics.time", "science-lab", "Time one swing", reversible=False),
+    Control("biology.part", "science-lab", "Plant cell part", ("wall", "membrane", "nucleus", "vacuole", "chloroplast", "mitochondrion")),
+    # ------------------------------------------------------------------ Indian history
     Control("dholavira.season", "dholavira", "Season", ("monsoon", "dry")),
     Control("sanchi.phase", "sanchi", "Building phase", ("ashoka", "shunga", "satavahana")),
     Control("mohenjo.drain_covers", "mohenjo-daro", "Drain covers", ("lift", "replace")),
-    Control("geo.monsoon", "field-monsoon", "Monsoon", ("start",)),
+    Control("mohenjo.inspect", "mohenjo-daro", "Inspect an object", ("street", "drain", "well", "house", "seal", "weights", "beads", "pottery", "citadel", "bath", "granary", "stupa")),
+    Control("dholavira.inspect", "dholavira", "Inspect an object", ("ground", "castle", "signboard", "reservoir", "bailey", "middle-town", "lower-town", "stream", "dam")),
+    Control("sanchi.inspect", "sanchi", "Inspect an object", ("torana-south", "pillar", "vedika", "anda", "medhi", "harmika", "torana-north")),
+    Control("mohenjo.plan", "mohenjo-daro", "City plan", ("show", "hide")),
+    Control("dholavira.plan", "dholavira", "Overview model", ("show", "hide")),
+    Control("sanchi.plan", "sanchi", "Overview model", ("show", "hide")),
+    # ------------------------------------------------------------------ ancient Egypt
+    Control("giza.view", "giza", "Time view", ("today", "old-kingdom")),
+    Control("giza.inspect", "giza", "Inspect a monument", ("great", "khafre", "menkaure", "sphinx", "causeway", "cemeteries", "workers")),
+    Control("giza.enter", "giza", "Enter the Great Pyramid"),
+    Control("pyramid.inspect", "pyramid-interior", "Inspect a place", ("entrance", "descending", "plugs", "tunnel", "subterranean", "ascending", "queens", "gallery", "ante", "kings")),
+    Control("pyramid.section", "pyramid-interior", "Section map", ("show", "hide")),
+    Control("pyramid.voids", "pyramid-interior", "Detected voids on the map", ("show", "hide")),
+    Control("pyramid.exit", "pyramid-interior", "Leave the pyramid"),
+    Control("nile.season", "egypt-nile", "Nile season", ("akhet", "peret", "shemu")),
+    # ------------------------------------------------------------------ geography
+    Control("geo.monsoon", "field-monsoon", "Monsoon", ("start", "stop")),
+    Control("geo.view", "geo-explorer", "View", ("globe", "map", "terrain")),
+    Control("geo.layer", "geo-explorer", "Map layer", ("on", "off"), params=(("layer", ("borders", "continents", "rivers", "regions", "monsoon", "graticule")),)),
+    Control("geo.region", "geo-explorer", "Region of India", ("himalayas", "plains", "thar", "deccan", "western-ghats", "eastern-ghats")),
+    Control("geo.river", "geo-explorer", "River", ("ganga", "yamuna", "brahmaputra", "indus", "narmada", "krishna", "nile", "amazon", "yangtze", "mississippi", "congo", "danube", "volga", "mekong", "niger", "murray", "parana", "huang-he")),
+    Control("geo.ganga_point", "geo-explorer", "End of the Ganga", ("source", "mouth")),
+    Control("geo.terrain", "geo-explorer", "Terrain region", ("india", "himalaya", "western-ghats")),
+    Control("geo.profile", "geo-explorer", "Elevation profile", ("himalaya-ns", "ghats-ew", "india-ns")),
 )
 CONTROL_INDEX = {c.id: c for c in CONTROLS}
 
@@ -266,5 +318,9 @@ def public_catalog() -> dict:
             for t in TOPICS
         ],
         "worlds": {w: [{"id": p.id, "label": p.label} for p in ps] for w, ps in {**WORLD_WAYPOINTS, **FIELD_STOPS}.items()},
-        "controls": [{"id": c.id, "world_id": c.world_id, "label": c.label, "values": list(c.values), "confirm": c.confirm} for c in CONTROLS],
+        "controls": [{"id": c.id, "world_id": c.world_id, "label": c.label, "values": list(c.values), "confirm": c.confirm,
+             "number": list(c.number) if c.number else None, "unit": c.unit, "params": {k: list(v) for k, v in c.params}, "optional": list(c.optional),
+             "reversible": c.reversible}
+            for c in CONTROLS
+        ],
     }

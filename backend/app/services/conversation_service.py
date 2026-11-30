@@ -12,7 +12,7 @@ from typing import Annotated, Literal
 
 from pydantic import BaseModel, Field
 
-from app.content.catalog import CONTROL_INDEX, TOPIC_INDEX, TOPICS, Topic, waypoints_of
+from app.content.catalog import ANY_WORLD, CONTROL_INDEX, TOPIC_INDEX, TOPICS, Topic, waypoints_of
 from app.content.lessons import LESSONS, MISSION_INDEX
 from app.core import limits
 from app.core.config import Settings
@@ -21,7 +21,7 @@ from app.schemas.models import RequestModel
 from app.services import intent_service as I
 from app.services.providers.openai_provider import OpenAIError, OpenAIProvider
 
-Lang = Literal["en", "hi", "kn"]
+Lang = Literal["en", "hi", "hinglish", "kn", "ta", "te"]
 ShortId = Annotated[str, Field(max_length=64)]
 
 
@@ -32,7 +32,7 @@ class Turn(RequestModel):
 
 class Action(RequestModel):
     type: Literal["OPEN_TOPIC", "NAVIGATE_TO_WAYPOINT", "TOUR_CONTROL", "SPEECH_CONTROL", "SET_LANGUAGE", "CONTROL_EXPERIMENT", "SHOW_HINT",
-                  "EXPLAIN_FOCUS", "SUBMIT_MISSION_ANSWER"]
+                  "EXPLAIN_FOCUS", "SUBMIT_MISSION_ANSWER", "START_QUIZ", "QUIZ_ANSWER", "QUIZ_CONTROL", "CLOSE_PANEL"]
     topic_id: ShortId | None = None
     route: str | None = Field(default=None, max_length=200)
     world_id: ShortId | None = None
@@ -43,12 +43,33 @@ class Action(RequestModel):
     control: ShortId | None = None  # tour: next|previous|pause|resume|free_explore ; speech: stop|repeat|slower
     control_id: ShortId | None = None
     value: ShortId | None = None
+    #: named arguments of a control, e.g. {"from": "battery.pos", "to": "switch.a"}
+    params: dict[ShortId, ShortId] = Field(default_factory=dict, max_length=4)
+    #: name of the one argument Chirag has just asked for (a partial action waiting in pending_action)
+    missing: ShortId | None = None
     language: Lang | None = None
+
+
+class QuizOption(RequestModel):
+    id: ShortId
+    text: str = Field(max_length=300)
+
+
+class QuizContext(RequestModel):
+    topic_id: ShortId
+    question_id: ShortId
+    question: str = Field(max_length=500)
+    options: list[QuizOption] = Field(max_length=6)
+    answered: bool = False
 
 
 class ConversationRequest(RequestModel):
     session_id: str = Field(default="anon", max_length=64, pattern=r"^[A-Za-z0-9_-]+$")
     text: str = Field(min_length=1, max_length=1000)
+    #: one id per spoken or typed turn: used to drop duplicates and stale answers
+    utterance_id: str | None = Field(default=None, max_length=64, pattern=r"^[A-Za-z0-9_-]+$")
+    #: recogniser confidence, only when the recogniser gives one
+    confidence: float | None = Field(default=None, ge=0, le=1)
     input_method: Literal["typed", "wispr_desktop", "browser_speech", "wispr_api"] = "typed"
     preferred_language: Lang = "en"
     route: str = Field(default="/", max_length=200)
@@ -60,6 +81,10 @@ class ConversationRequest(RequestModel):
     available_waypoints: list[ShortId] | None = Field(default=None, max_length=40)
     available_controls: list[ShortId] | None = Field(default=None, max_length=24)
     tour_active: bool = False
+    #: deterministic state of the open experiment, as short text values (never used to decide a result)
+    experiment: dict[ShortId, Annotated[str, Field(max_length=200)]] = Field(default_factory=dict, max_length=12)
+    #: the question on screen, if a quiz is running
+    quiz: QuizContext | None = None
     pending_action: Action | None = None
     history: list[Turn] = Field(default_factory=list, max_length=12)
 
@@ -91,6 +116,9 @@ class ConversationResponse(BaseModel):
     sources: list[SourceRef] = []
     grounded: bool = False
     note: str | None = None
+    utterance_id: str | None = None
+    #: the one question Chirag needs answered before acting
+    clarification: str | None = None
 
 
 # ------------------------------------------------------------------------------------------- reply text
@@ -251,18 +279,42 @@ def validate_action(a: Action, req: ConversationRequest) -> Action | None:
         return Action(type="NAVIGATE_TO_WAYPOINT", world_id=req.world_id, waypoint_id=a.waypoint_id, mode=a.mode or "guide")
     if a.type == "CONTROL_EXPERIMENT":
         c = CONTROL_INDEX.get(a.control_id or "")
-        if not c or c.world_id != req.world_id or (req.available_controls is not None and c.id not in req.available_controls):
+        if not c or c.world_id not in (req.world_id, ANY_WORLD) or (req.available_controls is not None and c.id not in req.available_controls):
             return None
-        if c.values and a.value not in c.values:
+        if c.number:
+            try:
+                ok = c.number[0] <= float(a.value or "") <= c.number[1]
+            except ValueError:
+                ok = False
+            if not ok and a.missing != "value":
+                return None
+        elif c.values and a.value not in c.values and a.missing != "value":
             return None
-        return Action(type="CONTROL_EXPERIMENT", control_id=c.id, value=a.value if c.values else None, world_id=c.world_id)
+        allowed = dict(c.params)
+        if any(k not in allowed or v not in allowed[k] for k, v in a.params.items()):
+            return None
+        # `missing` marks a partial action: it may wait in pending_action, and it never reaches a world.
+        if a.missing is None and any(k not in a.params for k in allowed if k not in c.optional):
+            return None
+        if a.missing is not None and a.missing != "value" and a.missing not in allowed:
+            return None
+        return Action(type="CONTROL_EXPERIMENT", control_id=c.id, value=a.value if c.values or c.number else None, world_id=c.world_id,
+                      params=a.params, missing=a.missing)
     if a.type == "TOUR_CONTROL" and a.control in ("next", "previous", "pause", "resume", "free_explore"):
         return Action(type="TOUR_CONTROL", control=a.control)
     if a.type == "SPEECH_CONTROL" and a.control in ("stop", "repeat", "slower"):
         return Action(type="SPEECH_CONTROL", control=a.control)
     if a.type == "SET_LANGUAGE" and a.language in ("en", "hi", "kn"):
         return Action(type="SET_LANGUAGE", language=a.language)
-    if a.type in ("SHOW_HINT", "EXPLAIN_FOCUS", "SUBMIT_MISSION_ANSWER"):
+    if a.type == "START_QUIZ":
+        t = TOPIC_INDEX.get(a.topic_id or "")
+        return Action(type="START_QUIZ", topic_id=t.id) if t and t.status == "available" else None
+    if a.type == "QUIZ_ANSWER":
+        ids = {o.id for o in req.quiz.options} if req.quiz else set()
+        return Action(type="QUIZ_ANSWER", value=a.value) if a.value in ids else None
+    if a.type == "QUIZ_CONTROL" and a.control in ("next", "repeat", "hint", "explain", "finish", "again"):
+        return Action(type="QUIZ_CONTROL", control=a.control)
+    if a.type in ("SHOW_HINT", "EXPLAIN_FOCUS", "SUBMIT_MISSION_ANSWER", "CLOSE_PANEL"):
         return Action(type=a.type)
     return None
 
@@ -292,12 +344,12 @@ class ConversationService:
 
     def _resp(self, req: ConversationRequest, intent: str, message: str, *, lang: str, input_lang: str, confidence: float = 0.9,
               provider: str = "rules", status: str | None = None, **kw) -> ConversationResponse:
-        actions = [v for a in kw.pop("actions", []) if (v := validate_action(a, req))]
+        actions = [v for a in kw.pop("actions", []) if (v := validate_action(a, req)) and v.missing is None]
         pending = kw.pop("pending_action", None)
         pending = validate_action(pending, req) if pending else None
         return ConversationResponse(message=message, language=lang, input_language=input_lang, intent=intent, confidence=round(confidence, 2),
                                     provider=provider, provider_status=status or self.s.openai_status, actions=actions, pending_action=pending,
-                                    requires_confirmation=pending is not None, **kw)
+                                    requires_confirmation=pending is not None, utterance_id=req.utterance_id, **kw)
 
     async def handle(self, req: ConversationRequest, client_key: str = "anon", address: str = "local") -> ConversationResponse:
         self._address = address
