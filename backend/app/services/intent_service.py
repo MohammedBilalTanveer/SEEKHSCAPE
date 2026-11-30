@@ -197,7 +197,7 @@ _SHOW_HOW = P(r"\b(show|teach|tell) (me|us) (how|why|what|when|where|who|which)\
 #: English commands start with a verb (after polite or ordering words). "The bulb glows when we close it" does not.
 _LEAD = P(r"^((please|kindly|now|next|then|first|and|also|okay|ok|so|just|can you|could you|will you|would you|can we|could we|can i|could i|i want you to|i want to|i wanna|i'd like to|i would like to|i need to|we need to|let's|let us|help me|try to|do not|don't|dont|never) )+")
 _VERB_FIRST = P(r"^(add|adjust|attach|begin|boil|bring|change|check|choose|clear|close|connect|convert|cool|cover|decrease|delete|demonstrate|detach|disconnect|display|draw|drop|end|enter|evaporate|examine|exit|find|flip|freeze|get|give|go|grab|halt|heat|hide|highlight|hold|hook|increase|"
-                r"inspect|join|keep|lead|leave|let|lift|link|look|lower|make|measure|melt|open|pick|place|play|point|press|put|raise|reduce|release|remove|replace|reset|restart|reveal|run|select|set|show|shut|solidify|start|step|stop|study|swing|switch|take|time|turn|undo|unplug|use|vapou?rise|view|warm|wire|zoom|come|see|trace|walk|teach|explore|visit)\b")
+                r"inspect|join|keep|lay|lead|leave|let|lift|link|look|lower|make|measure|melt|open|pick|place|play|point|press|put|raise|reduce|release|remove|replace|reset|restart|reveal|run|select|set|show|shut|solidify|start|step|stop|study|swing|switch|take|time|turn|undo|unplug|use|vapou?rise|view|warm|wire|zoom|come|see|trace|walk|teach|explore|visit)\b")
 
 
 #: romanised Hindi puts the verb last ("bahar niklo", "mass 300 gram karo")
@@ -364,6 +364,11 @@ _RESET = P(r"\breset\b", r"\bstart (over|again|afresh)\b", r"\bclear (the |my )?
 _PICK = P(r"\b(pick up|pick|grab|lift|hold|take(?! (me|off|out|away|it))|uthao|utha lo|uthaiye|pakdo)\b", _DEVB + "(उठाओ|उठा|उठाइए|पकड़ो|लो)(?![ऀ-ॿ])", "ಎತ್ತ|ತೆಗೆದುಕೊ|ಹಿಡಿ", "எடுத்துக்|எடு", "తీసుకో|ఎత్త|పట్టుకో")
 _PLACE = P(r"\b(place|put (it|this|the \w+) (down|on)|put down|set (it|this) down|drop (it|this)|rakho|rakh do|rakhiye)\b", _DEVB + "(रखो|रख|रखिए)", "(?<![ಀ-೿])(ಇಡು|ಇಡಿ|ಇರಿಸ)", "(?<![஀-௿])(வை|வைக்க)", "పెట్ట|ఉంచ")
 _BENCH = P(r"\b(bench|table|it|this|down|here|mez)\b", "बेंच|मेज|टेबल|इसे|इसको", "ಬೆಂಚ್|ಮೇಜ|ಇದನ್ನು|ಟೇಬಲ್", "பெஞ்ச|மேசை|மேஜை|இதை|டேபிள", "బెంచ|బల్ల|టేబుల్|దీన్ని")
+#: "on the bench" and "off the shelf" say where a part is. Their "on" and "off" are not "switch it on".
+_WHERE = P(r"\b(on|onto|on to|upon|off|off of)( top of)? (the |my |this |that |your )?((lab|electricity|work|wooden|green) ?)?(bench|workbench|table|desk|shelf|mat|counter|board)\b", r"\bon (it|here|there|top)\b")
+_SURFACE = P(r"\b(workbench|bench|table|desk|mez)\b", "बेंच|मेज|टेबल", "ಬೆಂಚ್|ಮೇಜ|ಟೇಬಲ್", "பெஞ்ச|மேசை|மேஜை|டேபிள", "బెంచ|బల్ల|టేబుల్")
+#: Verbs that put a part down when a surface is named. "போடு" and "వేయి" also mean "switch on", so the surface decides.
+_PUT = P(r"\b(put|place|set|lay|keep|drop|leave|move|rakho|rakh do|rakhiye|rakh|laga do)\b", _DEVB + "(रखो|रख|रखिए|रखें)", "ಇಡು|ಇಡಿ|ಇರಿಸ|ಹಾಕ", "வை|வைக்க|போடு|போடவும்", "పెట్ట|ఉంచ|వేయి|వేయండి")
 _DEMO = P(r"\bshow me how( (to (do|connect|wire|build|make)\b.*|it'?s done|it is done|you do it))?$", r"\b(demonstrate|do it for me|give me a demo|show (me )?(a |the )?demo(nstration)?|karke dikhao|kar ke dikhao)\b", "करके दिखाओ|कर के दिखाओ|करके दिखाइए", "ಮಾಡಿ ತೋರಿಸ", "செய்து காட்ட", "చేసి చూపించ")
 _STATUS = P(r"\bwhy (is|isn't|does|doesn't|won't|is it|are).*\b(not|n't|isn't|doesn't|won't)\b.*\b(glow|glowing|light|lit|working|on|work)\b", r"\bwhy (isn't|doesn't|won't) the (bulb|light|lamp|circuit)\b", r"\bwhat'?s wrong\b|\bwhat is wrong\b",
             r"\bis (my|the|this) circuit (complete|closed|ok|okay|right|correct|working|finished)\b", r"\b(explain|check|describe) (my |the |this )?circuit$", r"\bcircuit (status|state)\b", r"\bbulb kyu?o?n? nahi\b|\bcircuit (check karo|samjhao|kaisa hai)\b",
@@ -603,6 +608,11 @@ def _match_lab(t: str, text: str) -> ControlMatch | None:
     if part and (_SHOWV.search(t) or _INSPECTV.search(t) or _SETV.search(t)) and not going:
         return ControlMatch("biology.part", part)
     # ---- switch
+    picked = [k for k, p in _PARTS.items() if p.search(t)]
+    if len(picked) == 1 and not going and _SURFACE.search(t) and _PUT.search(t) and not _PICK.search(t):
+        return ControlMatch("lab.place")
+    spot = t
+    t = " ".join(_WHERE.sub(" ", t).split())
     has_switch = _PARTS["switch"].search(t) is not None
     on_off = has_switch or _LIGHT.search(t) is not None
     if on_off and not going and (has_switch or not _SHOWV.search(t) or _ON.search(t) or _OFF.search(t)):
@@ -615,7 +625,7 @@ def _match_lab(t: str, text: str) -> ControlMatch | None:
             return ControlMatch("lab.switch", "close" if close else "open")
         if (close and opened) or (has_switch and P(r"\b(flip|toggle|press|throw)\b").search(t)):
             return ControlMatch("lab.switch", missing="value")
-    picked = [k for k, p in _PARTS.items() if p.search(t)]
+    t = spot
     if _PICK.search(t) and len(picked) == 1 and not going:
         return ControlMatch("lab.pick", picked[0])
     if _PLACE.search(t) and (_BENCH.search(t) or picked) and not going:

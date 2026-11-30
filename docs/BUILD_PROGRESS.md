@@ -453,3 +453,7 @@ Pitch deck rebuilt (8 slides, text selectable) from `docs/pitch/pitch_deck.html`
 
 - The owner reported that Chirag's voice was bad. Cause: the first Indian-English browser voice is an old robotic one on Windows, the pitch was raised, and paragraphs were read in one utterance. Now `POST /api/speech` (OpenAI, six speaking styles, cache, budgets) with the best browser voice as fallback. The key stays on the server; the site starts without it.
 - The keyboard test failed once on GitHub while waiting for the pause button. It was not reproduced here under throttling or load. It pressed Tab and Enter without checking where focus was, while the world was still loading; each step is now checked, so a real fault would name itself.
+
+## Stage 26: Placing parts by voice (2026-11-30)
+
+"Place the bulb on the bench" closed the switch: the rule for "switch on" matched the "on" in "on the bench". Surfaces are now read as places. `test_placing.py` has 122 checks in six languages; 50 failed with the old code. The tour bar no longer sits under the dock.

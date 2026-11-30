@@ -184,7 +184,7 @@ export function TourRunner({ def }: { def: WorldDef }) {
   if (!t.tour || !["guiding_to_stop", "explaining_stop", "waiting_for_answer", "paused", "free_explore", "introducing"].includes(t.status)) return null;
   const paused = t.status === "paused" || t.status === "free_explore";
   return (
-    <div className="pointer-events-auto absolute left-2 top-[4.5rem] z-40 sm:top-auto sm:bottom-[8.5rem] flex max-w-[calc(100vw-1rem)] items-center gap-1 rounded-full border border-white/15 bg-ink-900/90 px-2 py-1 text-xs text-warm shadow-xl" role="region" aria-label="Guided tour controls">
+    <div className="pointer-events-auto absolute left-2 top-[4.5rem] z-40 sm:top-auto sm:bottom-[11.5rem] flex max-w-[calc(100vw-1rem)] items-center gap-1 rounded-full border border-white/15 bg-ink-900/90 px-2 py-1 text-xs text-warm shadow-xl" role="region" aria-label="Guided tour controls">
       <Compass size={14} className="ml-1 shrink-0 text-world2" aria-hidden />
       <span className="truncate px-1">
         {t.status === "free_explore" ? "Exploring freely" : `Stop ${t.index + 1}/${t.tour.stops.length}: ${stop?.title ?? ""}`}
