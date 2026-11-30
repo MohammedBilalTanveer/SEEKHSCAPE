@@ -7,6 +7,7 @@
  */
 import { AlertCircle, Bot, Check, ChevronDown, ChevronUp, Mic, Send, Square, X } from "lucide-react";
 import { useEffect, useRef, useState, type MouseEvent } from "react";
+import { useInRouterContext, useLocation } from "react-router-dom";
 import { BRAND } from "../../config/brand";
 import { useHomePanel } from "../../features/voice/homePanel";
 import { languageInfo } from "../../features/voice/languages";
@@ -15,14 +16,36 @@ import { stopSpeaking, ttsSupported, useSpeechStore } from "../../features/voice
 import { useVoiceConfig } from "../../features/voice/voiceConfig";
 import { useVoiceControls } from "../../features/voice/voiceControls";
 import { MIC_STATES } from "../../features/voice/voiceMachine";
-import { currentQuestion, useVoice } from "../../features/voice/voiceSession";
+import { currentQuestion, placeChanged, useVoice } from "../../features/voice/voiceSession";
 import { VoiceOptionsPanel } from "./VoiceOptionsPanel";
 
 const DOT: Record<string, string> = { listening: "bg-rose-500", requesting_permission: "bg-amber-400", transcribing: "bg-amber-400", understanding: "bg-amber-400", thinking: "bg-amber-400", speaking: "bg-sky-400", error: "bg-red-500" };
 /** After a mouse click the keyboard belongs to the world again: Space must not press this button a second time. */
 const giveBack = (e: MouseEvent<HTMLElement>) => e.detail > 0 && e.currentTarget.blur();
 
+/** Notices every change of address, including ?place= and ?site= inside one page. */
+function RouteWatcher() {
+  const { pathname, search } = useLocation();
+  const where = `${pathname}${search}`;
+  const previous = useRef(where);
+  useEffect(() => {
+    if (previous.current !== where) placeChanged();
+    previous.current = where;
+  }, [where]);
+  return null;
+}
+
 export function SharedVoiceDock() {
+  const routed = useInRouterContext();
+  return (
+    <>
+      {routed && <RouteWatcher />}
+      <Dock />
+    </>
+  );
+}
+
+function Dock() {
   const s = useVoice();
   const v = useVoiceControls();
   const ensure = useVoiceConfig((c) => c.ensure);
@@ -56,6 +79,7 @@ export function SharedVoiceDock() {
     <p className="sr-only" role="status" aria-live="polite">
       {v.status}
       {v.handsFree && ". Hands-free is on"}
+      {v.notice ? `. ${v.notice}` : inserted ? ". New text added" : ""}
       {unspoken && caption ? `. ${BRAND.companion}: ${caption}` : ""}
     </p>
   );
@@ -100,12 +124,14 @@ export function SharedVoiceDock() {
         {/* one caption: what is being heard, or Chirag's latest line */}
         <div className="px-3 pt-1.5 text-sm text-warm" data-testid="voice-caption">
           {micOn && v.heard ? (
-            <p className="line-clamp-2">
+            <p className="max-h-20 overflow-y-auto">
               <span className="font-semibold text-emerald-300">You: </span>
               {v.heard}
             </p>
           ) : (
-            <p className={open ? "max-h-24 overflow-y-auto" : "line-clamp-2"}>
+            // a long reply is never cut: it scrolls, with the keyboard too
+            // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
+            <p key={caption} tabIndex={0} className="max-h-20 overflow-y-auto rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-world2">
               <span className="font-semibold text-world2">{BRAND.companion}{(s.clarification || question) && caption === (s.clarification ?? question) ? " asks" : ""}: </span>
               <span>{caption ?? (inWorld ? "Explore, then tell me what you found." : "Ask me anything, or say \"take me inside the Great Pyramid\".")}</span>
             </p>

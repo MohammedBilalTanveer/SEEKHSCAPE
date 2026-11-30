@@ -49,3 +49,6 @@ export const STATUS_TEXT: Record<VoiceLifecycle, string> = {
   paused: "Tour paused",
   error: "Something went wrong",
 };
+
+/** The learner is in the middle of something, so an automatic tour must wait (Chirag's own narration and leading do not count). */
+export const learnerBusy = (phase: VoiceLifecycle) => !["idle", "guiding", "speaking", "paused"].includes(phase);

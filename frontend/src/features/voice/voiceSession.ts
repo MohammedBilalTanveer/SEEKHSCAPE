@@ -60,6 +60,8 @@ export type InputMethod = "typed" | "wispr_desktop" | "browser_speech" | "wispr_
 /** A question Chirag asked waits this long for its answer; after that "yes" no longer means anything. */
 export const PENDING_TTL_MS = 120_000;
 
+const MAX_TEXT = 1000;
+
 /** One id per turn: a repeated id is ignored, and a reply to another id is dropped. */
 export const newUtteranceId = (): string => globalThis.crypto?.randomUUID?.() ?? `u${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 12)}`;
 
@@ -108,7 +110,7 @@ interface VoiceSessionState {
   /** An action waiting for "yes" (a fuzzy destination, a reset, an offered world) or for a missing detail. */
   pendingAction: ConversationAction | null;
   /** Where the pending action was asked about. */
-  pendingWorld: string | null;
+  pendingPlace: string | null;
   /** Chirag's question for the missing detail. */
   clarification: string | null;
   options: { topic_id: string; title: string }[];
@@ -188,7 +190,7 @@ export const useVoice = create<VoiceSessionState>((set, get) => ({
   notice: null,
   inputMethod: "typed",
   pendingAction: null,
-  pendingWorld: null,
+  pendingPlace: null,
   clarification: null,
   options: [],
   providerStatus: null,
@@ -238,6 +240,10 @@ export const useVoice = create<VoiceSessionState>((set, get) => ({
     const id = opts.utteranceId ?? newUtteranceId();
     if (!text || handled.has(id)) return;
     if (pending && text === lastSent && phase !== "idle") return; // a double click is one turn
+    if (text.length > MAX_TEXT) {
+      set({ text, review: false, notice: `That is too long to send at once (${text.length} of ${MAX_TEXT} characters). Please shorten it.` });
+      return get().settle();
+    }
     if (session?.busy) {
       // The world's tutor is still reading the last answer: keep the words for later.
       set({ text, ...(opts.method ? { inputMethod: opts.method } : {}) });
@@ -286,7 +292,7 @@ export const useVoice = create<VoiceSessionState>((set, get) => ({
   },
   setPending: (pendingAction, clarification = null) => {
     clearTimeout(expiry);
-    set({ pendingAction, clarification, pendingWorld: pendingAction ? currentWorldId() : null });
+    set({ pendingAction, clarification, pendingPlace: pendingAction ? herePlace() : null });
     if (!pendingAction) return;
     expiry = setTimeout(() => {
       get().setPending(null);
@@ -338,6 +344,22 @@ function currentWorldId(): string | null {
   return useExploration.getState().worldId ?? useVoice.getState().session?.context.worldId ?? null;
 }
 
+/** Where the learner is: the world and the address. A reply or a question belongs to the place it was sent from. */
+const here = () => `${window.location.pathname}${window.location.search}`;
+const herePlace = () => `${currentWorldId() ?? ""}|${here()}`;
+
+/** The world or the address changed: an answer, a question or a choice from the old place must not act in the new one. */
+export function placeChanged() {
+  const s = useVoice.getState();
+  if (pending) s.abandonTurn();
+  if (s.pendingAction || s.clarification) s.setPending(null);
+  if (s.options.length || s.answerInstead) useVoice.setState({ options: [], answerInstead: null });
+  if (RESTING.includes(useVoice.getState().phase)) useVoice.getState().settle();
+}
+useExploration.subscribe((now, before) => now.worldId !== before.worldId && placeChanged());
+
+let lastPlace = "";
+
 function submitToWorld(text: string) {
   const { session, language } = useVoice.getState();
   if (!session) return false;
@@ -349,11 +371,12 @@ function submitToWorld(text: string) {
 async function converse(text: string, id: string, confidence: number | null) {
   const mine = (pending = new AbortController());
   // A question asked in another world is over: "yes" here must not act there.
-  if (useVoice.getState().pendingAction && useVoice.getState().pendingWorld !== currentWorldId()) useVoice.getState().setPending(null);
+  if (useVoice.getState().pendingAction && useVoice.getState().pendingPlace !== herePlace()) useVoice.getState().setPending(null);
   const s = useVoice.getState();
   const ex = useExploration.getState();
   const quiz = attempt(() => registry.quiz?.context() ?? null);
   const experiment = attempt(() => registry.world.describe?.() ?? null);
+  const place = herePlace();
   try {
     const request = api.conversation(
       {
@@ -363,17 +386,17 @@ async function converse(text: string, id: string, confidence: number | null) {
         ...(confidence === null ? {} : { confidence }),
         input_method: s.inputMethod,
         preferred_language: preferredFor(s.language, text),
-        route: `${window.location.pathname}${window.location.search}`,
+        route: here().slice(0, 200),
         subject: s.session?.context.subjectId ?? null,
         world_id: currentWorldId(),
         mission_id: s.session?.context.missionId || null,
-        objective: s.session?.context.currentObjective ?? null,
-        inspected_object_id: ex.inspectingId ?? s.session?.context.focusedObjectId ?? null,
-        available_waypoints: s.session && ex.waypoints.length && !registry.world.conversationWorld ? ex.waypoints.map((w) => w.id) : null,
-        available_controls: registry.world.controls ? Object.keys(registry.world.controls) : null,
+        objective: s.session?.context.currentObjective?.slice(0, 400) ?? null,
+        inspected_object_id: (ex.inspectingId ?? s.session?.context.focusedObjectId)?.slice(0, 64) ?? null,
+        available_waypoints: s.session && ex.waypoints.length && !registry.world.conversationWorld ? ex.waypoints.slice(0, 40).map((w) => w.id) : null,
+        available_controls: registry.world.controls ? Object.keys(registry.world.controls).slice(0, 24) : null,
         tour_active: isTourActive(useTour.getState().status),
-        ...(experiment ? { experiment } : {}),
-        quiz,
+        ...(experiment ? { experiment: Object.fromEntries(Object.entries(experiment).slice(0, 12).map(([k, v]) => [k, String(v).slice(0, 200)])) } : {}),
+        quiz: quiz && { ...quiz, question: quiz.question.slice(0, 500), options: quiz.options.slice(0, 6).map((o) => ({ ...o, text: o.text.slice(0, 300) })) },
         pending_action: s.pendingAction,
         history: s.turns.slice(-8).map((t) => ({ role: t.who === "you" ? "student" : "chirag", text: t.text.slice(0, 500) })),
       },
@@ -387,10 +410,20 @@ async function converse(text: string, id: string, confidence: number | null) {
       useVoice.setState({ text });
       return useVoice.getState().fail("That reply was for an earlier message, so I ignored it.");
     }
+    if (herePlace() !== place) {
+      useVoice.setState({ text: "", notice: "You moved to another place, so I dropped that reply. Ask me again here." });
+      return useVoice.getState().settle();
+    }
     handleResponse(r, text);
-  } catch {
+  } catch (e) {
     if (pending !== mine) return;
     pending = null;
+    const status = (e as { status?: number }).status ?? 0;
+    if (status >= 400 && status < 500) {
+      // The server answered and refused this message: it is not offline, so nothing is guessed from the words.
+      useVoice.setState({ text });
+      return useVoice.getState().fail(status === 429 ? "That was a lot of messages at once. Wait a moment, then send again." : "The server could not read that message. Change it a little and send it again.");
+    }
     // The server is unreachable: keep the learner moving with what the browser knows.
     const topic = offlineDiscover(text);
     if (topic) {
@@ -428,7 +461,17 @@ function handleResponse(r: ConversationResponse, text: string) {
   for (const a of r.actions) execute(a, text);
 }
 
-const sameRoute = (route: string) => `${window.location.pathname}${window.location.search}` === route || window.location.pathname === route.split("?")[0] && !route.includes("?");
+const DEFAULT_PLACE: Record<string, [string, string]> = { "/history/india": ["site", "mohenjo-daro"], "/history/ancient-egypt": ["place", "giza"] };
+/** Path and query in one spelling: the default place of a page is the same as not naming it. */
+function normalRoute(route: string): string {
+  const url = new URL(route, window.location.origin);
+  const def = DEFAULT_PLACE[url.pathname];
+  if (def && url.searchParams.get(def[0]) === def[1]) url.searchParams.delete(def[0]);
+  url.searchParams.sort();
+  return `${url.pathname}${url.search}`;
+}
+/** Already there: same address, and the page is really showing that world (a page can switch place without its address). */
+const alreadyAt = (route: string, world: string | null) => normalRoute(route) === normalRoute(here()) && (!world || !currentWorldId() || world === currentWorldId());
 
 /** The line for what a handler reports. `state` is added only when `say` does not already tell it. */
 function lineOf(out: ControlOutcome, plain: string): string {
@@ -441,6 +484,8 @@ function lineOf(out: ControlOutcome, plain: string): string {
 export function execute(a: ConversationAction, text: string) {
   const s = useVoice.getState();
   if (a.missing) return chiragSays("I need one more detail before I can do that, so nothing has changed.");
+  // For OPEN_TOPIC the world is the destination; every other action belongs to the world it was checked against.
+  if (a.type !== "OPEN_TOPIC" && a.world_id && a.world_id !== "*" && a.world_id !== currentWorldId()) return chiragSays("That belongs to another place, so I didn't do it here.");
   if (a.type !== "SUBMIT_MISSION_ANSWER" && a.type !== "OPEN_TOPIC") s.go("executing");
   try {
     run(a, text);
@@ -464,7 +509,7 @@ function run(a: ConversationAction, text: string): void {
       if (!topic) return; // only places this build knows; a route in the reply is never followed
       const route = topic.route;
       if (a.start_tour && a.tour_id) tour.request(a.tour_id, a.waypoint_id);
-      if (sameRoute(route)) return;
+      if (alreadyAt(route, topic.world_id)) return;
       useVoice.getState().go("navigating");
       // Normally the new world settles this; a page without one must not stay "Going there..." for ever.
       setTimeout(() => useVoice.getState().phase === "navigating" && useVoice.getState().settle(), 4000);
@@ -544,6 +589,11 @@ function run(a: ConversationAction, text: string): void {
 export function useVoiceSession(cfg: VoiceSessionConfig) {
   useEffect(() => {
     useVoice.setState({ session: cfg });
+    // a page can change place (a field trip, a chamber) without a new address or a new WorldDef
+    if (lastPlace !== herePlace()) {
+      lastPlace = herePlace();
+      placeChanged();
+    }
   });
   useEffect(() => {
     if (useVoice.getState().phase === "navigating") useVoice.getState().settle(); // arrived
