@@ -35,6 +35,8 @@ export interface WorldActionHandlers {
   openStop?: (stopId: string) => void;
   /** Catalogue world id when it differs from the 3D WorldDef id (field trips: "field-ganga"). */
   conversationWorld?: string | null;
+  /** "Close this panel": close the topmost large panel. Return false when none was open. */
+  closePanel?: () => boolean;
   /** Re-explain the object the learner is inspecting. */
   explainFocus?: () => void;
   /** Show the next step (opens the mission panel). */
