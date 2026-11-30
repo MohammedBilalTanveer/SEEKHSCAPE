@@ -8,7 +8,7 @@ Science, history and geography: 14 walkable places, 29 missions, 40 voice contro
 
 ![SEEKHSCAPE science lab: a working circuit on the bench](docs/screenshots/immersive-lab-circuit.jpg)
 
-> Live: https://seekhscape.vercel.app · Demo video: _add YouTube link here after upload_ · Pitch deck: [`docs/pitch/SEEKHSCAPE_Pitch_Deck.pdf`](docs/pitch/SEEKHSCAPE_Pitch_Deck.pdf)
+> Live: https://seekhscape.vercel.app · Demo video: _add YouTube link here after upload_ · Pitch deck: [`docs/pitch/SEEKHSCAPE_FINAL_PITCH_DECK.pdf`](docs/pitch/SEEKHSCAPE_FINAL_PITCH_DECK.pdf)
 
 ---
 
