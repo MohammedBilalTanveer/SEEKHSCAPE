@@ -20,6 +20,7 @@ Base path `/api`. JSON in and out. Interactive documentation and the OpenAPI sch
 | POST `/attempts/{id}/events` | Record a visit | 900 |
 | POST `/attempts/{id}/complete` | Re-check on the server and save | 240 |
 | GET `/progress/{anonymous_client_id}` | Progress | |
+| POST `/speech` | `{text (400), language}` to `audio/mpeg`. 503 `SPEECH_UNAVAILABLE`: use the browser's voice | 120 |
 | POST `/voice/session` | Short-lived Wispr token | 5 per 10 minutes |
 
 `complete` accepts `understanding_level` for compatibility and ignores it. The level is the server's own rating of `explanation_text`.

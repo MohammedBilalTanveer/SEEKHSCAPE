@@ -58,6 +58,7 @@ def public_config(settings: Settings = Depends(get_settings)) -> dict:
             "desktop_shortcut_label": settings.shortcut_label,
             "desktop_app_detected": None,  # a web page cannot detect desktop apps; never claimed
             "direct_api_available": settings.direct_voice_api_available,
+            "natural_voice": settings.natural_voice_available,
             "typed_input_available": True,
             "default_mode": "typed_or_desktop",
         },

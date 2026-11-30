@@ -10,6 +10,7 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from app.api.quiz import router as quiz_router
 from app.api.routes import router
+from app.api.speech import router as speech_router
 from app.core import limits
 from app.core.config import Settings, get_settings
 from app.core.http import RequestGuard
@@ -62,6 +63,7 @@ app.add_middleware(CORSMiddleware, **cors_options(get_settings()))
 app.add_middleware(RequestGuard)  # outermost: every response, including CORS and errors, gets its headers
 app.include_router(router)
 app.include_router(quiz_router)
+app.include_router(speech_router)
 
 
 @app.exception_handler(RequestValidationError)

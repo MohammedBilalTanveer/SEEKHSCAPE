@@ -21,6 +21,7 @@ Everything from the browser and everything from a model is untrusted until valid
 |---|---|---|---|
 | Stealing a key from the site, bundle or repository | Keys only on the server; scan of files and history | `test_voice_config.py`, `tools/quality/secret_scan.py` | Keys shared outside the repository |
 | Running up the AI bill | Per-session, per-address and total budgets, concurrency cap, output cap | `test_ai_budget_...`, `test_changing_the_session_id...` | Up to 120 calls a minute can still be made: set a provider limit |
+| Using the speech route as a free text-to-speech service | 400 characters a request, 120 requests a minute, 20,000 characters an hour per address, 120,000 a day in all, fixed voice and style | `test_speech.py` | Someone can still use up the day's allowance: Chirag then uses the browser's voice |
 | Flooding the API | Rate limits, 64 KB bodies, bounded lists | `test_rate_limited...`, `test_large_bodies...` | No protection against a large distributed attack |
 | Faking completion | Server re-checks circuit, visits and explanation | `test_browser_cannot_claim...`, `test_nothing_a_student_says...` | Visits are self-reported |
 | Prompt injection by a student | Student text is only ever JSON data; no tools; closed schema; no secrets in prompts | `test_injected_instructions...` | The model may still say something wrong or silly |

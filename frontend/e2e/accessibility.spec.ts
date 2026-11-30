@@ -67,9 +67,14 @@ test("keyboard only: skip link, then open the dock, ask and read the answer", as
 test("keyboard only: enter a world, open an object from the list, close it; focus goes in and comes back", async ({ page }) => {
   await page.goto("/history/india?site=sanchi");
   const start = page.getByRole("button", { name: "Start exploring" });
+  // The world must be ready first: on a slow machine keys pressed while it loads are handled late and out of step.
+  await expect(page.getByText(/^Loading /)).toHaveCount(0, { timeout: 180_000 });
   await expect(start).toBeFocused();
+  const free = page.getByRole("button", { name: "Explore without capturing the mouse" });
   await page.keyboard.press("Tab");
+  await expect(free).toBeFocused();
   await page.keyboard.press("Enter");
+  await expect(page.getByRole("dialog")).toHaveCount(0);
   const pause = page.getByRole("button", { name: /^Pause: controls/ });
   await pause.focus();
   await page.keyboard.press("Enter");

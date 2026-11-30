@@ -148,8 +148,8 @@ Verified on 30 November 2026. Full results: [`docs/evaluation/FINAL_TEST_EVIDENC
 
 | Command | Result |
 |---|---|
-| `npm --prefix frontend run check` | ESLint clean, strict types, 416 tests passed, production build |
-| `ruff check app` and `python -m pytest -q` (backend folder, after `pip install -r requirements-dev.txt`) | clean, 1,420 tests passed |
+| `npm --prefix frontend run check` | ESLint clean, strict types, 424 tests passed, production build |
+| `ruff check app` and `python -m pytest -q` (backend folder, after `pip install -r requirements-dev.txt`) | clean, 1,441 tests passed |
 | `npm --prefix frontend run e2e` (needs the running site) | 55 browser tests passed: 16 journeys, 15 voice, 16 accessibility (axe, keyboard), 8 performance |
 | `python tools/quality/secret_scan.py` | clean |
 | `docker compose up --build` from a clean clone with no `.env` | healthy (port 3200 here); all browser tests passed; no AI service called |

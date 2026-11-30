@@ -9,6 +9,8 @@ export interface PublicConfig {
     desktop_shortcut_label: string;
     desktop_app_detected: null;
     direct_api_available: boolean;
+    /** Chirag's natural voice is available on the server. Absent on older servers. */
+    natural_voice?: boolean;
     typed_input_available: boolean;
     default_mode: string;
   };

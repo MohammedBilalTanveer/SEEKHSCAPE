@@ -23,7 +23,7 @@ Each turn has an id: repeats are ignored, and a reply to an older turn or anothe
 
 ## Output
 
-The browser's text-to-speech, always with captions. One line at a time: a new line interrupts, and starting to talk silences Chirag. Mute, stop, replay, slower. Audible output NOT VERIFIED.
+**Natural voice** (when OpenAI is configured): our server turns each short piece into speech (`gpt-4o-mini-tts`, AI-generated and labelled as such), with its own speaking style for each of the six languages. The first sentence is fetched alone, so Chirag starts in about 2 to 3 seconds; repeated lines come from a cache (0.3 s). **Otherwise** the most lifelike voice of the browser reads sentence by sentence; a robotic Indian-English voice is passed over for a lifelike one. A failure in the middle of a line continues in the browser's voice. Always with captions. One line at a time: a new line interrupts, and starting to talk silences Chirag. Mute, stop, replay, slower. Generated audio was transcribed back in all six languages on 30 November 2026: English, Kannada and Telugu word for word, Hindi, Hinglish and Tamil nearly. No person has rated how natural it sounds.
 
 Chirag and the flying guide are one identity. The guide flies to the next stop and points, and can be hidden. It never moves the player. "Take me to" jumps, and is labelled as a jump.
 

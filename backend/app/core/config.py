@@ -46,6 +46,14 @@ class Settings(BaseSettings):
     ai_max_requests_per_minute_per_client: int = 40
     ai_max_concurrent_requests: int = 8
 
+    # Chirag's natural voice (OpenAI text-to-speech, billed). On when OpenAI is configured; off, the browser's voice speaks.
+    tts_enabled: bool = True
+    tts_model: str = "gpt-4o-mini-tts"
+    tts_voice: str = "coral"
+    tts_timeout_seconds: float = 15.0
+    tts_max_characters_per_hour_per_client: int = 20_000
+    tts_max_characters_per_day: int = 120_000
+
     wispr_desktop_mode_enabled: bool = True
     wispr_desktop_shortcut_label: str = DEFAULT_SHORTCUT_LABEL
 
@@ -90,6 +98,10 @@ class Settings(BaseSettings):
         if not self.openai_enabled or self.ai_provider.strip().lower() == "rules":
             return "disabled"
         return "configured"
+
+    @property
+    def natural_voice_available(self) -> bool:
+        return self.tts_enabled and self.openai_status == "configured" and bool(self.tts_model.strip())
 
     @property
     def cors_origin_list(self) -> list[str]:

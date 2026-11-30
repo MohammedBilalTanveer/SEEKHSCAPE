@@ -20,6 +20,7 @@ There is no automatic deletion period and no page for deleting one student's rec
 | Service | When | What |
 |---|---|---|
 | OpenAI | Only if configured, for general or unclear questions | The question, up to six recent lines, the current place, relevant lesson facts. Sent with `store: false` |
+| OpenAI (speech) | Only if configured and Chirag is not muted | The words Chirag says. They can repeat part of what the student said. No identity; the audio is kept in memory for repeats and never written to disk |
 | Google Gemini | Only if configured, electricity explanations | The explanation and the simulator state. On Google's free tier requests may be used to improve its products |
 | Browser vendor | Only if the student presses Talk to Chirag | Audio, handled by the browser's own recogniser |
 | Wispr | If the student uses their own Wispr app, or the optional API is configured | Audio and nearby text |

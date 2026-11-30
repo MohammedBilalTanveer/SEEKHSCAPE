@@ -13,6 +13,7 @@
 | A quiz says it has ended | The server restarted or an hour passed. Start again |
 | Chirag asked a question and nothing happened | An unfinished request waits two minutes. Answer, or say "cancel" |
 | Wispr types nothing | Click the box first, hold the Wispr shortcut. The site cannot see the app |
+| Chirag sounds robotic | The natural voice is off or over its daily allowance: check `voice.natural_voice` in `/api/config/public` and the API log ("Natural voice unavailable"). `TTS_ENABLED`, `TTS_VOICE` and `TTS_MAX_CHARACTERS_PER_DAY` change it |
 | No Hindi voice | The device has none; captions are shown |
 | 3D does not start | Lists and diagrams replace it. Check that hardware acceleration is on |
 | Slow world | Pause menu, graphics quality, Low |

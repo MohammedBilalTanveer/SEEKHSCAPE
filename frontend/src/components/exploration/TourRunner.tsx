@@ -14,6 +14,7 @@ import { playerLive, touchInput, useExploration } from "../../features/explorati
 import type { WorldDef } from "../../features/exploration/types";
 import { isFieldTour, tourById, type GuidedTour } from "../../features/tours/tourCatalog";
 import { isTourActive, useTour } from "../../features/tours/tourStore";
+import { speechBusy } from "../../features/voice/speech";
 import { learnerBusy } from "../../features/voice/voiceMachine";
 import { chiragSays, useVoice } from "../../features/voice/voiceSession";
 
@@ -162,7 +163,7 @@ export function TourRunner({ def }: { def: WorldDef }) {
     const id = setInterval(() => {
       const ex = useExploration.getState();
       if (learnerBusy(useVoice.getState().phase) || ex.inspectingId || ex.closeUp || Math.hypot(touchInput.x, touchInput.y) > 0.1) return setAuto(false);
-      if (window.speechSynthesis?.speaking || document.hidden) return;
+      if (speechBusy() || document.hidden) return;
       waited += 1;
       const s = useTour.getState();
       if (s.status === "guiding_to_stop" && s.target && waited >= 4) {

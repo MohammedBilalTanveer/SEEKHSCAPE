@@ -4,6 +4,8 @@
 
 **Voice and language:** browser speech depends on the browser and may send audio to its vendor. Hindi, Hinglish, Kannada, Tamil and Telugu are betas whose wording no native speaker has checked, with lesson facts in English. On sentences the rules had not seen, 36 of 48 were understood. Without a server only English and Hinglish work. The rules and rubrics match words, so they can miss a correct idea said unusually. OpenAI sometimes offers a loosely related place.
 
+**Chirag's voice:** the natural voice needs OpenAI, costs money per character and starts after 2 to 3 seconds; without it, quality depends on the browser (Edge's Natural voices are good, old Windows voices are not). It is limited to 120,000 characters a day.
+
 **Science:** the electricity bench checks paths, not volts. The workshop uses ideal wires, fixed-resistance bulbs and a simple LED. The pendulum has no friction. The particle chamber is a teaching model. Breadboard, optics and magnetism do not exist.
 
 **History:** reconstructions. House plans, wall heights and many positions are inferred. Sanchi's reliefs and painted pottery are not reproduced. The pyramid is a schematic from published sizes, and detected voids are never walkable. Some sources are tertiary or marked for checking, so a teacher should review content before class use.

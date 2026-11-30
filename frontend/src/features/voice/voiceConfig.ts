@@ -1,6 +1,7 @@
 /** Shared, public voice configuration (from /api/config/public), with safe offline defaults. */
 import { create } from "zustand";
 import { api } from "../../api/client";
+import { natural, unlockOnFirstGesture } from "./naturalVoice";
 import type { PublicConfig } from "../../api/types";
 
 export const DEFAULT_SHORTCUT_LABEL = "your configured Wispr Flow shortcut";
@@ -23,6 +24,12 @@ export const useVoiceConfig = create<VoiceConfigState>((set, get) => ({
       .catch(() => set({ status: "error" }));
   },
 }));
+
+useVoiceConfig.subscribe((s) => {
+  const now = s.config?.voice?.natural_voice ?? false;
+  if (now && !natural.available) unlockOnFirstGesture();
+  natural.available = now;
+});
 
 export function voiceSettings(config: PublicConfig | null) {
   const v = config?.voice;

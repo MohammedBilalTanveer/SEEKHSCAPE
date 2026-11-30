@@ -2,6 +2,11 @@
 
 The detailed log, with evidence, is [`docs/BUILD_PROGRESS.md`](docs/BUILD_PROGRESS.md).
 
+## 2026-11-30: natural voice
+
+**Added:** Chirag speaks with a natural AI voice in six languages when OpenAI is configured, with spending limits and a better browser voice as the fallback.
+**Fixed:** robotic voice (old Windows voice chosen first, raised pitch, whole paragraphs in one breath); the keyboard test that sometimes failed on GitHub.
+
 ## 2026-11-30: voice-first journey
 
 **Added:** Chirag greets on a new home page; one spoken sentence opens a world and starts its tour; 40 voice controls including wiring the circuit; clarification questions; Hinglish, Kannada, Tamil and Telugu; hands-free (opt-in); quizzes by voice, touch or keyboard; opt-in automatic tour; compact dock.
