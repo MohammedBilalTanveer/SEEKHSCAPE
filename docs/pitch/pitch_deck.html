@@ -154,7 +154,7 @@
     </div>
     <div><img class="shot" src="../screenshots/voice-quiz.jpg" alt="A quick check on Sanchi with four answers, over the 3D scene"><p class="cap">"Quiz me", then "option B". The 3D place stays in view.</p></div>
   </div>
-  <div class="footer"><span>Tested automatically: 1,420 backend, 416 frontend and 55 browser tests pass, on a clean clone with no keys.</span><span>5 / 8</span></div>
+  <div class="footer"><span>Tested automatically: 1,563 backend, 424 frontend and 55 browser tests pass. Browser tests use a clean clone with no keys.</span><span>5 / 8</span></div>
 </section>
 
 <!-- 6 -->
@@ -199,12 +199,12 @@
     <tr><td>Browser speech recognition and voices</td><td>Talk to Chirag in supported browsers such as Chrome or Edge. The browser's maker may process the audio</td><td>Wispr dictation or typing; captions when no voice is installed</td></tr>
     <tr><td>Wispr Flow <strong>desktop app</strong></td><td>The student's own app types into Chirag's box. No SEEKHSCAPE key. The page cannot detect or control it</td><td>Browser speech or typing</td></tr>
     <tr><td>Wispr Flow <strong>Voice Interface API</strong></td><td>Coded, tested only with mocks, off by default. Needs an approved organisation key, kept on the server</td><td>Shown as "not configured"; the others work</td></tr>
-    <tr><td>OpenAI (optional)</td><td>General questions, and requests the rules do not understand. Receives lesson facts and no identity</td><td>Built-in rules and lesson facts</td></tr>
+    <tr><td>OpenAI (optional)</td><td>General questions, unclear requests, and <strong>Chirag's natural AI voice</strong> in six languages. No identity is sent</td><td>Built-in rules and lesson facts; the browser's own voice</td></tr>
     <tr><td>Gemini (optional)</td><td>Feedback on electricity explanations, checked against the simulator</td><td>Built-in rules tutor, also when the reply contradicts the simulator</td></tr>
     <tr><td>Three.js and Blender models</td><td>3D in the browser from bundled files</td><td>Interactive 2D diagram and lists</td></tr>
     <tr><td>FastAPI and SQLite (Docker; Vercel and Render online)</td><td>Conversation, tutoring, quizzes, anonymous progress. Render's free plan sleeps and loses progress on restart</td><td>Bundled lessons and a tutor in the browser; quizzes need the server</td></tr>
   </table>
-  <p style="font-size:16px;margin-top:12px"><strong>Cost controls:</strong> commands and tours are handled by rules without a model. Models are optional, for general questions, unclear requests and electricity feedback. Budgets per session, per address and in total, capped output length, spending that cannot be raised by changing the browser id, and no audio stored.</p>
+  <p style="font-size:16px;margin-top:12px"><strong>Cost controls:</strong> commands and tours are handled by rules without a model. Models are optional, for general questions, unclear requests and electricity feedback. Budgets per session, per address and in total, a daily limit on spoken characters, capped output length, spending that cannot be raised by changing the browser id, and no audio stored.</p>
   <div class="footer"><span>Once built, the site runs in Docker without internet: experiments, missions, typed requests, tutoring and quizzes.</span><span>7 / 8</span></div>
 </section>
 
