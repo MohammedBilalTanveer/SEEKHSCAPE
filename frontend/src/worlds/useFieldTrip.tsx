@@ -1,5 +1,6 @@
 /** Field-trip state and panels for the Geography page: stops, measuring posts, rain gauges, travel between places. */
 import { useCallback, useMemo, useState } from "react";
+import { useStore } from "zustand";
 import { InspectContent } from "../components/exploration/panels";
 import { ProfileChart } from "../components/geography/TerrainScene";
 import { lockControl, useExploration } from "../features/exploration/explorationStore";
@@ -7,13 +8,17 @@ import type { WorldInteractable } from "../features/exploration/types";
 import type { ExplorerMission } from "../features/exploration/useExplorerMission";
 import { crossSection, FIELD_STOPS, FIELD_TRIPS } from "../features/geography/field";
 import { chiragSays } from "../features/voice/voiceSession";
+import { compact } from "../features/worldActions/common";
+import { MONSOON_LINE, setMonsoon } from "../features/worldActions/geoActions";
+import { createFieldStore } from "../features/worldActions/stores";
 import { useFieldSite } from "./FieldWorld";
 
 export const gaugeName = (k: string) => (k === "lee" ? "behind the crest" : k);
 
 export function useFieldTrip(initialStop: string, m: ExplorerMission, leave: () => void) {
   const [stopId, setStopId] = useState(initialStop);
-  const [monsoon, setMonsoon] = useState(false);
+  const [sim] = useState(createFieldStore);
+  const { monsoon } = useStore(sim);
   const [heights, setHeights] = useState<Record<string, number>>({});
   const stop = FIELD_STOPS.find((f) => f.id === stopId)!;
   const site = useFieldSite(stop);
@@ -25,14 +30,13 @@ export function useFieldTrip(initialStop: string, m: ExplorerMission, leave: () 
   const open = useCallback((id: string) => {
     lockControl.release();
     useExploration.getState().inspect(null);
-    setMonsoon(false);
+    sim.setState({ monsoon: false });
     setStopId(id);
-  }, []);
+  }, [sim]);
   const toggleMonsoon = () => {
     const on = !monsoon;
-    setMonsoon(on);
-    if (on) visit("sim:monsoon");
-    chiragSays(on ? "The south-west monsoon arrives from the sea. Watch the wind climb the slope, then read all three gauges." : "The monsoon has stopped.");
+    setMonsoon({ store: sim, visit }, on);
+    chiragSays(on ? MONSOON_LINE.on : MONSOON_LINE.off);
   };
 
   const interactables = useMemo<WorldInteractable[]>(() => {
@@ -148,5 +152,17 @@ export function useFieldTrip(initialStop: string, m: ExplorerMission, leave: () 
       </div>
     </div>
   );
-  return { stopId, stop, site, ready, trip, open, monsoon, toggleMonsoon, interactables, target, panel, fallback };
+  /** Deterministic state for Chirag's context. */
+  const describe = () =>
+    compact({
+      place: stop.title,
+      trip: trip.label,
+      landscape: ready ? "loaded" : site === "error" ? "could not be loaded" : "loading",
+      monsoon: Boolean(ready?.gauges) && (sim.getState().monsoon ? "running" : "stopped"),
+      gauges_read: Boolean(ready?.gauges) && (["coast", "crest", "lee"].filter((k) => m.visited.has(`gauge:${k}`)).map(gaugeName).join(", ") || "none"),
+      measured: [0, 1, 2].filter((i) => heights[`${stop.id}-${i}`] !== undefined).map((i) => `post ${i + 1}: ${heights[`${stop.id}-${i}`]} m`).join(", "),
+      inspected: interactables.find((i) => i.id === useExploration.getState().inspectingId)?.title,
+      next_stop: nextStop?.title,
+    });
+  return { stopId, stop, site, ready, trip, open, sim, describe, monsoon, toggleMonsoon, interactables, target, panel, fallback };
 }

@@ -27,10 +27,19 @@ import { CELL_PARTS, period, phaseAt } from "./features/lab/simulations";
 import { missionGuidance } from "./features/missions/guidance";
 import { chiragSays, useVoice } from "./features/voice/voiceSession";
 import { useWorldActions } from "./features/conversation/worldActions";
+import { explainInspected } from "./features/worldActions/common";
+import { closeLabPanel, describeLab, labControls } from "./features/worldActions/labActions";
+import { clearLabHistory, startLabHistory } from "./features/worldActions/labHistory";
 import { canComplete, useExperimentStore } from "./store/experimentStore";
 import { LAB, LabScene, STATION_POS } from "./worlds/LabWorld";
 
 const STATION_MISSION = { physics: "lab_pendulum", chemistry: "lab_states", biology: "lab_cell" } as const;
+/** What "explain this" says at the stations. */
+const STATION_SPOTS = [
+  { id: "physics", title: "The pendulum station", facts: [] },
+  { id: "chemistry", title: "The particle chamber", facts: [] },
+  ...CELL_PARTS.map((p) => ({ id: p.id, title: p.label, facts: [] })),
+];
 const STATE_LABEL = { solid: "Solid (ice)", liquid: "Liquid (water)", gas: "Gas (steam)" } as const;
 
 const VISIT_LABEL: Record<string, string> = {
@@ -152,6 +161,7 @@ export default function App() {
   const inspectingId = useExploration((s) => s.inspectingId);
 
   const { loadInitial, enterLab, beginExperiment } = x;
+  useEffect(startLabHistory, []);
   useEffect(() => {
     void loadInitial();
   }, [loadInitial]);
@@ -162,6 +172,7 @@ export default function App() {
   useEffect(() => {
     if (x.phase !== "briefing" || !mission) return;
     useLab.getState().resetKit(mission.starting_circuit.wires.length > 0);
+    clearLabHistory();
     if (useExploration.getState().mode === "explore") chiragSays(`Mission ${mission.order}: ${mission.title}. ${mission.intro_text}`);
     beginExperiment();
   }, [x.phase, mission, beginExperiment]);
@@ -192,7 +203,9 @@ export default function App() {
       ? `Carry the ${KIT_LABEL[held]} to the bench and place it`
       : !kitReady(lab.kit)
         ? `Collect the ${KIT.filter((k) => lab.kit[k] === "available").map((k) => KIT_LABEL[k]).join(", ")} from the shelf`
-        : guidance!.step;
+        : x.demo
+          ? "This is Chirag's demonstration. Reset the circuit and build it yourself."
+          : guidance!.step;
 
   const reply = useMemo(() => (x.feedback ? { message: x.feedback.message, followUp: x.feedback.next_hint } : null), [x.feedback]);
   const m = useExplorerMission({
@@ -225,34 +238,24 @@ export default function App() {
         : null,
   });
 
-  const openStation = (k: keyof typeof STATION_MISSION, inspectId: string, title: string) => {
+  const openStation = (k: keyof typeof STATION_MISSION, inspectId: string, title: string, quiet = false) => {
     setLane("stations");
     m.setMission(STATION_MISSION[k]);
-    m.inspect(inspectId, title);
+    if (quiet) {
+      // asked for by voice: the handler speaks the result, so the panel opens without a second line
+      m.visit(inspectId);
+      useExploration.getState().inspect(inspectId);
+      if (webgl) useExploration.getState().setMode("explore");
+    } else m.inspect(inspectId, title);
     if (k === "biology") useLab.getState().lift(inspectId);
   };
   // Voice commands for the bench and stations. The circuit engine, not the conversation, decides what happens.
   useWorldActions({
-    controls: {
-      "lab.switch": (value) => {
-        if (lab.kit.switch !== "placed") return "Place the switch on the bench first: pick it up from the component shelf.";
-        const close = value === "close";
-        if (x.switchOn === close) return close ? "The switch is already closed." : "The switch is already open.";
-        x.toggleSwitch();
-        return close ? "Switch closed. Look at the bulb: what happens?" : "Switch open.";
-      },
-      "lab.reset": () => {
-        x.resetMission();
-        return "The experiment has been reset.";
-      },
-      "chemistry.state": (value) => {
-        const celsius = value === "solid" ? -15 : value === "liquid" ? 25 : 110;
-        useLab.getState().setCelsius(celsius);
-        openStation("chemistry", "chemistry", "The particle chamber");
-        return `The chamber is now at ${celsius} degrees Celsius. Watch how the particles move.`;
-      },
-    },
-    explainFocus: m.explainFocus,
+    conversationWorld: webgl ? null : "science-lab",
+    controls: labControls({ bench: () => setLane("electricity"), openStation: (k, id, title) => openStation(k, id, title, true), visit: m.visit }),
+    describe: describeLab,
+    closePanel: closeLabPanel,
+    explainFocus: () => explainInspected({ spots: STATION_SPOTS, lesson: m.lesson }, chiragSays, m.explainFocus),
     showHint: m.showHint,
   });
 
