@@ -1,7 +1,6 @@
 import {
   ArrowRight,
   AudioLines,
-  Bot,
   Box,
   CheckCircle2,
   Clock,
@@ -20,7 +19,11 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { BrandMark, PlatformLayout } from "../components/platform/PlatformLayout";
 import { BRAND } from "../config/brand";
+import { ChiragAvatar } from "../components/home/ChiragAvatar";
 import { HeroOverviewVideo } from "../components/home/HeroOverviewVideo";
+import { ExamplePrompts, LanguageSection, TrustSection } from "../components/home/HomeSections";
+import { WelcomePanel } from "../components/home/WelcomePanel";
+import { welcome } from "../components/home/welcomeStore";
 import { SUBJECTS, type SubjectId } from "../features/subjects/registry";
 
 const IMG = "/assets/home";
@@ -88,42 +91,39 @@ function Hero() {
             <span className="h-1.5 w-1.5 rounded-full bg-brand-cyan" aria-hidden /> Voice-first immersive learning
           </p>
           <h1 id="hero-title" className="mt-5 text-[2.5rem] font-extrabold leading-[1.08] tracking-tight text-white sm:text-5xl xl:text-[3.6rem]">
-            Don't just learn the world. <span className="block bg-gradient-to-r from-brand-amber to-[#ffdf9a] bg-clip-text text-transparent">Step inside it.</span>
+            Tell {BRAND.companion} what you want to learn. <span className="block bg-gradient-to-r from-brand-amber to-[#ffdf9a] bg-clip-text text-transparent">Step into the experience.</span>
           </h1>
           <p className="mt-6 text-lg leading-relaxed text-white/80">
-            Speak, explore and interact. Tell {BRAND.companion} what you want to learn, like "take me inside the Great Pyramid", and step into a 3D world where you
-            experiment and explain what you discover.
+            Say "take me inside the Great Pyramid", or type it. {BRAND.companion} opens the 3D place, shows you around, and asks you to explain what you find.
           </p>
           <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-            <Link to={{ pathname: "/", hash: "worlds" }} className="btn-brand px-6 text-base">
+            <button type="button" className="btn-brand px-6 text-base" onClick={(e) => welcome.startTalking(e.currentTarget)}>
+              <Mic size={18} aria-hidden /> Start talking to {BRAND.companion}
+            </button>
+            <Link to={{ pathname: "/", hash: "worlds" }} className="btn-brand-outline px-6 text-base">
               Start exploring <ArrowRight size={18} aria-hidden />
             </Link>
-            <Link to={{ pathname: "/", hash: "how" }} className="btn-brand-outline px-6 text-base">
+          </div>
+          <p className="mt-5 text-sm text-white/80">
+            No account and no download. The microphone is off until you press Talk.{" "}
+            <Link to={{ pathname: "/", hash: "how" }} className="inline-flex min-h-[44px] items-center font-semibold text-white underline underline-offset-4">
               See how it works
             </Link>
-          </div>
-          <div className="mt-8 inline-flex items-center gap-3 rounded-full border border-white/10 bg-brand-night/60 py-2 pl-2 pr-4 text-sm text-white/85 backdrop-blur">
-            <span className="grid h-8 w-8 place-items-center rounded-full bg-brand-cyan/15 text-brand-cyan">
-              <Mic size={16} aria-hidden />
-            </span>
-            <span>
-              <strong className="font-semibold text-white">Voice-first:</strong> press <strong className="font-semibold text-white">Talk to {BRAND.companion}</strong> (bottom right), or type.
-            </span>
-          </div>
+          </p>
         </div>
       </div>
-      <p id="hero-video-note" className="absolute bottom-5 left-4 right-44 text-[11px] text-white/65 sm:left-6 lg:left-8">
-        Background: real footage from SEEKHSCAPE: the Science Lab, Mohenjo-daro, Giza, inside the Great Pyramid and a Ganga field trip.
+      <p id="hero-video-note" className="absolute bottom-5 left-4 right-4 max-w-xl text-xs text-white/75 sm:left-6 lg:left-8">
+        Background video, recorded in SEEKHSCAPE, no sound: the Science Lab, Mohenjo-daro, Giza, inside the Great Pyramid and a Ganga field trip.
       </p>
     </section>
   );
 }
 
-// ------------------------------------------------------------------ value (Explore / Experiment / Explain)
+// ------------------------------------------------------------------ value (Speak / Explore / Understand)
 const VALUES: { icon: LucideIcon; title: string; text: string }[] = [
-  { icon: Compass, title: "Explore", text: "Enter interactive 3D learning environments, from a lab bench to the Giza plateau." },
-  { icon: FlaskConical, title: "Experiment", text: "Manipulate objects and discover how things work, with results from real simulations." },
-  { icon: AudioLines, title: "Explain", text: `Speak naturally with ${BRAND.companion} and get feedback on your reasoning.` },
+  { icon: Mic, title: "Speak", text: `Say what you want to learn. ${BRAND.companion} opens the place or answers your question.` },
+  { icon: Compass, title: "Explore", text: "Walk through a lab, an ancient city, a pyramid or a river valley, and try things yourself." },
+  { icon: Sparkles, title: "Understand", text: `Explain what you saw in your own words. ${BRAND.companion} tells you what fits and what to look at again.` },
 ];
 
 function ValueStrip() {
@@ -136,7 +136,7 @@ function ValueStrip() {
               <v.icon size={22} aria-hidden />
             </span>
             <p className="mt-4 text-xs font-bold tracking-[0.18em] text-brand-muted">0{i + 1}</p>
-            <h3 className="mt-1 text-xl font-bold text-brand-text">{v.title}</h3>
+            <h2 className="mt-1 text-xl font-bold text-brand-text">{v.title}</h2>
             <p className="mt-2 text-sm leading-relaxed text-brand-muted">{v.text}</p>
           </Reveal>
         ))}
@@ -170,7 +170,7 @@ const SUBJECT_ART: Record<SubjectId, { img: string; alt: string; icon: LucideIco
 function SubjectCards() {
   return (
     <section id="worlds" className="scroll-mt-20 bg-brand-mist px-4 py-20 sm:px-6 lg:px-8" aria-labelledby="worlds-title">
-      <SectionHeading id="worlds-title" eyebrow="Learning worlds" title="Choose a world to step into" intro="Each world is a 3D space with missions. Topics marked Available work today; the rest are labelled Coming next." />
+      <SectionHeading id="worlds-title" eyebrow="Learning worlds" title="Choose a world to step into" intro="Everything marked Available opens today. Anything else says Coming next." />
       <div className="mx-auto mt-12 grid max-w-7xl gap-6 md:grid-cols-2 lg:grid-cols-3">
         {SUBJECTS.map((s, i) => {
           const art = SUBJECT_ART[s.id];
@@ -180,12 +180,12 @@ function SubjectCards() {
               <div className="relative aspect-[16/10] overflow-hidden bg-brand-deep">
                 <img src={art.img} alt={art.alt} width={960} height={600} loading="lazy" decoding="async" className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.04]" />
                 <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-brand-night/80 to-transparent" aria-hidden />
-                <span className="absolute bottom-3 left-4 inline-flex items-center gap-2 text-white">
+                <div className="absolute bottom-3 left-4 inline-flex items-center gap-2 text-white">
                   <span className="grid h-9 w-9 place-items-center rounded-lg bg-white/15 backdrop-blur">
                     <art.icon size={18} aria-hidden />
                   </span>
-                  <span className="text-xl font-bold">{s.title}</span>
-                </span>
+                  <h3 className="text-xl font-bold">{s.title}</h3>
+                </div>
               </div>
               <div className="flex flex-1 flex-col p-6">
                 <p className="text-sm leading-relaxed text-brand-muted">{art.blurb}</p>
@@ -195,16 +195,22 @@ function SubjectCards() {
                 <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-brand-line" aria-hidden>
                   <div className="h-full rounded-full bg-gradient-to-r from-brand-blue to-brand-cyan" style={{ width: `${(available.length / s.topics.length) * 100}%` }} />
                 </div>
-                <ul className="mt-4 flex-1 space-y-2" aria-label={`${s.title} modules`}>
+                <ul className="mt-3 flex-1" aria-label={`${s.title} modules`}>
                   {s.topics.map((t) => (
-                    <li key={t.id} className="flex items-center justify-between gap-3 text-sm">
-                      <span className={t.status === "available" ? "font-medium text-brand-text" : "text-brand-muted"}>{t.title}</span>
+                    <li key={t.id} className="flex min-h-[44px] items-center justify-between gap-3 text-sm">
+                      {t.status === "available" && t.route ? (
+                        <Link to={t.route} className="flex min-h-[44px] items-center rounded font-medium text-brand-text underline decoration-brand-line decoration-2 underline-offset-4 hover:text-brand-blue hover:decoration-brand-blue focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue">
+                          {t.title}
+                        </Link>
+                      ) : (
+                        <span className="text-brand-muted">{t.title}</span>
+                      )}
                       {t.status === "available" ? (
-                        <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-700">
+                        <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-xs font-semibold text-emerald-700">
                           <CheckCircle2 size={11} aria-hidden /> Available
                         </span>
                       ) : (
-                        <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-600">
+                        <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-slate-100 px-2 py-0.5 text-xs font-semibold text-slate-600">
                           <Clock size={11} aria-hidden /> Coming next
                         </span>
                       )}
@@ -225,11 +231,11 @@ function SubjectCards() {
 
 // ------------------------------------------------------------------ voice-first
 const VOICE_POINTS: { icon: LucideIcon; title: string; text: string }[] = [
-  { icon: Mic, title: "Wispr Flow desktop dictation", text: "Click the answer box and dictate with Wispr Flow on your computer. The text lands in the box like typing; SEEKHSCAPE does not control the Wispr app." },
-  { icon: AudioLines, title: "Browser microphone", text: "Where your browser supports speech recognition, use the built-in microphone option." },
-  { icon: Keyboard, title: "Type whenever you prefer", text: "Typing always works and goes to the same tutor." },
-  { icon: PencilLine, title: "Review before you send", text: "Every transcript stays editable, so you can fix a word before submitting." },
-  { icon: MessageCircleQuestion, title: `${BRAND.companion} guides your thinking`, text: "Feedback names what you got right, spots common misconceptions and asks a follow-up question." },
+  { icon: Mic, title: "Press Talk, then speak", text: "Uses your browser's speech recognition where it has one. Chrome and Edge usually do." },
+  { icon: PencilLine, title: "Fix a word when it matters", text: `If ${BRAND.companion} is not sure what it heard, you see the words and can change them first.` },
+  { icon: Keyboard, title: "Type whenever you prefer", text: `Typing always works and goes to the same ${BRAND.companion}.` },
+  { icon: AudioLines, title: "Bring your own dictation", text: "Tools such as Wispr Flow can type into the answer box. This site does not control them." },
+  { icon: MessageCircleQuestion, title: "Feedback on your thinking", text: `${BRAND.companion} names what you got right, points out a common mix-up and asks a follow-up.` },
 ];
 
 function VoiceSection() {
@@ -238,9 +244,9 @@ function VoiceSection() {
       <div className="pointer-events-none absolute left-1/2 top-0 h-[420px] w-[720px] -translate-x-1/2 rounded-full bg-brand-blue/15 blur-[120px]" aria-hidden />
       <div className="relative mx-auto grid max-w-7xl items-center gap-12 lg:grid-cols-2">
         <div>
-          <p className="eyebrow text-brand-cyan">Voice-first by design</p>
+          <p className="eyebrow text-brand-cyan">Talking to Chirag</p>
           <h2 id="voice-title" className="mt-3 text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
-            Your voice is the beginning of every discovery.
+            Speak, type, or do both.
           </h2>
           <ul className="mt-8 space-y-5">
             {VOICE_POINTS.map((p, i) => (
@@ -255,7 +261,6 @@ function VoiceSection() {
               </Reveal>
             ))}
           </ul>
-          <p className="mt-6 text-xs text-white/65">A direct Wispr API mode exists for deployments that configure it on the server; it is off unless set up.</p>
         </div>
 
         {/* illustration of the answer loop (not live data) */}
@@ -278,8 +283,8 @@ function VoiceSection() {
               </p>
             </div>
             <div className="mt-4 flex gap-3 rounded-xl bg-white p-4">
-              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-brand-blue text-white">
-                <Bot size={18} />
+              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-brand-night">
+                <ChiragAvatar size={28} />
               </span>
               <div>
                 <p className="text-sm font-bold text-brand-text">
@@ -299,15 +304,15 @@ function VoiceSection() {
 // ------------------------------------------------------------------ how it works
 const STEPS: { icon: LucideIcon; title: string; text: string }[] = [
   { icon: Mic, title: "Speak", text: `Tell ${BRAND.companion} what you want to learn, or ask a question.` },
-  { icon: Box, title: "Enter", text: "Chirag opens the right 3D world and starts a guided walk." },
-  { icon: MousePointerClick, title: "Explore", text: "Walk, inspect objects and run real simulations." },
-  { icon: Sparkles, title: "Understand", text: `Explain your observations to ${BRAND.companion} and receive feedback.` },
+  { icon: Box, title: "Enter", text: "Chirag opens the place. Where there is a tour, it starts." },
+  { icon: MousePointerClick, title: "Explore", text: "Walk, look closely at objects and run experiments." },
+  { icon: Sparkles, title: "Understand", text: `Tell ${BRAND.companion} what you found and get feedback.` },
 ];
 
 function HowItWorks() {
   return (
     <section id="how" className="scroll-mt-20 bg-white px-4 py-20 sm:px-6 lg:px-8" aria-labelledby="how-title">
-      <SectionHeading id="how-title" eyebrow="How it works" title="Speak, enter, explore, understand" />
+      <SectionHeading id="how-title" eyebrow="How it works" title="From a sentence to a place" />
       <ol className="relative mx-auto mt-12 grid max-w-6xl gap-8 md:grid-cols-4 md:gap-6">
         <div className="absolute left-[12.5%] right-[12.5%] top-7 hidden h-px bg-gradient-to-r from-brand-blue/0 via-brand-blue/40 to-brand-blue/0 md:block" aria-hidden />
         {STEPS.map((s, i) => (
@@ -338,7 +343,7 @@ const DISCOVERIES: { q: string; tag: string; to: string; img: string; alt: strin
 function Discover() {
   return (
     <section className="bg-brand-mist px-4 py-20 sm:px-6 lg:px-8" aria-labelledby="discover-title">
-      <SectionHeading id="discover-title" eyebrow="Start with a question" title="What will you discover today?" />
+      <SectionHeading id="discover-title" eyebrow="Start with a question" title="Four questions to walk into" />
       <ul className="mx-auto mt-12 grid max-w-7xl gap-5 sm:grid-cols-2 lg:grid-cols-4">
         {DISCOVERIES.map((d, i) => (
           <Reveal as="li" key={d.q} delay={i * 70}>
@@ -363,18 +368,18 @@ function Discover() {
 // ------------------------------------------------------------------ final CTA + footer
 function FinalCta() {
   return (
-    <section className="bg-brand-mist px-4 pb-20 sm:px-6 lg:px-8" aria-labelledby="cta-title">
+    <section className="bg-white px-4 pb-20 sm:px-6 lg:px-8" aria-labelledby="cta-title">
       <Reveal className="relative mx-auto max-w-6xl overflow-hidden rounded-3xl bg-brand-night px-6 py-14 text-center sm:px-12">
         <div className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-brand-blue/30 blur-[90px]" aria-hidden />
         <div className="pointer-events-none absolute -bottom-24 -left-24 h-72 w-72 rounded-full bg-brand-cyan/20 blur-[90px]" aria-hidden />
         <h2 id="cta-title" className="relative text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
-          Your next discovery is <span className="text-brand-amber">one step away.</span>
+          What would you like to <span className="text-brand-amber">learn today?</span>
         </h2>
-        <p className="relative mx-auto mt-4 max-w-xl text-white/70">Pick a world, try something, and tell {BRAND.companion} what you found.</p>
+        <p className="relative mx-auto mt-4 max-w-xl text-white/70">Tell {BRAND.companion}, or pick a place yourself.</p>
         <div className="relative mt-8 flex flex-col justify-center gap-3 sm:flex-row">
-          <Link to={{ pathname: "/", hash: "worlds" }} className="btn-brand px-6 text-base">
-            Start Exploring <ArrowRight size={18} aria-hidden />
-          </Link>
+          <button type="button" className="btn-brand px-6 text-base" onClick={(e) => welcome.startTalking(e.currentTarget)}>
+            <Mic size={18} aria-hidden /> Start talking to {BRAND.companion}
+          </button>
           <Link to="/science/electricity" className="btn-brand-outline px-6 text-base">
             Enter the Science Lab
           </Link>
@@ -384,47 +389,59 @@ function FinalCta() {
   );
 }
 
+const ABOUT = [
+  { hash: "how", label: "How it works" },
+  { hash: "languages", label: "Languages" },
+  { hash: "sources", label: "Sources" },
+  { hash: "privacy", label: "Privacy" },
+  { hash: "accessibility", label: "Accessibility" },
+];
+
 function Footer() {
   return (
-    <footer className="border-t border-white/10 bg-brand-night px-4 py-12 text-white/70 sm:px-6 lg:px-8">
-      <div className="mx-auto grid max-w-7xl gap-10 md:grid-cols-[1.4fr_1fr_1.4fr]">
+    <footer className="border-t border-white/10 bg-brand-night px-4 pb-24 pt-12 text-white/70 sm:px-6 lg:px-8">
+      <div className="mx-auto grid max-w-7xl gap-10 md:grid-cols-[1.4fr_1fr_1fr]">
         <div>
           <div className="flex items-center gap-2.5">
             <BrandMark size={32} />
             <span className="font-extrabold tracking-wide text-white">{BRAND.name}</span>
           </div>
           <p className="mt-3 max-w-sm text-sm leading-relaxed">
-            {BRAND.tagline} A voice-first, immersive 3D learning world where students explore, experiment and explain their thinking to {BRAND.companion}.
+            {BRAND.tagline} A voice-first 3D learning site for students in India.
           </p>
         </div>
         <nav aria-label="Footer">
           <p className="text-xs font-bold uppercase tracking-[0.18em] text-white/65">Worlds</p>
-          <ul className="mt-3 space-y-2 text-sm">
+          <ul className="mt-1 text-sm">
             {SUBJECTS.map((s) => (
               <li key={s.id}>
-                <Link to={s.route} className="hover:text-white">
+                <Link to={s.route} className="inline-flex min-h-[44px] items-center hover:text-white">
                   {s.title}
                 </Link>
               </li>
             ))}
             <li>
-              <Link to="/science/electricity" className="hover:text-white">
+              <Link to="/science/electricity" className="inline-flex min-h-[44px] items-center hover:text-white">
                 Electricity Lab
               </Link>
             </li>
           </ul>
         </nav>
-        <div className="space-y-3 text-xs leading-relaxed">
-          <p>
-            <strong className="text-white/90">About the experience.</strong> Simulations are simplified educational models. History scenes label evidence, interpretation and reconstruction; maps and terrain are educational, not survey grade.
-          </p>
-          <p>
-            <strong className="text-white/90">Voice.</strong> Speech is optional: every answer can be typed, and {BRAND.companion}'s spoken voice can be muted from the header.
-          </p>
-        </div>
+        <nav aria-label="About this site">
+          <p className="text-xs font-bold uppercase tracking-[0.18em] text-white/65">About</p>
+          <ul className="mt-1 text-sm">
+            {ABOUT.map((a) => (
+              <li key={a.hash}>
+                <Link to={{ pathname: "/", hash: a.hash }} className="inline-flex min-h-[44px] items-center hover:text-white">
+                  {a.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
       </div>
       <p className="mx-auto mt-10 max-w-7xl border-t border-white/10 pt-6 text-xs text-white/65">
-        © {new Date().getFullYear()} {BRAND.name}. Built for keyboard and screen-reader use; content needs teacher review before classroom use.
+        © {new Date().getFullYear()} {BRAND.name}. Content needs teacher review before classroom use.
       </p>
     </footer>
   );
@@ -445,10 +462,14 @@ export default function PlatformHome() {
       <ValueStrip />
       <SubjectCards />
       <VoiceSection />
-      <HowItWorks />
+      <LanguageSection />
+      <ExamplePrompts />
       <Discover />
+      <HowItWorks />
+      <TrustSection />
       <FinalCta />
       <Footer />
+      <WelcomePanel />
     </PlatformLayout>
   );
 }

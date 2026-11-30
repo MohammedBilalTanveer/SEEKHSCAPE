@@ -42,4 +42,26 @@ describe("homepage overview video", () => {
     expect(container.querySelector("video")).toBeNull();
     expect(container.querySelector(`img[src="${MEDIA.poster}"]`)).not.toBeNull();
   });
+
+  it("shows only the poster when data saver is on", () => {
+    mq(false);
+    vi.stubGlobal("navigator", { connection: { saveData: true } });
+    const { container } = render(<HeroOverviewVideo />);
+    expect(container.querySelector("video")).toBeNull();
+    expect(screen.queryByRole("button")).toBeNull();
+  });
+
+  it("a small screen downloads and plays nothing until the learner asks", () => {
+    vi.useFakeTimers();
+    vi.stubGlobal("matchMedia", (q: string) => ({ matches: q.includes("max-width"), addEventListener() {}, removeEventListener() {} }));
+    const play = vi.spyOn(HTMLMediaElement.prototype, "play").mockResolvedValue();
+    render(<HeroOverviewVideo />);
+    vi.advanceTimersByTime(2000);
+    expect(screen.getByTestId("hero-video")).toHaveAttribute("preload", "none");
+    expect(play).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: "Play the background video" }));
+    expect(play).toHaveBeenCalledTimes(1);
+    play.mockRestore();
+    vi.useRealTimers();
+  });
 });
