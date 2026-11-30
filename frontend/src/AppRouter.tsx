@@ -1,5 +1,6 @@
 import { lazy, Suspense } from "react";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
+import { WakeUpCard } from "./components/platform/WakeUpCard";
 import QuizHost from "./components/quiz/QuizHost";
 import { ConversationBridge } from "./components/voice/ConversationBridge";
 import { SharedVoiceDock } from "./components/voice/SharedVoiceDock";
@@ -40,6 +41,7 @@ export default function AppRouter() {
       <SharedVoiceDock />
       <ConversationBridge />
       <QuizHost />
+      <WakeUpCard />
     </BrowserRouter>
   );
 }
