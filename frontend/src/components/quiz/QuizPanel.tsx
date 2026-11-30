@@ -81,7 +81,7 @@ export function QuizPanel() {
     : q ? `Question ${s.number} of ${s.total}. ${q.text}`
     : "";
 
-  const footer = (children: ReactNode) => <div className="mt-2 flex flex-wrap items-center gap-2">{children}</div>;
+  const footer = (children: ReactNode) => <div className="sticky -bottom-3 -mx-3 mt-1 flex flex-wrap items-center gap-2 bg-ink-900 px-3 py-2">{children}</div>;
 
   return (
     <section
@@ -96,7 +96,7 @@ export function QuizPanel() {
         // the first case is a click elsewhere, seen by the listener below.
         if (e.relatedTarget instanceof Node && !e.currentTarget.contains(e.relatedTarget)) followFocus(false);
       }}
-      className="drawer fixed inset-x-2 bottom-[calc(env(safe-area-inset-bottom)+9.5rem)] z-[45] max-h-[44dvh] overflow-y-auto overscroll-contain p-3 text-sm focus:outline-none sm:inset-x-auto sm:bottom-auto sm:right-3 sm:top-28 sm:max-h-[calc(100dvh-18rem)] sm:w-[340px]"
+      className="drawer !bg-ink-900/[0.97] fixed inset-x-2 bottom-[calc(env(safe-area-inset-bottom)+9.5rem)] z-[45] max-h-[44dvh] overflow-y-auto overscroll-contain p-3 text-sm focus:outline-none sm:inset-x-auto sm:bottom-auto sm:right-3 sm:top-28 sm:max-h-[calc(100dvh-18rem)] sm:w-[340px]"
     >
       <OutsidePress panel={panel} onOutside={() => followFocus(false)} />
       <div className="flex items-start gap-2">
