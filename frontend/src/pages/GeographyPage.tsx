@@ -1,6 +1,7 @@
 import { CloudRain, Footprints, Globe2, Layers as LayersIcon, Map as MapIcon, Mountain, Target } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
+import { useStore } from "zustand";
 import { FlatMap, Globe, type Layers, type Selection } from "../components/geography/Globe";
 import { ProfileChart, TerrainScene, type ColourMode } from "../components/geography/TerrainScene";
 import { hasWebGL, SceneErrorBoundary } from "../components/lab/LabCanvas";
@@ -15,6 +16,9 @@ import { useExplorerMission } from "../features/exploration/useExplorerMission";
 import { FIELD_STOPS, FIELD_TRIPS } from "../features/geography/field";
 import { chiragSays as speak } from "../features/voice/voiceSession";
 import { useWorldActions } from "../features/conversation/worldActions";
+import { closeTopPanel } from "../features/worldActions/common";
+import { describeGeo, fieldControls, geoControls } from "../features/worldActions/geoActions";
+import { createGeoStore, drawProfile, openTerrain as openTerrainIn, selectPlace, setLayer, type GeoState } from "../features/worldActions/stores";
 import { fieldFog, FieldScene } from "../worlds/FieldWorld";
 import { gaugeName, useFieldTrip } from "../worlds/useFieldTrip";
 
@@ -66,33 +70,23 @@ const TERRAIN_LABELS: Record<string, { lonlat: LonLat; text: string }[]> = {
 
 export default function GeographyPage() {
   const [params] = useSearchParams();
-  const [view, setView] = useState<"globe" | "terrain" | "field">(() => {
+  const [store] = useState(() => {
     const v = new URLSearchParams(window.location.search).get("view");
-    return v === "terrain" ? "terrain" : v === "field" ? "field" : "globe";
+    return createGeoStore({ view: v === "terrain" || v === "field" ? v : "globe", flat: !hasWebGL() });
   });
+  const { view, layers, selection, activeRiver, focus, flat, regionId, exaggeration, transectId, picks } = useStore(store);
+  const setView = useCallback((v: GeoState["view"]) => store.setState({ view: v }), [store]);
+  const setFocus = (ll: LonLat | null) => store.setState({ focus: ll });
+  const setSelection = (s: Selection) => selectPlace(store, s);
   const trip0 = FIELD_TRIPS.find((t) => t.id === params.get("trip")) ?? FIELD_TRIPS[0];
-  const [layers, setLayers] = useState<Layers>({ borders: true, continents: false, rivers: true, regions: true, monsoon: false, graticule: false });
-  const [selection, setSelectionRaw] = useState<Selection>(null);
-  const [activeRiver, setActiveRiver] = useState<string | null>(null);
-  const setSelection = (s: Selection) => {
-    setSelectionRaw(s);
-    if (s?.type === "river") setActiveRiver(s.name);
-    else if (s?.type !== "point") setActiveRiver(null);
-  };
-  const [focus, setFocus] = useState<LonLat | null>(null);
-  const [flat, setFlat] = useState(() => !hasWebGL());
   const [quizIdx, setQuizIdx] = useState(0);
   const [quizMsg, setQuizMsg] = useState<string | null>(null);
   // terrain state
-  const [regionId, setRegionId] = useState<TerrainRegionId>("india");
   const [terrain, setTerrain] = useState<Terrain | null>(null);
   const [terrainError, setTerrainError] = useState<string | null>(null);
   const [mode, setMode] = useState<ColourMode>("imagery");
-  const [exaggeration, setExaggeration] = useState(25);
   const [showRivers, setShowRivers] = useState(true);
   const [showLabels, setShowLabels] = useState(true);
-  const [transectId, setTransectId] = useState<string | null>(null);
-  const [picks, setPicks] = useState<LonLat[]>([]);
 
   const observed = useMemo(() => ({ view }), [view]);
   const m = useExplorerMission({
@@ -106,7 +100,7 @@ export default function GeographyPage() {
     muteIntro: view !== "field",
   });
   const { lesson, lm, visit } = m;
-  const leave = useCallback(() => setView("globe"), []);
+  const leave = useCallback(() => setView("globe"), [setView]);
   const field = useFieldTrip(trip0.stops[0], m, leave);
   const startTrip = (id: string) => {
     const t = FIELD_TRIPS.find((x) => x.id === id)!;
@@ -123,18 +117,11 @@ export default function GeographyPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [viewParam, tripParam]);
   useWorldActions({
-    conversationWorld: view === "field" ? `field-${field.trip.id}` : null,
+    conversationWorld: view === "field" ? `field-${field.trip.id}` : "geo-explorer",
     openStop: view === "field" ? field.open : undefined,
-    controls:
-      view === "field" && field.stop.biome === "ghats"
-        ? {
-            "geo.monsoon": () => {
-              if (field.monsoon) return "The monsoon is already running.";
-              field.toggleMonsoon();
-              return "";
-            },
-          }
-        : {},
+    controls: view === "field" ? fieldControls(field.trip.id, { store: field.sim, hasGauges: () => Boolean(field.ready?.gauges), visit }) : geoControls({ store, visit, lesson, webgl: hasWebGL() }),
+    describe: view === "field" ? field.describe : () => describeGeo({ store }),
+    closePanel: closeTopPanel,
     explainFocus: m.explainFocus,
     showHint: m.showHint,
   });
@@ -168,21 +155,9 @@ export default function GeographyPage() {
     };
   }, [view, regionId]);
 
-  const openTerrain = (id: TerrainRegionId) => {
-    setView("terrain");
-    setRegionId(id);
-    setExaggeration(TERRAIN_REGIONS.find((r) => r.id === id)?.defaultExaggeration ?? 10);
-    setTransectId(null);
-    setPicks([]);
-    visit(`terrain:${id}`);
-  };
+  const openTerrain = (id: TerrainRegionId) => openTerrainIn(store, visit, id);
 
-  const toggle = (k: keyof Layers) =>
-    setLayers((l) => {
-      const next = { ...l, [k]: !l[k] };
-      if (k === "monsoon" && next.monsoon) visit("layer:monsoon");
-      return next;
-    });
+  const toggle = (k: keyof Layers) => setLayer(store, visit, k, !store.getState().layers[k]);
 
   const pick = (ll: LonLat) => {
     if (quizOn) {
@@ -224,8 +199,7 @@ export default function GeographyPage() {
   };
 
   const terrainPick = (ll: LonLat, m: number | null) => {
-    setPicks((p) => (p.length >= 2 ? [ll] : [...p, ll]));
-    setTransectId(null);
+    store.setState((s) => ({ picks: s.picks.length >= 2 ? [ll] : [...s.picks, ll], transectId: null }));
     if (m !== null) speak(`About ${Math.round(m)} metres here.`);
   };
 
@@ -301,13 +275,13 @@ export default function GeographyPage() {
       <button className={`chip ${view === "field" ? "chip-on" : "chip-off"}`} aria-pressed={view === "field"} onClick={() => startTrip(field.trip.id)}>
         <Footprints size={14} aria-hidden /> Field trip
       </button>
-      <button className={`chip ${view === "globe" && !flat ? "chip-on" : "chip-off"}`} onClick={() => (setView("globe"), setFlat(false))} aria-pressed={view === "globe" && !flat}>
+      <button className={`chip ${view === "globe" && !flat ? "chip-on" : "chip-off"}`} onClick={() => store.setState({ view: "globe", flat: false })} aria-pressed={view === "globe" && !flat}>
         <Globe2 size={14} aria-hidden /> Globe
       </button>
       <button className={`chip ${view === "terrain" ? "chip-on" : "chip-off"}`} onClick={() => openTerrain(regionId)} aria-pressed={view === "terrain"}>
         <Mountain size={14} aria-hidden /> Terrain
       </button>
-      <button className={`chip ${flat && view === "globe" ? "chip-on" : "chip-off"}`} onClick={() => (setView("globe"), setFlat(true))} aria-pressed={flat && view === "globe"}>
+      <button className={`chip ${flat && view === "globe" ? "chip-on" : "chip-off"}`} onClick={() => store.setState({ view: "globe", flat: true })} aria-pressed={flat && view === "globe"}>
         <MapIcon size={14} aria-hidden /> 2D map
       </button>
       {view === "globe" && (
@@ -366,7 +340,7 @@ export default function GeographyPage() {
           </div>
           <label className="text-xs text-ink-400">
             Vertical exaggeration: <strong className="text-warm">{exaggeration}x</strong> (heights are stretched to make relief readable)
-            <input type="range" min={1} max={40} value={exaggeration} onChange={(e) => setExaggeration(Number(e.target.value))} className="w-full" />
+            <input type="range" min={1} max={40} value={exaggeration} onChange={(e) => store.setState({ exaggeration: Number(e.target.value) })} className="w-full" />
           </label>
           <div className="flex flex-wrap gap-3 text-xs">
             <label className="flex items-center gap-1"><input type="checkbox" checked={showRivers} onChange={() => setShowRivers(!showRivers)} /> Rivers</label>
@@ -379,11 +353,7 @@ export default function GeographyPage() {
               <button
                 key={t.id}
                 className={`chip justify-start text-left ${transectId === t.id ? "chip-on" : "chip-off"}`}
-                onClick={() => {
-                  setTransectId(t.id);
-                  setPicks([]);
-                  visit(`profile:${t.id}`);
-                }}
+                onClick={() => drawProfile(store, visit, t.id)}
               >
                 {t.label}
               </button>

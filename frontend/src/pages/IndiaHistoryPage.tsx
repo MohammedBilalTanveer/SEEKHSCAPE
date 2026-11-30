@@ -1,6 +1,7 @@
 import { Box, Clock, Footprints, Map as MapIcon } from "lucide-react";
 import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
+import { useStore } from "zustand";
 import { ExplorationCanvas } from "../components/exploration/ExplorationCanvas";
 import { ExplorationHUD } from "../components/exploration/ExplorationHUD";
 import { ArtefactViewer, Companion, InspectContent, MissionRail } from "../components/exploration/panels";
@@ -11,6 +12,9 @@ import { useExploration } from "../features/exploration/explorationStore";
 import type { WorldInteractable } from "../features/exploration/types";
 import { useExplorerMission } from "../features/exploration/useExplorerMission";
 import { useWorldActions } from "../features/conversation/worldActions";
+import { closeTopPanel, explainInspected } from "../features/worldActions/common";
+import { describeSite, phaseLine, SEASON_LINE, siteControls, type SitePort } from "../features/worldActions/historyActions";
+import { createSiteStore } from "../features/worldActions/stores";
 import { SANCHI_PHASES, SITE_TIMELINE, SITES, type DholaviraSeason, type SanchiPhase, type SiteId } from "../features/history/india/sites";
 import { PERIODS, TIMELINE_SOURCE } from "../features/history/india/timeline";
 import { chiragSays } from "../features/voice/voiceSession";
@@ -83,10 +87,8 @@ const OBJECT_NOTE: Record<string, string> = {
 function Site({ site, switcher }: { site: SiteId; switcher: JSX.Element }) {
   const info = SITES.find((s) => s.id === site)!;
   const w = WORLDS[site];
-  const [view, setView] = useState<"walk" | "plan">("walk");
-  const [lifted, setLifted] = useState(false);
-  const [season, setSeason] = useState<DholaviraSeason>("dry");
-  const [phase, setPhase] = useState<SanchiPhase>("satavahana");
+  const [store] = useState(createSiteStore);
+  const { view, lifted, season, phase } = useStore(store);
   const [webgl] = useState(hasWebGL);
   const label = useCallback(
     (id: string) => {
@@ -113,7 +115,7 @@ function Site({ site, switcher }: { site: SiteId; switcher: JSX.Element }) {
         onInteract: () => {
           if (s.id === "drain") {
             const next = !lifted;
-            setLifted(next);
+            store.setState({ lifted: next });
             if (!next) return useExploration.getState().say("The covers are back in place.");
           }
           m.inspect(s.id, s.title, s.facts[0]);
@@ -123,35 +125,24 @@ function Site({ site, switcher }: { site: SiteId; switcher: JSX.Element }) {
   );
 
   const chooseSeason = (s: DholaviraSeason) => {
-    setSeason(s);
+    store.setState({ season: s });
     m.visit(`season:${s}`);
-    chiragSays(s === "monsoon" ? "Monsoon: the streams flow, the dams divert water, and the reservoirs fill." : "Dry season: the streams are dry. The city relies on the water stored in its reservoirs.");
+    chiragSays(SEASON_LINE[s]);
   };
   const choosePhase = (p: SanchiPhase) => {
-    setPhase(p);
+    store.setState({ phase: p });
     m.visit(`phase:${p}`);
-    const ph = SANCHI_PHASES.find((x) => x.id === p)!;
-    chiragSays(`${ph.label}, ${ph.period}. ${m.lesson?.facts.find((f) => f.id === ph.fact)?.text ?? ""}`);
+    chiragSays(phaseLine(m, p));
   };
 
   // Voice commands this site really supports (validated again by the server against the catalogue).
+  const port: SitePort = { site, store, spots: w.spots, lesson: m.lesson, visit: m.visit, walking: () => webgl && store.getState().view === "walk" };
   useWorldActions({
-    controls:
-      site === "mohenjo-daro"
-        ? {
-            "mohenjo.drain_covers": (v) => {
-              const want = v === "lift";
-              if (want === lifted) return want ? "The drain covers are already lifted." : "The drain covers are already in place.";
-              setLifted(want);
-              if (!want) return "The covers are back in place.";
-              m.inspect("drain", "Covered street drain", "drains");
-              return "";
-            },
-          }
-        : site === "dholavira"
-          ? { "dholavira.season": (v) => (chooseSeason(v === "monsoon" ? "monsoon" : "dry"), "") }
-          : { "sanchi.phase": (v) => (choosePhase((["ashoka", "shunga", "satavahana"].includes(v ?? "") ? v : "satavahana") as SanchiPhase), "") },
-    explainFocus: m.explainFocus,
+    conversationWorld: webgl ? null : site,
+    controls: siteControls(port),
+    describe: () => describeSite(port, m.missing[0] ? label(m.missing[0]) : null),
+    closePanel: closeTopPanel,
+    explainFocus: () => explainInspected(port, chiragSays, m.explainFocus),
     showHint: m.showHint,
   });
 
@@ -217,7 +208,7 @@ function Site({ site, switcher }: { site: SiteId; switcher: JSX.Element }) {
     <>
       {site === "dholavira" && seasonButtons}
       {site === "sanchi" && phaseButtons}
-      <button className={`chip ${view === "plan" ? "chip-on" : "chip-off"}`} aria-pressed={view === "plan"} onClick={() => setView(view === "walk" ? "plan" : "walk")}>
+      <button className={`chip ${view === "plan" ? "chip-on" : "chip-off"}`} aria-pressed={view === "plan"} onClick={() => store.setState({ view: view === "walk" ? "plan" : "walk" })}>
         {view === "walk" ? <MapIcon size={14} aria-hidden /> : <Footprints size={14} aria-hidden />} {view === "walk" ? (site === "mohenjo-daro" ? "Plan view" : "Overview model") : "Back to walking"}
       </button>
     </>
