@@ -422,6 +422,10 @@ export function ExplorationCanvas({ def, interactables, children, fallback, back
     useExploration.setState({ waypoints: def.waypoints });
     playerLive.x = def.spawn.pos[0];
     playerLive.z = def.spawn.pos[2];
+    return () => {
+      // after leaving, a command must not be answered as if the learner were still here
+      if (useExploration.getState().worldId === def.id) useExploration.setState({ worldId: null });
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [def.id]);
   const ctx = useMemo<Ctx>(() => ({ def, setCollision: setGeoms, world, interactables }), [def, world, interactables]);

@@ -21,7 +21,7 @@ export interface CatalogTopic {
   summary: string;
 }
 
-export const CATALOG = raw as { topics: CatalogTopic[]; worlds: Record<string, { id: string; label: string }[]>; controls: { id: string; world_id: string; label: string; values: string[]; confirm: boolean }[] };
+export const CATALOG = raw as { topics: CatalogTopic[]; worlds: Record<string, { id: string; label: string }[]>; controls: { id: string; world_id: string; label: string; values: string[]; confirm: boolean; number: number[] | null; unit: string; params: Record<string, string[]>; optional: string[]; reversible: boolean }[] };
 
 export const topicById = (id: string | null | undefined) => CATALOG.topics.find((t) => t.id === id);
 

@@ -22,7 +22,7 @@ for (const path of ["/", "/science", "/history", "/geography", "/science/circuit
     expect(await scan(page)).toEqual([]);
   });
 
-test("axe: a world's entry card, exploring, mission panel, pause menu, inspector and voice options", async ({ page }) => {
+test("axe: a world's entry card, exploring and mission panel", async ({ page }) => {
   await page.goto("/history/india?site=mohenjo-daro");
   await expect(page.getByRole("dialog", { name: "Mohenjo-daro" })).toBeVisible();
   await page.waitForTimeout(2000);
@@ -31,6 +31,10 @@ test("axe: a world's entry card, exploring, mission panel, pause menu, inspector
   expect.soft(await scan(page), "exploring").toEqual([]);
   await page.getByRole("button", { name: /Mission 1 of/ }).click();
   expect.soft(await scan(page), "mission panel").toEqual([]);
+});
+
+test("axe: a world's pause menu, inspector and voice options", async ({ page }) => {
+  await enterWorld(page, "/history/india?site=mohenjo-daro");
   const menu = await openPlaces(page);
   expect.soft(await scan(page), "pause menu").toEqual([]);
   await menu.getByRole("button", { name: /drain covers/ }).click();
