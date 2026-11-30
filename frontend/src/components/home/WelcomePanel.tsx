@@ -8,8 +8,8 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { BRAND } from "../../config/brand";
 import { CATALOG } from "../../features/conversation/catalog";
 import { useHomePanel } from "../../features/voice/homePanel";
-import { useVoiceControls, type VoiceLifecycle } from "../../features/voice/voiceControls";
-import { useVoice, VOICE_LANGUAGES, type VoiceLanguage } from "../../features/voice/voiceSession";
+import { useVoiceControls, type VoiceControls, type VoiceLifecycle } from "../../features/voice/voiceControls";
+import { useVoice } from "../../features/voice/voiceSession";
 import { ChiragAvatar } from "./ChiragAvatar";
 import { HOME_LANGUAGES } from "./languages";
 import { welcome } from "./welcomeStore";
@@ -50,11 +50,15 @@ const bigBtn = "inline-flex min-h-[48px] flex-1 items-center justify-center gap-
 const outlineBtn = `${bigBtn} border border-white/25 hover:bg-white/10`;
 
 export function WelcomePanel() {
-  const c = useVoiceControls();
+  // The two extras are offered by the full voice system and are optional in the contract.
+  const c: VoiceControls & { discardReview?: () => void; notice?: string | null } = useVoiceControls();
+  /** The words waiting in the conversation: unsure, cancelled or unsent. */
+  const words = useVoice((s) => s.text);
   const turns = useVoice((s) => s.turns);
   const options = useVoice((s) => s.options);
   const pending = useVoice((s) => s.pendingAction);
   const language = useVoice((s) => s.language);
+  const setLanguage = useVoice((s) => s.setLanguage);
 
   /** auto: open at the top of the page, a pill further down so that it never covers what is being read. */
   const [mode, setMode] = useState<"auto" | "open" | "closed">(() => (wasClosed() ? "closed" : "auto"));
@@ -90,12 +94,12 @@ export function WelcomePanel() {
   }, []);
   // Uncertain or unsent words come back into the box so they can be corrected.
   useEffect(() => {
-    if ((c.lifecycle === "reviewing" || c.lifecycle === "error") && c.heard) {
-      setDraft(c.heard);
+    if ((c.lifecycle === "reviewing" || c.lifecycle === "error") && words) {
+      setDraft(words);
       setTyping(true);
       setMode("open");
     }
-  }, [c.lifecycle, c.heard]);
+  }, [c.lifecycle, words]);
   useEffect(() => {
     if (!focus) return;
     const el = { panel, talk: talkBtn, input, pill }[focus.to].current ?? panel.current;
@@ -107,7 +111,8 @@ export function WelcomePanel() {
     setMode("open");
   };
   const collapse = () => {
-    if (hearing) c.stopListening(); // nothing records while the panel is hidden
+    if (c.handsFree) c.setHandsFree(false);
+    if (hearing) c.cancel(); // nothing records while the panel is hidden, and half a sentence is not sent
     remember(true);
     setMode("closed");
     setMore(false);
@@ -118,7 +123,6 @@ export function WelcomePanel() {
   const say = (text: string) => {
     const t = text.trim();
     if (!t || busy) return;
-    if (hearing) c.stopListening();
     openPanel();
     setSubject(null);
     setDraft("");
@@ -243,7 +247,9 @@ export function WelcomePanel() {
         </p>
       )}
 
-      {(confirm || options.length > 0) && (
+      {c.notice && <p className="mt-2 text-sm text-white/85">{c.notice}</p>}
+
+      {(pending || options.length > 0) && (
         <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label={`Answer ${BRAND.companion}`}>
           {confirm && (
             <>
@@ -255,6 +261,11 @@ export function WelcomePanel() {
               </button>
             </>
           )}
+          {pending?.missing && (
+            <button type="button" className={chipOff} onClick={() => say("cancel")} disabled={busy}>
+              Cancel
+            </button>
+          )}
           {options.map((o) => (
             <button type="button" key={o.topic_id} className={chipOff} onClick={() => say(`Take me to ${o.title}`)} disabled={busy}>
               {o.title}
@@ -263,12 +274,8 @@ export function WelcomePanel() {
         </div>
       )}
 
-      <div className="mt-2 flex gap-2 lg:mt-3">
-        {busy || speaking ? (
-          <button type="button" className={outlineBtn} onClick={c.cancel}>
-            <Square size={16} aria-hidden /> Stop
-          </button>
-        ) : (
+      <div className="mt-2 flex flex-wrap gap-2 lg:mt-3">
+        {!busy && (
           <button
             ref={talkBtn}
             type="button"
@@ -278,6 +285,11 @@ export function WelcomePanel() {
           >
             {hearing ? <Square size={16} aria-hidden /> : <Mic size={18} aria-hidden />}
             {hearing ? "Stop" : `Talk to ${BRAND.companion}`}
+          </button>
+        )}
+        {(busy || speaking) && (
+          <button type="button" className={outlineBtn} onClick={c.cancel}>
+            <Square size={16} aria-hidden /> Stop
           </button>
         )}
         {!typing && (
@@ -321,7 +333,7 @@ export function WelcomePanel() {
           </button>
         </form>
       )}
-      {c.lifecycle === "reviewing" && c.heard && (
+      {c.lifecycle === "reviewing" && words && (
         <div className="mt-2 flex items-center justify-between gap-2 text-sm text-white/80">
           <span>Is this right? Fix it if needed, then send.</span>
           {c.micSupported && (
@@ -330,6 +342,7 @@ export function WelcomePanel() {
               className={chipOff}
               onClick={() => {
                 setDraft("");
+                c.discardReview?.();
                 c.talk();
               }}
             >
@@ -402,7 +415,7 @@ export function WelcomePanel() {
           <select
             className="min-h-[44px] min-w-0 flex-1 rounded-xl border border-white/20 bg-brand-deep px-2 text-sm text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-cyan"
             value={language}
-            onChange={(e) => useVoice.getState().setLanguage(e.target.value as VoiceLanguage)}
+            onChange={(e) => setLanguage(e.target.value as Parameters<typeof setLanguage>[0])}
           >
             <LanguageOption id="auto" label="Auto-detect" short="beta" />
             {HOME_LANGUAGES.map((l) => (
@@ -440,13 +453,6 @@ export function WelcomePanel() {
   );
 }
 
-/** A language the voice system in this build does not know yet is listed but cannot be chosen. */
 function LanguageOption({ id, label, short }: { id: string; label: string; short: string }) {
-  const ready = VOICE_LANGUAGES.some((l) => (l.id as string) === id);
-  const note = ready ? short : "not ready yet";
-  return (
-    <option value={id} disabled={!ready}>
-      {label + (note ? ` (${note})` : "")}
-    </option>
-  );
+  return <option value={id}>{label + (short ? ` (${short})` : "")}</option>;
 }

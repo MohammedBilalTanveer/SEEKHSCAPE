@@ -129,7 +129,8 @@ describe("Chirag's welcome panel", () => {
     home();
     expect(panel()).toHaveTextContent("Heard: take me");
     await userEvent.click(inPanel("Hide Chirag"));
-    expect(fake.c.stopListening).toHaveBeenCalledTimes(1);
+    expect(fake.c.cancel).toHaveBeenCalledTimes(1);
+    expect(fake.c.stopListening).not.toHaveBeenCalled(); // that would send the half sentence
   });
 
   it("becomes a pill further down the page, unless it was opened there", async () => {
@@ -152,10 +153,13 @@ describe("Chirag's welcome panel", () => {
     expect(fake.c.submitText).toHaveBeenLastCalledWith("no");
     act(() => useVoice.setState({ options: [], pendingAction: { type: "CONTROL_EXPERIMENT", control_id: "connect", missing: "to" } }));
     expect(within(panel()).queryByRole("button", { name: "Yes" })).toBeNull();
+    await userEvent.click(inPanel("Cancel"));
+    expect(fake.c.submitText).toHaveBeenLastCalledWith("cancel");
   });
 
   it("uncertain words come back editable, with Try again", async () => {
-    controls({ lifecycle: "reviewing", heard: "take me to sanchi", status: "Review, then send" });
+    useVoice.setState({ text: "take me to sanchi" });
+    controls({ lifecycle: "reviewing", status: "Review, then send" });
     home();
     expect(screen.getByLabelText("Your answer to Chirag")).toHaveValue("take me to sanchi");
     await userEvent.click(inPanel("Try again"));
@@ -179,9 +183,9 @@ describe("Chirag's welcome panel", () => {
     const names = within(select).getAllByRole("option").map((o) => o.textContent ?? "");
     expect(names).toHaveLength(7);
     for (const l of ["English", "Hindi", "Hinglish", "Kannada", "Tamil", "Telugu", "Auto-detect"]) expect(names.some((n) => n.startsWith(l))).toBe(true);
-    for (const n of names.filter((x) => x !== "English")) expect(n).toMatch(/beta|not checked|not ready/);
-    await userEvent.selectOptions(select, "hi");
-    expect(useVoice.getState().language).toBe("hi");
+    for (const n of names.filter((x) => x !== "English")) expect(n).toMatch(/beta|not checked/);
+    await userEvent.selectOptions(select, "ta");
+    expect(useVoice.getState().language).toBe("ta");
   });
 
   it("hands-free is always visible while on and can be turned off", async () => {
@@ -189,6 +193,15 @@ describe("Chirag's welcome panel", () => {
     home();
     await userEvent.click(inPanel("Turn off"));
     expect(fake.c.setHandsFree).toHaveBeenCalledWith(false);
+  });
+
+  it("while Chirag speaks, the learner can stop him or talk over him", async () => {
+    controls({ lifecycle: "speaking", status: "Chirag is speaking" });
+    home();
+    await userEvent.click(inPanel("Stop"));
+    expect(fake.c.cancel).toHaveBeenCalledTimes(1);
+    await userEvent.click(inPanel("Talk to Chirag"));
+    expect(fake.c.talk).toHaveBeenCalledTimes(1);
   });
 
   it("every example prompt is sent to the one conversation", () => {
