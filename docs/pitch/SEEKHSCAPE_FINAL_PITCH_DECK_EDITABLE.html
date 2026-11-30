@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>SEEKHSCAPE Pitch Deck</title>
+<style>
+  @page { size: 1280px 720px; margin: 0; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Segoe UI", Inter, system-ui, sans-serif; color: #0f1b2d; }
+  .slide { width: 1280px; height: 720px; padding: 56px 72px; position: relative; overflow: hidden; page-break-after: always; background: #f8fafc; }
+  .slide:last-child { page-break-after: auto; }
+  .kicker { font-size: 15px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: #2563eb; margin: 0 0 6px; }
+  h1 { font-size: 64px; margin: 0; letter-spacing: -.02em; }
+  h2 { font-size: 40px; margin: 0 0 22px; letter-spacing: -.01em; }
+  h3 { font-size: 20px; margin: 0 0 8px; color: #1e3a8a; }
+  p, li { font-size: 18px; line-height: 1.45; }
+  ul { margin: 0; padding-left: 22px; }
+  li { margin-bottom: 6px; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+  .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
+  .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 16px; padding: 20px 22px; }
+  .card p, .card li { font-size: 16px; }
+  .accent { position: absolute; left: 0; top: 0; bottom: 0; width: 12px; background: #2563eb; }
+  .footer { position: absolute; bottom: 22px; left: 72px; right: 72px; font-size: 13.5px; color: #475569; display: flex; justify-content: space-between; }
+  .card .big, .big { font-size: 44px; font-weight: 800; color: #1d4ed8; margin: 0; }
+  .muted { color: #475569; }
+  .tag { display: inline-block; font-size: 13px; font-weight: 700; padding: 3px 10px; border-radius: 999px; margin-right: 6px; }
+  .now { background: #dcfce7; color: #166534; }
+  .next { background: #e0e7ff; color: #3730a3; }
+  table { border-collapse: collapse; width: 100%; font-size: 15px; }
+  th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid #e2e8f0; vertical-align: top; }
+  th { color: #1e3a8a; font-size: 14px; }
+  .title { background: linear-gradient(135deg, #0f1b2d 0%, #1e3a8a 100%); color: #fff; }
+  .title .kicker { color: #93c5fd; }
+  .title p { color: #e2e8f0; }
+  .loop { display: flex; gap: 10px; align-items: stretch; margin: 6px 0 22px; }
+  .step { flex: 1; background: #1d4ed8; color: #fff; border-radius: 12px; padding: 14px; font-size: 16px; font-weight: 600; text-align: center; }
+  .step small { display: block; font-weight: 400; font-size: 13px; color: #dbeafe; margin-top: 4px; }
+  .shot { width: 100%; border-radius: 12px; border: 1px solid #cbd5e1; display: block; }
+  .cap { font-size: 13px; color: #475569; margin: 6px 0 0; }
+  .say { border-left: 4px solid #2563eb; padding: 2px 0 2px 14px; margin: 0 0 12px; font-size: 17px; line-height: 1.4; }
+  .say strong { color: #1e3a8a; }
+  .flow { display: flex; gap: 8px; align-items: center; margin: 0 0 12px; }
+  .flow div { flex: 1; background: #1d4ed8; color: #fff; border-radius: 10px; padding: 9px 6px; text-align: center; font-size: 15px; font-weight: 700; line-height: 1.2; }
+  .flow span { color: #1d4ed8; font-weight: 800; font-size: 22px; }
+  .ok { background: #dcfce7; color: #166534; } .key { background: #fef3c7; color: #92400e; } .mock { background: #fee2e2; color: #991b1b; }
+  .tag { white-space: nowrap; }
+  .title a, .footer a { color: inherit; text-decoration: none; }
+</style>
+</head>
+<body>
+
+<!-- 1 -->
+<section class="slide title">
+  <div style="display:grid;grid-template-columns:1fr 560px;gap:44px;align-items:center;height:560px">
+    <div>
+      <p style="font-size:24px;font-weight:800;letter-spacing:.08em;color:#fcd34d;margin:0;line-height:1.35">SCALER × WISPR FLOW<br>INDIA RUNS ON VOICE HACKATHON</p>
+      <h1 style="margin-top:22px;font-size:68px">SEEKHSCAPE</h1>
+      <p style="font-size:28px;font-weight:600;margin:4px 0 18px;color:#fcd34d">Speak. Explore. Understand.</p>
+      <p style="font-size:25px;margin:0 0 14px;color:#fff"><strong>A Voice-First, Immersive 3D Learning Experience</strong></p>
+      <p style="margin:0">Students speak naturally, enter 3D learning worlds, do real activities by voice, and show what they understood. For Classes 6 to 10.</p>
+      <p style="margin-top:18px">Live: <a href="https://seekhscape.vercel.app">seekhscape.vercel.app</a><br>Code: <a href="https://github.com/MohammedBilalTanveer/SEEKHSCAPE">github.com/MohammedBilalTanveer/SEEKHSCAPE</a></p>
+    </div>
+    <div><img class="shot" src="../screenshots/voice-home.jpg" alt="SEEKHSCAPE home page: Chirag greets the student and asks what they would like to learn"></div>
+  </div>
+  <div class="footer" style="color:#cbd5e1"><span>Runs with one command, no API keys needed: docker compose up --build → http://localhost:3000</span><span>1 / 8</span></div>
+</section>
+
+<!-- 2 -->
+<section class="slide"><div class="accent"></div>
+  <p class="kicker">Problem</p>
+  <h2>Students memorise diagrams and dates, and rarely get to try, visit and explain</h2>
+  <div class="grid2">
+    <div>
+      <ul>
+        <li><strong>Students who learn from diagrams and memorisation</strong> can repeat an answer without being able to say why it is true.</li>
+        <li><strong>Students who need to experiment</strong> rarely wire a circuit, see it fail and find the fault, or walk through the place they are reading about.</li>
+        <li><strong>Teachers and schools with limited laboratories</strong> are short of equipment, time, supervision and one-to-one feedback.</li>
+        <li><strong>Students who think in a regional language or a mix</strong> can often explain aloud what is hard to type in English.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Evidence (UDISE+ 2025-26, Ministry of Education)</h3>
+      <p class="big">57.6%</p>
+      <p>of schools with secondary sections (1,70,256 of 2,95,698) have an <strong>integrated science lab</strong>. About 1.25 lakh such schools report none <span class="muted">(Table 7.23; difference calculated by us)</span>.</p>
+      <p style="margin-top:10px">Government schools: 52.2%. Government-aided: 64.2%. Private unaided: 62.2%.</p>
+      <p class="muted" style="font-size:13px;margin-top:10px">Having a lab does not guarantee enough practice time per student. We do not claim every student lacks lab access.</p>
+    </div>
+  </div>
+  <div class="footer"><span>Source: Report on UDISE+ 2025-26 (existing structure), Ministry of Education, Govt. of India, 2026, Table 7.23 p.152.</span><span>2 / 8</span></div>
+</section>
+
+<!-- 3 -->
+<section class="slide"><div class="accent"></div>
+  <p class="kicker">Solution</p>
+  <h2>One spoken sentence takes the student all the way</h2>
+  <div class="loop">
+    <div class="step">1. ASK<small>the student speaks: "Take me to Mohenjo-daro"</small></div>
+    <div class="step">2. ARRIVE<small>the 3D world opens and Chirag starts guiding</small></div>
+    <div class="step">3. DO<small>supported actions, by voice or by hand</small></div>
+    <div class="step">4. EXPLAIN<small>the student says what happened, and why</small></div>
+    <div class="step">5. IMPROVE<small>Chirag checks understanding and gives feedback</small></div>
+  </div>
+  <div class="grid2">
+    <div><img class="shot" style="max-height:340px;object-fit:cover" src="../screenshots/speech-mohenjo.jpg" alt="Mohenjo-daro: the tour has started and Chirag is speaking"><p class="cap">Opened by speech, "Take me to Mohenjo-daro": the tour is already running. (Demo recording, see slide 4.)</p></div>
+    <div class="card">
+      <h3><span class="tag now">Works today</span> 14 walkable places, 29 missions</h3>
+      <ul>
+        <li><strong>Science:</strong> laboratory (circuits, pendulum, particles, plant cell) and a Circuit Workshop</li>
+        <li><strong>Indian history:</strong> Mohenjo-daro, Dholavira, Sanchi</li>
+        <li><strong>Ancient Egypt:</strong> Giza Plateau, inside the Great Pyramid, the Nile's seasons</li>
+        <li><strong>Geography:</strong> globe, terrain profiles, eight landscapes from real elevation data</li>
+        <li>Nine guided tours led by a flying Chirag. Chirag never moves the student without saying so.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer"><span>Built with React, Three.js, FastAPI and Blender models made for this project.</span><span>3 / 8</span></div>
+</section>
+
+<!-- 4 -->
+<section class="slide"><div class="accent"></div>
+  <p class="kicker">Voice is the interface, not a feature</p>
+  <h2 style="margin-bottom:14px">Students can do the experiment by talking</h2>
+  <div class="flow"><div>Understands natural language</div><span>→</span><div>Resolves the intended action</div><span>→</span><div>Asks when something is missing</div><span>→</span><div>Runs only registered, validated actions</div><span>→</span><div>Reads the result from the simulation</div></div>
+  <div class="grid2" style="grid-template-columns:1fr 1.12fr;margin-top:14px">
+    <div>
+      <p class="say"><strong>Student:</strong> "Connect battery positive to the left terminal of the switch."<br><strong>Chirag:</strong> does it, then says what really happened.</p>
+      <p class="say"><strong>Student:</strong> "Connect a wire."<br><strong>Chirag:</strong> "Which terminal should the wire start from?"</p>
+      <p class="say"><strong>Student:</strong> "What happens if I close the switch?"<br><strong>Chirag:</strong> answers. A question never operates anything.</p>
+      <ul>
+        <li><strong>40 voice controls</strong>, with undo and a confirmed reset</li>
+        <li><strong>AI never decides a result:</strong> circuit and physics code does</li>
+        <li>Microphone only after a press; hands-free is opt-in and visible</li>
+      </ul>
+    </div>
+    <div><img class="shot" src="../screenshots/speech-lab.jpg" alt="The laboratory while the app is listening. The caption shows the recognised words: the circuit is complete so that current can flow"><p class="cap" style="font-size:14px"><strong>Operated by speech, nothing typed:</strong> after hands-free was switched on, every request came through Chrome's speech recogniser. The student's voice was AI-generated audio fed to the browser; a real microphone is the next test.</p></div>
+  </div>
+  <div class="footer"><span>Frame from the demo recording, 30 November 2026, on a build with two speech fixes not yet on the live site.</span><span>4 / 8</span></div>
+</section>
+
+<!-- 5 -->
+<section class="slide" style="padding-top:42px"><div class="accent"></div>
+  <p class="kicker">Language, assessment and trust</p>
+  <h2 style="margin-bottom:14px">Six languages, with honest status for each layer</h2>
+  <table style="font-size:16px">
+    <tr><th>Language</th><th>Speech recognition</th><th>Intent understanding</th><th>Chirag's replies</th><th>Lesson content</th><th>Spoken voice (TTS)</th></tr>
+    <tr><td><strong>English</strong></td><td>Browser-dependent, unverified</td><td><span class="tag ok">Tested</span></td><td><span class="tag ok">Tested</span></td><td>English, with sources</td><td rowspan="3">Generated in all six when OpenAI is configured, and transcribed back correctly or nearly; not rated by listeners</td></tr>
+    <tr><td><strong>Hindi, Hinglish</strong></td><td>Browser-dependent, unverified</td><td><span class="tag key">Beta</span></td><td><span class="tag key">Beta</span></td><td>English only</td></tr>
+    <tr><td><strong>Kannada, Tamil, Telugu</strong></td><td>Browser-dependent, unverified</td><td><span class="tag key">Beta</span></td><td><span class="tag key">Beta</span></td><td>English only</td></tr>
+  </table>
+  <div class="grid2" style="grid-template-columns:1.35fr 1fr;margin-top:16px;gap:24px">
+    <div>
+      <ul>
+        <li><strong>Missions</strong> need an explanation, checked by rules and reviewed facts</li>
+        <li><strong>120 multiple-choice questions on 18 topics</strong>, answered by voice, touch, keyboard or typing. The answer key stays on the server</li>
+        <li><strong>Trust:</strong> facts carry a source and a label: evidence, interpretation, debated or reconstruction</li>
+      </ul>
+      <div class="card" style="padding:12px 18px;margin-top:10px;border-color:#f59e0b;background:#fffbeb"><p style="margin:0;font-size:16px"><strong>Limits:</strong> 36 of 48 unseen sentences were understood and none caused a wrong action, on a small set we wrote ourselves. No native speaker or teacher has reviewed the wording or questions yet.</p></div>
+    </div>
+    <div><img class="shot" src="../screenshots/speech-quiz.jpg" alt="A Mohenjo-daro quiz answered by speech, marked correct with its explanation"><p class="cap">"I think it is option D", answered by speech (demo recording).</p></div>
+  </div>
+  <div class="footer"><span>Automated: 1,563 backend, 424 frontend and 55 browser tests pass on the published version. Browser tests use a clean clone with no keys.</span><span>5 / 8</span></div>
+</section>
+
+<!-- 6 -->
+<section class="slide"><div class="accent"></div>
+  <p class="kicker">Target users and potential reach</p>
+  <h2>Classes 6 to 10, with teachers as the channel</h2>
+  <div class="grid2">
+    <div>
+      <ul>
+        <li><strong>Primary:</strong> students in Classes 6 to 10, including those who explain better by speaking or in a mix of languages.</li>
+        <li><strong>Secondary:</strong> teachers who want practice activities, and schools with little practical equipment. Parents come later.</li>
+      </ul>
+      <h3 style="margin-top:20px">Potential market, not demand (UDISE+ 2025-26)</h3>
+      <table>
+        <tr><th>Segment</th><th>Enrolment</th></tr>
+        <tr><td>All school enrolment (pre-primary to higher secondary)</td><td>24.72 crore</td></tr>
+        <tr><td>Upper primary, Classes 6 to 8 (reported)</td><td>6.32 crore</td></tr>
+        <tr><td>Secondary, Classes 9 and 10 (reported)</td><td>3.83 crore</td></tr>
+        <tr><td><strong>Classes 6 to 10, upper bound (sum)</strong></td><td><strong>10.15 crore</strong></td></tr>
+      </table>
+    </div>
+    <div class="card">
+      <h3>A realistic first cohort</h3>
+      <ul>
+        <li>1 or 2 partner schools, each with one teacher champion</li>
+        <li>One or two sections of Classes 8 to 10, starting with electricity and one history site</li>
+        <li>Existing school computers. UDISE+ reports computers in 69.9% and internet in 67.4% of all schools</li>
+        <li>No accounts, no names, no audio stored</li>
+      </ul>
+      <p style="font-size:17px;margin-top:14px"><strong>There are no pilot users or traction yet.</strong> The pilot is a proposal.</p><p style="font-size:17px;margin-top:8px"><strong>Addressable demand is much smaller than enrolment:</strong> it is limited by devices, internet, a quiet place to speak, language readiness and teacher adoption. The pilot will measure it.</p>
+    </div>
+  </div>
+  <div class="footer"><span>Source: UDISE+ 2025-26 report (existing structure), Ministry of Education, Table 1 p.28–29; Tables 7.9 and 7.11. The sum is ours.</span><span>6 / 8</span></div>
+</section>
+
+<!-- 7 -->
+<section class="slide" style="padding-top:32px"><div class="accent"></div>
+  <p class="kicker">Dependencies, cost and fallbacks</p>
+  <h2 style="margin-bottom:12px;font-size:36px">Where Wispr Flow fits, and what else we depend on</h2>
+  <div class="flow"><div>STUDENT SPEAKS</div><span>→</span><div>BROWSER SPEECH or WISPR FLOW DICTATION</div><span>→</span><div>SEEKHSCAPE INTENT UNDERSTANDING</div><span>→</span><div>VALIDATED LEARNING ACTION</div><span>→</span><div>CHIRAG RESPONDS</div></div>
+  <table style="font-size:14.5px">
+    <tr><th style="width:19%">Dependency</th><th style="width:15%">Status</th><th style="width:38%">What it does</th><th>If it is unavailable</th></tr>
+    <tr><td>Browser speech recognition</td><td><span class="tag ok">Available</span></td><td>Speech input in supported browsers such as Chrome; its maker may process the audio</td><td>Wispr Flow dictation or typing</td></tr>
+    <tr><td><strong>Wispr Flow desktop</strong></td><td><span class="tag key">Untested</span></td><td>The student's own app dictates into Chirag's focused box, like any text field. The site cannot detect or control it</td><td>Browser speech or typing</td></tr>
+    <tr><td><strong>Wispr Flow Voice Interface API</strong></td><td><span class="tag mock">Mocked, off</span></td><td>Coded, tested with mocks only. Waits for organisation access and a real key, kept on the server</td><td>Shown as "not configured"</td></tr>
+    <tr><td>OpenAI</td><td><span class="tag key">Optional, key</span></td><td>Open questions, unclear requests and Chirag's natural voice. Key stays on the backend</td><td>Rules, lesson facts and the browser's voice</td></tr>
+    <tr><td>Gemini</td><td><span class="tag key">Optional, key</span></td><td>Feedback on electricity explanations, checked against the simulator</td><td>Built-in rules tutor</td></tr>
+    <tr><td>Three.js, Blender models</td><td><span class="tag ok">Bundled</span></td><td>The 3D worlds, no runtime model downloads from third parties</td><td>2D diagram and lists</td></tr>
+    <tr><td>FastAPI, SQLite</td><td><span class="tag ok">Included</span></td><td>Conversation, quizzes, tutoring, anonymous progress</td><td>Bundled lessons; quizzes need the server</td></tr>
+  </table>
+  <p style="font-size:15.5px;margin:10px 0 0;line-height:1.35"><strong>Runs with no API keys.</strong> Rules handle commands and tours without a model. Model use has limits per session, per address and in total, plus a daily limit on spoken characters. Students' audio is not stored. Wispr Flow does not power intent, actions or Chirag's voice. The demo video's narrator and student are AI-generated voices, separate from the product.</p>
+  <div class="footer"><span>The flow is conceptual: providers connect in different ways.</span><span>7 / 8</span></div>
+</section>
+
+<!-- 8 -->
+<section class="slide"><div class="accent"></div>
+  <p class="kicker">Launch plan and roadmap</p>
+  <h2>Validate one learning loop, then expand</h2>
+  <div class="grid3">
+    <div class="card">
+      <h3><span class="tag ok">What happens next</span><br>Phase 1 · Verify and pilot</h3>
+      <ul>
+        <li>Real microphones, the Wispr Flow app, phones and screen readers; native speakers review wording; teachers review lessons and questions</li>
+        <li>Teacher-led demos in 1 or 2 schools</li>
+        <li>Measure: requests understood first time, misconceptions detected, explanation quality, device performance</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3><span class="tag key">After the pilot</span><br>Phase 2 · Improve</h3>
+      <ul>
+        <li>Reviewed lessons in Hindi, Kannada, Tamil and Telugu</li>
+        <li>Teacher view, login, progress across devices</li>
+        <li>Lighter models and textures for phones and slow laptops</li>
+        <li>Persistent database for school use</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3><span class="tag next">Longer-term possibility</span><br>Phase 3 · Grow</h3>
+      <ul>
+        <li>Optics, magnetism and a breadboard; more places and periods</li>
+        <li>Missions written by teachers, aligned to the curriculum</li>
+        <li>Evaluate school deployment and a sustainable model, for example free for students and paid for schools</li>
+      </ul>
+    </div>
+  </div>
+  <p style="font-size:20px;margin-top:26px"><strong>Ask:</strong> pilot schools, teachers, and native speakers of Hindi, Kannada, Tamil and Telugu who want to try SEEKHSCAPE with students of Classes 6 to 10.</p>
+  <div class="footer"><span>SEEKHSCAPE: a voice-first, immersive 3D learning experience. It does not replace teachers or physical labs. All phases are planned.</span><span>8 / 8</span></div>
+</section>
+
+</body>
+</html>
