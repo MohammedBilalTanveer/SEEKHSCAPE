@@ -6,10 +6,23 @@
 import { useEffect, useRef } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { registry } from "../../features/conversation/worldActions";
+import { topicById } from "../../features/conversation/catalog";
+import { tourById } from "../../features/tours/tourCatalog";
 import { useTour } from "../../features/tours/tourStore";
 
 /** An address inside this app. Browsers read a leading double slash, or any backslash, as another site. */
 export const isAppPath = (to: string) => to.startsWith("/") && !to.startsWith("//") && !to.includes("\\");
+
+/** True when `route` is this page: same path, and every query value the route names (a route without one means the default). */
+export function leadsTo(route: string | undefined, pathname: string, search: string): boolean {
+  const [path, query] = (route ?? "").split("?");
+  const have = new URLSearchParams(search);
+  if (path !== pathname) return false;
+  const want = new URLSearchParams(query);
+  if ([...want].some(([k, v]) => have.get(k) !== v)) return false;
+  return want.size > 0 || !["site", "place", "trip"].some((k) => have.has(k) && !DEFAULT_PLACE.includes(have.get(k)!));
+}
+const DEFAULT_PLACE = ["giza", "plateau"];
 
 export function ConversationBridge() {
   const navigate = useNavigate();
@@ -30,7 +43,9 @@ export function ConversationBridge() {
     if (previous.current === where) return;
     previous.current = where;
     const t = useTour.getState();
-    if (t.tour && !t.requested) t.reset();
-  }, [where]);
+    // The tour of the place being opened stays; any other tour or waiting request ends, so it cannot start later unasked.
+    const tour = t.requested ? tourById(t.requested.tourId) : t.tour;
+    if (tour && !leadsTo(topicById(tour.topicId)?.route, location.pathname, location.search)) t.reset();
+  }, [where, location.pathname, location.search]);
   return null;
 }

@@ -142,7 +142,10 @@ function PlayerController() {
       if (e.code === "Escape") {
         if (s.inspectingId) s.inspect(null);
         else if (s.closeUp) useExploration.setState({ closeUp: false });
-        else if (s.mode === "explore" && document.pointerLockElement !== el) s.setMode("pause");
+        else if (s.panel === "mission") {
+          s.openPanel("none");
+          document.querySelector<HTMLElement>("[aria-controls=mission-panel]")?.focus();
+        } else if (s.mode === "explore" && document.pointerLockElement !== el) s.setMode("pause");
         return;
       }
       if (s.mode !== "explore") return;

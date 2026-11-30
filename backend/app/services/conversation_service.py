@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import re
 from collections import defaultdict
-from typing import Annotated, Literal
+from typing import Annotated, Literal, get_args
 
 from pydantic import BaseModel, Field
 
@@ -282,29 +282,34 @@ def validate_action(a: Action, req: ConversationRequest) -> Action | None:
         if not c or c.world_id not in (req.world_id, ANY_WORLD) or (req.available_controls is not None and c.id not in req.available_controls):
             return None
         if c.number:
-            try:
-                ok = c.number[0] <= float(a.value or "") <= c.number[1]
-            except ValueError:
-                ok = False
+            # plain ASCII decimals only: Python's float() also takes "5_0", "1e2" and other scripts' digits
+            ok = bool(re.fullmatch(r"-?[0-9]{1,4}(\.[0-9]{1,2})?", a.value or "")) and c.number[0] <= float(a.value) <= c.number[1]
             if not ok and a.missing != "value":
                 return None
+            value = f"{float(a.value):g}" if ok else None
         elif c.values and a.value not in c.values and a.missing != "value":
             return None
         allowed = dict(c.params)
         if any(k not in allowed or v not in allowed[k] for k, v in a.params.items()):
+            return None
+        if a.params.get("from") and a.params.get("from") == a.params.get("to"):
+            return None
+        if a.value == "between" and a.missing is None and len(a.params) < len(allowed):
+            return None
+        if a.missing == "value" and not (c.values or c.number):
             return None
         # `missing` marks a partial action: it may wait in pending_action, and it never reaches a world.
         if a.missing is None and any(k not in a.params for k in allowed if k not in c.optional):
             return None
         if a.missing is not None and a.missing != "value" and a.missing not in allowed:
             return None
-        return Action(type="CONTROL_EXPERIMENT", control_id=c.id, value=a.value if c.values or c.number else None, world_id=c.world_id,
+        return Action(type="CONTROL_EXPERIMENT", control_id=c.id, value=value if c.number else a.value if c.values else None, world_id=c.world_id,
                       params=a.params, missing=a.missing)
     if a.type == "TOUR_CONTROL" and a.control in ("next", "previous", "pause", "resume", "free_explore"):
         return Action(type="TOUR_CONTROL", control=a.control)
     if a.type == "SPEECH_CONTROL" and a.control in ("stop", "repeat", "slower"):
         return Action(type="SPEECH_CONTROL", control=a.control)
-    if a.type == "SET_LANGUAGE" and a.language in ("en", "hi", "kn"):
+    if a.type == "SET_LANGUAGE" and a.language in get_args(Lang):
         return Action(type="SET_LANGUAGE", language=a.language)
     if a.type == "START_QUIZ":
         t = TOPIC_INDEX.get(a.topic_id or "")

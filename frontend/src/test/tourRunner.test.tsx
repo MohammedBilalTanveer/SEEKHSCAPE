@@ -19,7 +19,7 @@ beforeEach(() => {
   useTour.getState().reset();
   useVoice.setState({ turns: [] });
   registry.world = {};
-  useExploration.setState({ mode: "intro" });
+  useExploration.setState({ mode: "intro", worldId: MOHENJO.id });
   Object.assign(playerLive, { x: 0, y: 0.05, z: 46, yaw: 0 });
 });
 afterEach(() => vi.useRealTimers());
@@ -74,6 +74,16 @@ describe("tour runner", () => {
     expect(useExploration.getState().notice).toMatch(/^Automatic tour: jumped to/);
     act(() => void window.dispatchEvent(new KeyboardEvent("keydown", { code: "KeyW" })));
     expect(getByRole("button", { name: "Auto" }).getAttribute("aria-pressed")).toBe("false");
+  });
+
+  it("is not lost when the previous world is still in the store for one render", () => {
+    useExploration.setState({ mode: "explore", worldId: "sanchi" });
+    useTour.getState().request("mohenjo_daro_intro");
+    render(<TourRunner def={MOHENJO} />);
+    expect(useTour.getState().status).toBe("loading_world");
+    act(() => useExploration.getState().enterWorld(MOHENJO.id));
+    act(() => vi.advanceTimersByTime(100));
+    expect(useTour.getState().status).toBe("introducing");
   });
 
   it("ignores a tour that belongs to another world", () => {

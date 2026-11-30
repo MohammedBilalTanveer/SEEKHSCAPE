@@ -10,7 +10,7 @@ import { api } from "../../api/client";
 import offline from "../../content/offline/lessons.json";
 import { registry } from "../../features/conversation/worldActions";
 import { FIELD_STOPS } from "../../features/geography/field";
-import { playerLive, useExploration } from "../../features/exploration/explorationStore";
+import { playerLive, touchInput, useExploration } from "../../features/exploration/explorationStore";
 import type { WorldDef } from "../../features/exploration/types";
 import { isFieldTour, tourById, type GuidedTour } from "../../features/tours/tourCatalog";
 import { isTourActive, useTour } from "../../features/tours/tourStore";
@@ -50,6 +50,7 @@ export function TourRunner({ def }: { def: WorldDef }) {
   const t = useTour();
   const mode = useExploration((s) => s.mode);
   const facts = useFacts(t.tour?.lessonId ?? (t.requested ? tourById(t.requested.tourId)?.lessonId ?? null : null));
+  const entered = useExploration((s) => s.worldId) === def.id; // the previous world's state is still here for one render
   const worldKey = registry.world.conversationWorld ?? def.id;
   const stop = t.tour ? t.tour.stops[t.index] : null;
 
@@ -57,7 +58,7 @@ export function TourRunner({ def }: { def: WorldDef }) {
   // the mouse is not captured (browsers allow that only from a click). Opening the page by its address keeps the Start card.
   const requestedHere = Boolean(t.requested && tourById(t.requested.tourId)?.worldId === worldKey);
   useEffect(() => {
-    if (!requestedHere || mode === "explore") return;
+    if (!requestedHere || !entered || mode === "explore") return;
     // after the page's own enterWorld effect, which always shows the card first
     const timer = setTimeout(() => {
       if (!useTour.getState().requested) return;
@@ -65,18 +66,18 @@ export function TourRunner({ def }: { def: WorldDef }) {
       useExploration.getState().openPanel("none");
     }, 60);
     return () => clearTimeout(timer);
-  }, [requestedHere, mode]);
+  }, [requestedHere, entered, mode]);
 
   // 1. Start a requested tour when its world is on screen and the learner is in it.
   useEffect(() => {
     const req = t.requested;
-    if (!req || mode !== "explore") return;
+    if (!req || !entered || mode !== "explore") return;
     const tour = tourById(req.tourId);
     if (!tour || tour.worldId !== worldKey) return;
     const start = req.waypointId ? Math.max(0, tour.stops.findIndex((s) => s.waypointId === req.waypointId)) : 0;
     useTour.getState().begin(tour.id, start);
     chiragSays(tour.intro);
-  }, [t.requested, mode, worldKey]);
+  }, [t.requested, mode, worldKey, entered]);
 
   // 1b. After the short introduction, start guiding (its own effect, so starting the tour cannot cancel it).
   useEffect(() => {
@@ -158,6 +159,8 @@ export function TourRunner({ def }: { def: WorldDef }) {
     if (!auto || !t.tour || mode !== "explore") return;
     let waited = 0;
     const id = setInterval(() => {
+      const ex = useExploration.getState();
+      if (useVoice.getState().phase !== "idle" || ex.inspectingId || ex.closeUp || Math.hypot(touchInput.x, touchInput.y) > 0.1) return setAuto(false);
       if (window.speechSynthesis?.speaking || document.hidden) return;
       waited += 1;
       const s = useTour.getState();
@@ -179,9 +182,9 @@ export function TourRunner({ def }: { def: WorldDef }) {
   if (!t.tour || !["guiding_to_stop", "explaining_stop", "waiting_for_answer", "paused", "free_explore", "introducing"].includes(t.status)) return null;
   const paused = t.status === "paused" || t.status === "free_explore";
   return (
-    <div className="pointer-events-auto absolute bottom-[8.5rem] left-2 z-40 flex max-w-[calc(100vw-1rem)] items-center gap-1 rounded-full border border-white/15 bg-ink-900/90 px-2 py-1 text-xs text-warm shadow-xl" role="region" aria-label="Guided tour controls">
+    <div className="pointer-events-auto absolute left-2 top-[4.5rem] z-40 sm:top-auto sm:bottom-[8.5rem] flex max-w-[calc(100vw-1rem)] items-center gap-1 rounded-full border border-white/15 bg-ink-900/90 px-2 py-1 text-xs text-warm shadow-xl" role="region" aria-label="Guided tour controls">
       <Compass size={14} className="ml-1 shrink-0 text-world2" aria-hidden />
-      <span className="truncate px-1" aria-live="polite">
+      <span className="truncate px-1">
         {t.status === "free_explore" ? "Exploring freely" : `Stop ${t.index + 1}/${t.tour.stops.length}: ${stop?.title ?? ""}`}
         {t.jumped ? " (jumped)" : ""}
       </span>
