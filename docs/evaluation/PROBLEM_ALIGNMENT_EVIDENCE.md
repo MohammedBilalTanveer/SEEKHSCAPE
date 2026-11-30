@@ -2,7 +2,9 @@
 
 ## The organiser's exact statement
 
-> **TO BE PASTED BY THE OWNER.** The exact Round 2 problem statement is not in this repository or in the specifications supplied with it. Alignment cannot be fully confirmed until it is here and the table below has been checked against it. Nothing has been guessed.
+According to the owner's master specification (section 22), the organiser's FAQ says there is **no common Round 2 problem statement**: each team defines its own problem. SEEKHSCAPE's theme is **Education**. The FAQ itself is not in this repository, so this line is recorded on the owner's word.
+
+**Our problem:** students hear about science, history and geography but rarely do, visit or explain them, and most learning tools expect reading and typing in English.
 
 ## What is known
 
@@ -18,7 +20,7 @@ From the build specification: a hackathon prototype, voice as the natural interf
 
 ## Traceability
 
-The first column is the quality gate's wording, until the organiser's is available.
+The first column is the quality gate's wording.
 
 | Requirement | Feature | What the learner says or hears | Evidence | Status |
 |---|---|---|---|---|

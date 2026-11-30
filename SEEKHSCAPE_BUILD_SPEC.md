@@ -1,3 +1,5 @@
+> **SUPERSEDED — historical initial prototype specification.** Kept for history. The current direction is in `docs/ARCHITECTURE.md`, `docs/contracts/VOICE_CONTRACTS.md` and `docs/IMPLEMENTATION_DECISIONS.md`.
+
 # SEEKHSCAPE — Implementation Blueprint for the Hackathon Prototype
 
 > **Purpose of this document:** This is the source-of-truth build specification to give to a coding CLI/agent. Follow the stages in order, implement a working vertical slice, test it in Docker, and prepare the required submission artifacts.
