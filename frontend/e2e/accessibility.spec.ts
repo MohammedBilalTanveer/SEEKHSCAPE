@@ -117,38 +117,43 @@ test("touch targets: buttons and links in a world are at least 24 by 24 px", asy
   expect(small).toEqual([]);
 });
 
-test("the microphone starts only on a click, can be stopped, and stops when the page is hidden", async ({ page }) => {
+test("the microphone starts only on a click, a clear sentence is sent without Send, and it stops when the page is hidden", async ({ page }) => {
   await page.addInitScript(() => {
     const log: string[] = [];
-    Object.assign(window, { __mic: log });
+    Object.assign(window, { __mic: log, __say: true });
     class Fake {
       lang = ""; continuous = false; interimResults = false;
       onresult: ((e: unknown) => void) | null = null;
       onerror: ((e: unknown) => void) | null = null;
       onend: (() => void) | null = null;
-      start() { log.push("start"); setTimeout(() => this.onresult?.({ resultIndex: 0, results: [{ isFinal: true, 0: { transcript: "what is photosynthesis" } }] }), 200); }
-      stop() { log.push("stop"); this.onend?.(); }
-      abort() { log.push("abort"); this.onend?.(); }
+      onstart: (() => void) | null = null;
+      start() {
+        log.push("start");
+        setTimeout(() => this.onstart?.(), 10);
+        if ((window as unknown as { __say: boolean }).__say) setTimeout(() => this.onresult?.({ resultIndex: 0, results: [{ isFinal: true, length: 1, 0: { transcript: "what is photosynthesis", confidence: 0.93 } }] }), 300);
+      }
+      stop() { log.push("stop"); setTimeout(() => this.onend?.(), 10); }
+      abort() { log.push("abort"); setTimeout(() => this.onend?.(), 10); }
     }
     Object.assign(window, { SpeechRecognition: Fake, webkitSpeechRecognition: Fake });
   });
-  await page.goto("/");
-  await page.getByRole("button", { name: /Talk to Chirag/ }).last().click();
   const mic = () => page.evaluate(() => (window as unknown as { __mic: string[] }).__mic);
-  const starts = async () => (await mic()).filter((x) => x === "start").length;
-  const opened = await starts();
+  await page.goto("/");
+  await page.waitForTimeout(1500);
+  expect(await mic(), "greeting does not open the microphone").toEqual([]);
+  const asked = page.waitForRequest("**/api/conversation/message");
   await page.getByRole("button", { name: "Talk to Chirag", exact: true }).click();
-  await expect.poll(starts).toBe(opened + 1);
-  await expect(answerBox(page)).toHaveValue(/photosynthesis/);
-  await page.getByRole("button", { name: "Stop listening" }).click();
-  expect(await mic()).toContain("stop");
-  await expect(answerBox(page)).toBeEditable(); // review before sending: nothing was sent
-  await answerBox(page).fill("What is photosynthesis, please?");
+  expect((await asked).postDataJSON().text).toMatch(/photosynthesis/);
+  await expect(page.getByText(/chloroplast/i).first()).toBeVisible();
+  expect((await mic()).filter((x) => x === "start")).toHaveLength(1);
+  await page.evaluate(() => Object.assign(window, { __say: false }));
+  await page.getByRole("button", { name: "Talk to Chirag", exact: true }).click();
+  await expect.poll(async () => (await mic()).filter((x) => x === "start").length).toBe(2);
   const before = (await mic()).length;
-  await page.getByRole("button", { name: "Talk to Chirag", exact: true }).click();
   await page.evaluate(() => {
     Object.defineProperty(document, "visibilityState", { value: "hidden", configurable: true });
+    Object.defineProperty(document, "hidden", { value: true, configurable: true });
     document.dispatchEvent(new Event("visibilitychange"));
   });
-  expect((await mic()).slice(before)).toContain("stop");
+  await expect.poll(async () => (await mic()).slice(before).join()).toMatch(/stop|abort/);
 });
