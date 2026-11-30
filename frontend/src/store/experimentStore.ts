@@ -40,6 +40,10 @@ export interface ExperimentState {
   hintIndex: number;
   notice: string | null;
   viewResetToken: number;
+  /** Chirag built this circuit as a demonstration: nothing counts until the mission is reset or the demonstration undone. */
+  demo: boolean;
+  /** Grows each time a mission (re)starts. */
+  runToken: number;
 
   explanation: string;
   voiceState: VoiceState;
@@ -60,6 +64,9 @@ export interface ExperimentState {
   deleteWire: (id: string) => void;
   selectWire: (id: string | null) => void;
   toggleSwitch: () => void;
+  setDemo: (demo: boolean) => void;
+  /** Put the bench back to an earlier state (undo). The circuit is evaluated again, never copied. */
+  restoreCircuit: (wires: Wire[], switchOn: boolean, demo: boolean) => void;
   resetMission: () => void;
   showNextHint: () => void;
   resetView: () => void;
@@ -108,9 +115,10 @@ const NOTICE_TEXT = {
   unknown_terminal: "That is not a valid terminal.",
 };
 
-function circuitPatch(wires: Wire[], switchOn: boolean, solved: boolean) {
+/** `demo`: a demonstrated circuit never marks the experiment as solved by the learner. */
+function circuitPatch(wires: Wire[], switchOn: boolean, solved: boolean, demo = false) {
   const circuit = evaluateCircuit(wires, switchOn);
-  return { wires, switchOn, circuit, experimentSolved: solved || isExperimentSuccess(circuit) };
+  return { wires, switchOn, circuit, experimentSolved: solved || (!demo && isExperimentSuccess(circuit)) };
 }
 
 export const useExperimentStore = create<ExperimentState>((set, get) => ({
@@ -129,6 +137,8 @@ export const useExperimentStore = create<ExperimentState>((set, get) => ({
   hintIndex: -1,
   notice: null,
   viewResetToken: 0,
+  demo: false,
+  runToken: 0,
   explanation: "",
   voiceState: "typed_ready",
   tutorStatus: "idle",
@@ -181,6 +191,8 @@ export const useExperimentStore = create<ExperimentState>((set, get) => ({
     set({
       ...patch,
       experimentSolved: false,
+      demo: false,
+      runToken: get().runToken + 1,
       phase: "briefing",
       missionId,
       pendingTerminal: null,
@@ -215,27 +227,39 @@ export const useExperimentStore = create<ExperimentState>((set, get) => ({
   },
 
   connect: (from, to) => {
-    const { wires, switchOn, experimentSolved } = get();
+    const { wires, switchOn, experimentSolved, demo } = get();
     const result = addWire(wires, from, to, nextWireId());
     if (!result.ok) {
       set({ pendingTerminal: null, notice: NOTICE_TEXT[result.reason] });
       return false;
     }
-    set({ ...circuitPatch(result.wires, switchOn, experimentSolved), pendingTerminal: null, notice: null });
+    set({ ...circuitPatch(result.wires, switchOn, experimentSolved, demo), pendingTerminal: null, notice: null });
     return true;
   },
 
   deleteWire: (id) => {
-    const { wires, switchOn, experimentSolved } = get();
-    set({ ...circuitPatch(removeWire(wires, id), switchOn, experimentSolved), selectedWireId: null });
+    const { wires, switchOn, experimentSolved, demo } = get();
+    set({ ...circuitPatch(removeWire(wires, id), switchOn, experimentSolved, demo), selectedWireId: null });
   },
 
   selectWire: (id) => set({ selectedWireId: id, pendingTerminal: null }),
 
   toggleSwitch: () => {
-    const { wires, switchOn, experimentSolved } = get();
-    set(circuitPatch(wires, !switchOn, experimentSolved));
+    const { wires, switchOn, experimentSolved, demo } = get();
+    set(circuitPatch(wires, !switchOn, experimentSolved, demo));
   },
+
+  setDemo: (demo) => set({ demo }),
+  restoreCircuit: (wires, switchOn, demo) =>
+    set({
+      ...circuitPatch(wires, switchOn, get().experimentSolved, demo),
+      demo,
+      pendingTerminal: null,
+      selectedWireId: null,
+      notice: null,
+      // an explanation given during a demonstration does not carry over to the learner's own circuit
+      ...(get().demo && !demo ? { feedback: null, tutorStatus: "idle" as const, tutorError: null } : {}),
+    }),
 
   resetMission: () => {
     const { missionId } = get();
@@ -265,7 +289,8 @@ export const useExperimentStore = create<ExperimentState>((set, get) => ({
     try {
       const body = {
         mission_id: state.missionId,
-        attempt_id: state.attemptId,
+        // an explanation of Chirag's demonstration is answered, but not recorded as the learner's attempt
+        attempt_id: state.demo ? null : state.attemptId,
         experiment: {
           is_complete: c.isComplete,
           switch_on: state.switchOn,
@@ -279,9 +304,11 @@ export const useExperimentStore = create<ExperimentState>((set, get) => ({
         if (get().offline && e instanceof ApiError && (e.status === 0 || e.status >= 500)) return offlineElectricity(body);
         throw e;
       });
+      if (state.demo !== get().demo || state.runToken !== get().runToken) return set({ tutorStatus: "idle" }); // it was about a circuit that has gone
       set({ feedback, tutorStatus: "idle" });
       if (canComplete(get(), feedback)) await get().finishMission();
     } catch (err) {
+      if (state.demo !== get().demo || state.runToken !== get().runToken) return set({ tutorStatus: "idle" });
       // Keep the explanation and experiment untouched on failure.
       set({ tutorStatus: "error", tutorError: err instanceof ApiError ? err.message : "The tutor is unavailable right now." });
     }
@@ -331,12 +358,12 @@ export const useExperimentStore = create<ExperimentState>((set, get) => ({
  *  - explain mission: working circuit + tutor judged the explanation "understood".
  */
 export function canComplete(
-  state: Pick<ExperimentState, "missions" | "missionId" | "circuit" | "tutorStatus">,
+  state: Pick<ExperimentState, "missions" | "missionId" | "circuit" | "tutorStatus"> & { demo?: boolean },
   feedback: TutorFeedback | null,
   finishAnyway = false,
 ): boolean {
   const mission = state.missions.find((m) => m.id === state.missionId);
-  if (!mission) return false;
+  if (!mission || state.demo) return false;
   if (mission.success_condition === "explanation_understood") {
     return state.circuit.bulbOn && feedback?.understanding === "understood";
   }

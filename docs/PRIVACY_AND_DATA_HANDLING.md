@@ -10,6 +10,7 @@ There are no accounts. The site does not ask for a name, email, school, age or l
 | Places visited in a mission | Server | Same |
 | Conversation with Chirag (last 40 lines) | Browser memory only | Until the tab closes or **Clear conversation** is pressed |
 | Language, controls, mute, electricity progress | Browser storage | Until cleared |
+| Quiz answers and score | Server memory, under the random browser id | Up to one hour after the last use, or a restart |
 | Audio | **Never stored by this site** | |
 
 There is no automatic deletion period and no page for deleting one student's record. To delete everything: `docker compose down -v`. Both should be added before use with real classes.
@@ -27,6 +28,6 @@ The voice dock tells the student that words go to the server, whether OpenAI or 
 
 ## Controls for the student
 
-Nothing records on page load. Talk, Stop, Cancel, Mute, Replay, Clear conversation, and review before sending. Typing works for everything.
+Nothing records on page load. Talk, Stop, Cancel, Mute, Replay and Clear conversation. Clear speech is sent when the student stops talking; unclear speech is shown for review first. Hands-free is opt-in and always visible. Typing works for everything.
 
 Use with schools needs its own privacy and legal review. No compliance claim is made.

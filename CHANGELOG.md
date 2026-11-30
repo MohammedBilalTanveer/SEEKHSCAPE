@@ -2,6 +2,12 @@
 
 The detailed log, with evidence, is [`docs/BUILD_PROGRESS.md`](docs/BUILD_PROGRESS.md).
 
+## 2026-11-30: voice-first journey
+
+**Added:** Chirag greets on a new home page; one spoken sentence opens a world and starts its tour; 40 voice controls including wiring the circuit; clarification questions; Hinglish, Kannada, Tamil and Telugu; hands-free (opt-in); quizzes by voice, touch or keyboard; opt-in automatic tour; compact dock.
+**Fixed:** "do not..." and questions no longer operate anything; tours lost or restarted between worlds; late replies acting in another world; captions hiding results when muted; Giza from inside the pyramid; Escape on the mission panel.
+**Testing:** 1,420 backend and 416 frontend tests, voice journeys in the browser.
+
 ## 2026-11-30: quality pass
 
 **Security:** the server rates explanations itself and ignores the browser's claim; strict request models and a body limit; rate limits and an AI budget that cannot be bypassed with a new id; security headers; fewer container privileges; FastAPI, Starlette, React Router and Drei updated; secret scan.

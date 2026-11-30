@@ -10,6 +10,8 @@
 | Settings in `backend/.env` ignored | Real environment variables win when running uvicorn directly. Restart after a change |
 | Microphone blocked | Allow it in the browser's address bar. The page must be https or localhost. Typing works |
 | No Talk button, or "no speech recognition" | The browser lacks it (Firefox, for example). Use Chrome or Edge, Wispr, or type |
+| A quiz says it has ended | The server restarted or an hour passed. Start again |
+| Chirag asked a question and nothing happened | An unfinished request waits two minutes. Answer, or say "cancel" |
 | Wispr types nothing | Click the box first, hold the Wispr shortcut. The site cannot see the app |
 | No Hindi voice | The device has none; captions are shown |
 | 3D does not start | Lists and diagrams replace it. Check that hardware acceleration is on |

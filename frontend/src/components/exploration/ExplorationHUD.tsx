@@ -3,6 +3,7 @@ import { Accessibility, DoorOpen, Footprints, Gauge, Hand, Keyboard, Mouse, Paus
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { isTouchDevice, isTyping, lockControl, playerLive, QUALITY, touchInput, useExploration, type Quality } from "../../features/exploration/explorationStore";
 import { radToHeading, type WorldDef, type WorldInteractable } from "../../features/exploration/types";
+import { isTourActive, useTour } from "../../features/tours/tourStore";
 import { speak } from "../../features/voice/speech";
 
 export interface HudProps {
@@ -142,6 +143,7 @@ export function ExplorationHUD({ def, interactables, inspect, objective, visited
       return true;
     }
   });
+  const touring = useTour((t) => isTourActive(t.status));
   const panelRef = useRef<HTMLElement>(null);
   const startRef = useRef<HTMLButtonElement>(null);
   const inspecting = s.inspectingId ? interactables.find((i) => i.id === s.inspectingId) : null;
@@ -282,7 +284,7 @@ export function ExplorationHUD({ def, interactables, inspect, objective, visited
               Step back from the bench (E)
             </button>
           )}
-          {tutorial && !s.closeUp && !s.inspectingId && (
+          {tutorial && !touring && !s.closeUp && !s.inspectingId && (
             <div className="pointer-events-auto absolute bottom-48 left-1/2 max-h-[calc(100%-13rem)] w-[min(92vw,420px)] -translate-x-1/2 overflow-y-auto rounded-xl border border-white/10 bg-ink-950/85 p-3 shadow-xl">
               <Controls />
               <button className="btn-shell mt-2 px-2 py-1 text-xs" onClick={finishTutorial}>

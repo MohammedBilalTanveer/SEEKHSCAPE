@@ -7,6 +7,7 @@ const apiMock = vi.hoisted(() => ({ publicConfig: vi.fn(), voiceSession: vi.fn()
 vi.mock("../api/client", () => ({ api: apiMock, ApiError: class extends Error {} }));
 
 import { SharedVoiceDock } from "../components/voice/SharedVoiceDock";
+import { useHomePanel } from "../features/voice/homePanel";
 import { useVoiceConfig } from "../features/voice/voiceConfig";
 import { useVoice, useVoiceSession, type LearningContext, type VoiceReply } from "../features/voice/voiceSession";
 import { WisprApiSession } from "../features/voice/wisprApiClient";
@@ -102,11 +103,41 @@ describe("shared voice dock", () => {
     expect(screen.getByRole("alert")).toHaveTextContent("Your words are safe");
   });
 
-  it("labels Hindi and Kannada as beta voice input", async () => {
+  it("offers six languages and Auto in their own names, with an honest status for every layer", async () => {
     render(<><World subject="science" /><SharedVoiceDock /></>);
     await userEvent.click(screen.getByRole("button", { name: /Show conversation/ }));
-    await userEvent.selectOptions(screen.getByLabelText("Language"), "kn");
-    expect(screen.getByText(/Chirag replies in English/)).toBeInTheDocument();
+    const select = screen.getByLabelText("Language");
+    expect([...select.querySelectorAll("option")].map((o) => o.textContent)).toEqual(["Auto", "English", "हिन्दी", "Hinglish", "ಕನ್ನಡ", "தமிழ்", "తెలుగు"]);
+    await userEvent.selectOptions(select, "ta");
+    expect(screen.getByTestId("language-status")).toHaveTextContent(/Tamil: speech input not verified.*lesson facts English only, spoken voice not verified/);
+    expect(localStorage.getItem("seekhscape.voice.language.v1")).toBe("ta");
+    expect(screen.queryByLabelText("Listen as")).toBeNull();
+    await userEvent.selectOptions(select, "hinglish");
+    await userEvent.selectOptions(screen.getByLabelText("Listen as"), "en-IN");
+    expect(useVoice.getState().hinglishLocale).toBe("en-IN");
+    useVoice.getState().setHinglishLocale("hi-IN");
+  });
+
+  it("closes the options with Escape and gives focus back", async () => {
+    render(<><World subject="science" /><SharedVoiceDock /></>);
+    expect(screen.queryByRole("list", { name: /Conversation with Chirag/ })).toBeNull(); // collapsed by default
+    await userEvent.click(screen.getByRole("button", { name: /Show conversation/ }));
+    expect(screen.getByRole("group", { name: "Conversation and voice options" })).toHaveFocus();
+    await userEvent.keyboard("{Escape}");
+    expect(screen.getByRole("button", { name: /Show conversation/ })).toHaveFocus();
+  });
+
+  it("has exactly one live status, and on the home page renders nothing else while the welcome panel is there", () => {
+    const { rerender } = render(<><World subject="science" /><SharedVoiceDock /></>);
+    expect(screen.getAllByRole("status")).toHaveLength(1);
+    rerender(<SharedVoiceDock />);
+    act(() => useHomePanel.getState().setPresent(true));
+    expect(screen.queryByRole("button")).toBeNull();
+    expect(screen.queryByRole("region")).toBeNull();
+    expect(screen.getAllByRole("status")).toHaveLength(1);
+    rerender(<><World subject="science" /><SharedVoiceDock /></>);
+    expect(field()).toBeInTheDocument(); // a world always has its dock
+    act(() => useHomePanel.getState().setPresent(false));
   });
 
   it("reports browser microphone permission errors and keeps typing available", async () => {

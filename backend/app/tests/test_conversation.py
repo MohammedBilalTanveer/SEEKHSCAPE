@@ -181,8 +181,11 @@ def test_tour_controls_while_touring():
     assert ask("pause the tour", tour_active=True).actions[0].control == "pause"
     assert ask("continue", tour_active=True).actions[0].control == "next"
     assert ask("go back to the previous stop", tour_active=True).actions[0].control == "previous"
-    start = ask("continue", world_id="mohenjo-daro")  # no tour running: start this world's tour
+    start = ask("continue the tour", world_id="mohenjo-daro")  # no tour running: start this world's tour
     assert open_topic(start).start_tour
+    for text in ("continue", "next"):  # a bare word never starts one
+        r = ask(text, world_id="mohenjo-daro")
+        assert not r.actions and r.message
     for text in ("start the tour", "give me a tour", "show me around"):
         r = ask(text, world_id="pyramid-interior", mission_id="egypt_interior")
         assert open_topic(r) and open_topic(r).topic_id == "history.egypt.great_pyramid", text
@@ -198,15 +201,15 @@ def test_language_change_and_beta_hindi_replies():
     r = ask("Isko Hindi mein samjhao")
     assert r.intent == "CHANGE_LANGUAGE" and r.actions[0].language == "hi" and r.language == "hi"
     kn = ask("Kannada please")
-    assert kn.actions[0].language == "kn" and kn.language == "en" and kn.note == "kannada_replies_unavailable"
+    assert kn.actions[0].language == "kn" and kn.language == "kn" and "ಕನ್ನಡ" in kn.message
     hi = ask("Mujhe Mohenjo-daro ke baare mein seekhna hai", preferred_language="hi")
-    assert hi.language == "hi" and hi.input_language == "hi" and open_topic(hi)
+    assert hi.language == "hi" and hi.input_language == "hinglish" and open_topic(hi)
 
 
 def test_language_detection_is_cautious():
     assert I.detect_language("मुझे गंगा के बारे में बताओ")[0] == "hi"
     assert I.detect_language("ನನಗೆ ಗಂಗಾ ಬಗ್ಗೆ ಹೇಳಿ")[0] == "kn"
-    assert I.detect_language("Ganga nadi kahan se shuru hoti hai")[0] == "hi"
+    assert I.detect_language("Ganga nadi kahan se shuru hoti hai")[0] == "hinglish"
     lang, conf = I.detect_language("ok")
     assert conf < 0.5
 

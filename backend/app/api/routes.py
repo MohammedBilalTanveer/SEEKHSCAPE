@@ -63,7 +63,8 @@ def public_config(settings: Settings = Depends(get_settings)) -> dict:
         },
         "tutor": {"provider": tutor, "available": True},
         # Conversation AI: status words only (configured | not_configured | missing_model | disabled). Never the key or model.
-        "conversation": {"available": True, "openai": settings.openai_status, "rules_fallback": True, "languages": {"en": "supported", "hi": "beta", "kn": "dictation_only"}},
+        "conversation": {"available": True, "openai": settings.openai_status, "rules_fallback": True, # Typed requests. Speech recognition and spoken voice depend on the browser and have not been verified on devices.
+                         "languages": {"en": "supported", "hi": "beta", "hinglish": "beta", "kn": "beta", "ta": "beta", "te": "beta"}},
         "lab": {"subject": "electricity", "available": True},
     }
 

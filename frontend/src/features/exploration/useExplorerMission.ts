@@ -4,7 +4,7 @@
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useGuideMission, useLesson } from "../../components/learning/LessonKit";
-import { chiragSays, useVoiceSession, type VoiceSessionConfig } from "../voice/voiceSession";
+import { chiragSays, useVoice, useVoiceSession, type VoiceSessionConfig } from "../voice/voiceSession";
 import { useTour } from "../tours/tourStore";
 import { useExploration } from "./explorationStore";
 
@@ -77,7 +77,10 @@ export function useExplorerMission(cfg: ExplorerMissionConfig) {
     }
     const first = spoken.current === null;
     spoken.current = lm.id;
+    const said = () => useVoice.getState().turns.filter((x) => x.who === "you").at(-1)?.id ?? 0;
+    const before = said();
     const t = setTimeout(() => {
+      if (said() !== before) return; // the learner has spoken meanwhile: the answer must not be talked over
       // re-check when it fires: a tour may have started in the meantime, and Chirag must not talk over it
       const now = useTour.getState();
       if (!now.requested && !now.tour) chiragSays(`${lm.title}. ${lm.objective}`);

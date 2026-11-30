@@ -29,5 +29,7 @@ Everything from the browser and everything from a model is untrusted until valid
 | Invented history | Lesson facts first, with sources and labels; the model is told to say when unsure | `test_pyramid_answers...` | General OpenAI answers are not fact-checked |
 | Cross-site scripting | React escaping, CSP, no raw HTML | `test_oversized_unknown...`, browser tests fail on any CSP report | `'unsafe-inline'` styles are allowed |
 | Open redirect | Only catalogue routes; backslash and `//` refused | `conversation.test.tsx` | React Router advisory, see SECURITY.md |
+| Reading the quiz answers | Key only on the server, sent after the answer; bound to the browser id; bounded memory | `test_quiz.py`, V7 | Lesson facts are public |
+| A spoken sentence acting by accident | Negation and question guards, arguments never guessed, resets ask, world checked twice | `test_languages.py`, V4, V5 | Unusual wording |
 | Secret recording | Microphone only after a click; stops on stop, error, 60 s, hidden page; blocked by Permissions-Policy elsewhere | browser test with a fake recogniser | Browser vendors process speech on their own servers |
 | Logging personal text | Access log has no bodies | `test_student_text_and_keys_are_not_logged` | Hosting providers keep their own logs |

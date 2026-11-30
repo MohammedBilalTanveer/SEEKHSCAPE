@@ -1,0 +1,43 @@
+{
+  "language": "hi",
+  "discovery": [
+    ["मुझे मोहनजोदड़ो के बारे में सीखना है।", "history.india.mohenjo_daro"],
+    ["मुझे महान पिरामिड के अंदर ले चलो", "history.egypt.great_pyramid"],
+    ["मैं गंगा नदी के बारे में जानना चाहता हूँ", "geography.ganga"],
+    ["मुझे बिजली का सर्किट समझना है", "science.electricity"],
+    ["साँची का स्तूप दिखाइए", "history.india.sanchi"],
+    ["धोलावीरा चलते हैं", "history.india.dholavira"],
+    ["क्या आप मुझे पादप कोशिका दिखा सकते हैं?", "science.plant_cell"],
+    ["मुझे हिमालय देखना है", "geography.landforms"],
+    ["लोलक के बारे में सिखाइए", "science.pendulum"],
+    ["नील नदी की घाटी में ले चलिए", "history.egypt.nile"]
+  ],
+  "questions": [
+    ["मोहनजोदड़ो क्या था?", "history.india.mohenjo_daro"],
+    ["गंगा कहाँ से निकलती है?", "geography.ganga"],
+    ["प्रकाश संश्लेषण क्या होता है?", "science.plant_cell"],
+    ["पिरामिड किसने बनवाए?", "history.egypt.giza"],
+    ["अगर मैं स्विच बंद कर दूँ तो क्या होगा?", null],
+    ["साँची का स्तूप किसने बनवाया था?", "history.india.sanchi"],
+    ["मानसून क्यों आता है?", "geography.monsoon"],
+    ["लोलक कैसे काम करता है?", "science.pendulum"],
+    ["मुझे नील नदी के बारे में बताओ", "history.egypt.nile"],
+    ["हिमालय कितना ऊँचा है?", "geography.landforms"]
+  ],
+  "actions": [
+    ["बैटरी के प्लस को स्विच के बाएँ सिरे से जोड़ो", "science-lab", {"control_id": "lab.connect", "params": {"from": "battery.pos", "to": "switch.a"}}],
+    ["स्विच चालू करो", "science-lab", {"control_id": "lab.switch", "value": "close"}],
+    ["आखिरी तार हटा दो", "science-lab", {"control_id": "lab.disconnect", "value": "last"}],
+    ["कणों को गैस बना दो", "science-lab", {"control_id": "chemistry.state", "value": "gas"}],
+    ["लोलक की लंबाई पचास सेंटीमीटर करो", "science-lab", {"control_id": "physics.length", "value": "50"}],
+    ["नाली का ढक्कन उठाओ", "mohenjo-daro", {"control_id": "mohenjo.drain_covers", "value": "lift"}],
+    ["बारिश का मौसम दिखाओ", "dholavira", {"control_id": "dholavira.season", "value": "monsoon"}],
+    ["स्फिंक्स को ध्यान से देखो", "giza", {"control_id": "giza.inspect", "value": "sphinx"}],
+    ["पिरामिड के अंदर जाओ", "giza", {"control_id": "giza.enter"}],
+    ["मानसून शुरू कीजिए", "field-monsoon", {"control_id": "geo.monsoon", "value": "start"}]
+  ],
+  "confirm": [["हाँ", "yes"], ["ठीक है", "yes"], ["नहीं", "no"], ["रहने दो", "no"], ["जी हाँ, कर दीजिए", "yes"]],
+  "tour": [["टूर रोक दो", "pause"], ["आगे चलो", "next"], ["पीछे चलो", "previous"], ["टूर फिर से शुरू करो", "resume"], ["मैं खुद घूमना चाहता हूँ", "free_explore"]],
+  "quiz_options": ["ढकी हुई नालियाँ", "पत्थर की बड़ी नहरें", "भूमिगत रेल", "पवन चक्की"],
+  "quiz": [["ए", 0], ["विकल्प बी", 1], ["दूसरा वाला", 1], ["पवन चक्की", 3], ["मेरा जवाब भूमिगत रेल है", 2]]
+}

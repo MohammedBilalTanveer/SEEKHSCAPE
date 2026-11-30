@@ -14,6 +14,6 @@ SEEKHSCAPE is a voice-first learning website for Classes 6 to 10. A student asks
 - History: Mohenjo-daro, Dholavira, Sanchi, the Giza Plateau, the inside of the Great Pyramid, the Nile's seasons, weighing evidence.
 - Geography: globe and flat map, terrain profiles, eight walkable landscapes and a monsoon laboratory.
 
-29 missions, 54 questions about single objects, 111 labelled facts with 50 listed sources, nine guided tours.
+29 missions, 120 multiple-choice questions, 54 questions about single objects, 111 labelled facts with 50 listed sources, nine guided tours.
 
-**Now:** a prototype that runs without keys or accounts. **Next (not built):** reviewed Hindi and Kannada, a teacher view and login, progress across devices, more experiments, a classroom pilot. Status and limits: [`KNOWN_LIMITATIONS.md`](KNOWN_LIMITATIONS.md).
+**Now:** a prototype that runs without keys or accounts. **Next (not built):** reviewed wording and lessons in five Indian languages, a teacher view and login, progress across devices, more experiments, a classroom pilot. Status and limits: [`KNOWN_LIMITATIONS.md`](KNOWN_LIMITATIONS.md).

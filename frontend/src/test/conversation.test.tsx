@@ -68,7 +68,7 @@ describe("conversation pipeline", () => {
     const covers = vi.fn(() => "");
     registry.world = { controls: { "mohenjo.drain_covers": covers } };
     execute({ type: "CONTROL_EXPERIMENT", control_id: "mohenjo.drain_covers", value: "lift" }, "");
-    expect(covers).toHaveBeenCalledWith("lift");
+    expect(covers).toHaveBeenCalledWith("lift", {});
     execute({ type: "CONTROL_EXPERIMENT", control_id: "lab.switch", value: "close" }, "");
     expect(useVoice.getState().turns.at(-1)?.text).toBe("I can't do that here.");
   });

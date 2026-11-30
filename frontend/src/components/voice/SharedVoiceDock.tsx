@@ -1,72 +1,102 @@
 /**
  * The single voice dock for the whole product (mounted once in AppRouter).
- * Voice-first: "Talk to Chirag" is the main control; typing and Wispr Flow desktop dictation use the slim field
- * beside it. Every input goes through the same conversation (useVoice.submit). Inside a world the dock sits at the
- * bottom centre; elsewhere (home, hubs) it is a "Talk to Chirag" button that opens the same dock.
+ * Voice-first and small: a caption line and one pill with Chirag, what is happening, Talk, the typing field and an
+ * overflow. The microphone is the shared recogniser (features/voice/recogniser.ts): a finished, confident sentence
+ * is sent by itself; typing keeps its Send button. Elsewhere (hubs) it is a "Talk to Chirag" button that opens the
+ * same dock, and on the home page it steps aside for the welcome panel.
  */
-import { AlertCircle, Bot, Check, ChevronDown, ChevronUp, Gauge, Keyboard, Mic, RotateCcw, Send, Square, Trash2, Volume2, VolumeX, X } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { AlertCircle, Bot, Check, ChevronDown, ChevronUp, Mic, Send, Square, X } from "lucide-react";
+import { useEffect, useRef, useState, type MouseEvent } from "react";
+import { useInRouterContext, useLocation } from "react-router-dom";
 import { BRAND } from "../../config/brand";
-import { useBrowserSpeech } from "../../features/voice/browserSpeech";
-import { hasVoiceFor, stopSpeaking, ttsSupported, useSpeechStore } from "../../features/voice/speech";
-import { useVoiceConfig, voiceSettings } from "../../features/voice/voiceConfig";
-import { currentQuestion, localeOf, replay, useVoice, VOICE_LANGUAGES, type VoiceLanguage } from "../../features/voice/voiceSession";
-import type { VoiceState } from "../../features/voice/voiceTypes";
-import { useExploration } from "../../features/exploration/explorationStore";
-import { DesktopWisprHelp } from "./DesktopWisprHelp";
-import { WisprApiMicControl } from "./WisprApiMicControl";
+import { useHomePanel } from "../../features/voice/homePanel";
+import { languageInfo } from "../../features/voice/languages";
+import { setHandsFree, stopListening, talk } from "../../features/voice/recogniser";
+import { stopSpeaking, ttsSupported, useSpeechStore } from "../../features/voice/speech";
+import { useVoiceConfig } from "../../features/voice/voiceConfig";
+import { useVoiceControls } from "../../features/voice/voiceControls";
+import { MIC_STATES } from "../../features/voice/voiceMachine";
+import { currentQuestion, placeChanged, useVoice } from "../../features/voice/voiceSession";
+import { VoiceOptionsPanel } from "./VoiceOptionsPanel";
 
-const API_BUSY: VoiceState[] = ["connecting", "requesting_permission", "recording", "transcribing"];
+const DOT: Record<string, string> = { listening: "bg-rose-500", requesting_permission: "bg-amber-400", transcribing: "bg-amber-400", understanding: "bg-amber-400", thinking: "bg-amber-400", speaking: "bg-sky-400", error: "bg-red-500" };
+/** After a mouse click the keyboard belongs to the world again: Space must not press this button a second time. */
+const giveBack = (e: MouseEvent<HTMLElement>) => e.detail > 0 && e.currentTarget.blur();
 
-const PROVIDER_LABEL: Record<string, string> = {
-  configured: "OpenAI (configured)",
-  used: "OpenAI",
-  not_configured: "built-in lessons (AI service not configured)",
-  missing_model: "built-in lessons (AI model not set)",
-  disabled: "built-in lessons (AI service switched off)",
-  rate_limited: "built-in lessons (AI limit reached, try later)",
-};
+/** Notices every change of address, including ?place= and ?site= inside one page. */
+function RouteWatcher() {
+  const { pathname, search } = useLocation();
+  const where = `${pathname}${search}`;
+  const previous = useRef(where);
+  useEffect(() => {
+    if (previous.current !== where) placeChanged();
+    previous.current = where;
+  }, [where]);
+  return null;
+}
 
 export function SharedVoiceDock() {
+  const routed = useInRouterContext();
+  return (
+    <>
+      {routed && <RouteWatcher />}
+      <Dock />
+    </>
+  );
+}
+
+function Dock() {
   const s = useVoice();
-  const config = useVoiceConfig((c) => c.config);
+  const v = useVoiceControls();
   const ensure = useVoiceConfig((c) => c.ensure);
-  const { speaking, muted, setMuted, lastSpoken, slow, setSlow } = useSpeechStore();
-  const companion = useExploration((e) => e.companion);
-  const open = s.dockOpen;
-  const setOpen = (v: boolean) => useVoice.setState({ dockOpen: v });
+  const { speaking, muted, missingVoice } = useSpeechStore();
+  const home = useHomePanel((h) => h.present);
   const [globalOpen, setGlobalOpen] = useState(false);
-  const [apiState, setApiState] = useState<VoiceState>("typed_ready");
   const [inserted, setInserted] = useState(false);
   const field = useRef<HTMLTextAreaElement>(null);
-  const log = useRef<HTMLOListElement>(null);
-  const mic = useBrowserSpeech((t) => s.setText(t, "browser_speech"), localeOf(s.language));
+  const toggle = useRef<HTMLButtonElement>(null);
   const inWorld = s.session !== null;
-  const visible = inWorld || globalOpen;
-  const { desktopHelp, shortcut, apiAvailable } = voiceSettings(config);
+  const standIn = home && !inWorld; // the home page's welcome panel is the conversation
+  const visible = !standIn && (inWorld || globalOpen);
+  const open = s.dockOpen;
 
   useEffect(() => {
-    if (visible) ensure();
-  }, [visible, ensure]);
+    if (visible || standIn) ensure();
+  }, [visible, standIn, ensure]);
+  const silent = !visible && !standIn;
   useEffect(() => {
-    if (!inWorld && !globalOpen) stopSpeaking();
-  }, [inWorld, globalOpen]);
+    if (silent) stopSpeaking();
+  }, [silent]);
   useEffect(() => {
     if (s.focusToken > 0) field.current?.focus();
   }, [s.focusToken]);
-  useEffect(() => {
-    if (open && log.current) log.current.scrollTop = log.current.scrollHeight;
-  }, [open, s.turns]);
-  // The microphone state is part of the one conversation state.
-  useEffect(() => {
-    if (mic.state === "listening") useVoice.setState({ phase: "listening" });
-    else if (useVoice.getState().phase === "listening") useVoice.setState({ phase: useVoice.getState().text ? "reviewing" : "idle" });
-  }, [mic.state]);
 
+  const question = currentQuestion(s);
+  // Whatever came last is shown: a new question, or Chirag's newest line. With the sound off the caption is the only place
+  // where the result of a command appears, so a standing question must not hide it.
+  const last = s.turns.filter((t) => t.who === "chirag").at(-1);
+  const lastId = last?.id ?? 0;
+  const [asked, setAsked] = useState({ question, after: lastId, seen: lastId, at: 0 });
+  // A line said just before the question changed (a panel closed by command) is the newer news of the two.
+  if (asked.question !== question) setAsked({ ...asked, question, after: question !== s.followUp && Date.now() - asked.at < 1500 ? asked.after : lastId, seen: lastId, at: 0 });
+  else if (asked.seen !== lastId) setAsked({ ...asked, seen: lastId, after: asked.seen, at: Date.now() });
+  const newest = lastId > asked.after ? last!.text : null;
+  const caption = s.clarification ?? (speaking ? (v.caption ?? question) : (newest ?? question ?? v.caption));
+  // Read out by a screen reader only when Chirag's own voice will not read it.
+  const unspoken = muted || missingVoice !== null || !ttsSupported();
+  const live = (
+    <p className="sr-only" role="status" aria-live="polite">
+      {v.status}
+      {v.handsFree && ". Hands-free is on"}
+      {v.notice ? `. ${v.notice}` : inserted ? ". New text added" : ""}
+      {unspoken && caption ? `. ${BRAND.companion}: ${caption}` : ""}
+    </p>
+  );
+  if (standIn) return live;
   if (!visible)
     return (
       <button
-        className="fixed bottom-4 right-4 z-50 inline-flex min-h-[48px] items-center gap-2 rounded-full bg-brand-blue px-5 text-sm font-semibold text-white shadow-lift transition hover:-translate-y-0.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-cyan focus-visible:ring-offset-2"
+        className="fixed bottom-4 right-4 z-50 inline-flex min-h-[48px] items-center gap-2 rounded-full bg-brand-blue px-5 text-sm font-semibold text-white shadow-lift transition hover:-translate-y-0.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-cyan focus-visible:ring-offset-2 motion-reduce:transition-none motion-reduce:hover:translate-y-0"
         onClick={() => setGlobalOpen(true)}
         aria-label="Talk to Chirag"
       >
@@ -74,230 +104,173 @@ export function SharedVoiceDock() {
       </button>
     );
 
-  const question = currentQuestion(s);
-  const busy = s.phase === "thinking" || Boolean(s.session?.busy);
-  const error = s.session?.error ?? (s.phase === "error" ? s.error : null);
-  const listening = mic.state === "listening" || apiState === "recording";
+  const tutorBusy = Boolean(s.session?.busy);
+  const waiting = s.phase === "thinking" || s.phase === "understanding";
+  const busy = waiting || tutorBusy;
+  const error = s.session?.error ?? s.error;
+  const micOn = MIC_STATES.includes(s.phase);
+  const noVoice = missingVoice && languageInfo(missingVoice as "hi")?.english;
   const submit = () => {
-    if (mic.state === "listening") mic.stop();
     setInserted(false);
     // Read the live DOM value too, in case a dictation tool inserted text without a React event.
-    s.submit(field.current?.value ?? s.text);
+    s.submit(field.current?.value ?? s.text, s.review || s.inputMethod !== "browser_speech" ? {} : { method: "typed" });
   };
-  const talk = () => {
-    if (mic.state === "listening") return mic.stop();
-    stopSpeaking(); // never talk over the student
-    useVoice.setState({ inputMethod: "browser_speech" });
-    mic.start(s.text);
+  const choose = (text: string) => s.submit(text, { method: "typed" });
+  const setOpen = (now: boolean) => {
+    useVoice.setState({ dockOpen: now });
+    if (!now) toggle.current?.focus({ preventScroll: true });
   };
-  const [status, dot] = busy
-    ? ["Chirag is thinking...", "bg-amber-400"]
-    : error
-      ? ["Something went wrong", "bg-red-500"]
-      : listening
-        ? ["Listening... speak now", "bg-rose-500"]
-        : API_BUSY.includes(apiState)
-          ? ["Transcribing...", "bg-amber-400"]
-          : speaking
-            ? ["Chirag is speaking", "bg-sky-400"]
-            : s.text
-              ? ["Review, then send", "bg-emerald-400"]
-              : ["Ready", "bg-emerald-400"];
-  const last = [...s.turns].reverse().find((t) => t.who === "chirag");
-  const caption = speaking || !question ? (last?.text ?? question) : question;
-  const lang = VOICE_LANGUAGES.find((l) => l.id === s.language)!;
-  const noVoice = s.language === "hi" && ttsSupported() && !hasVoiceFor("hi");
 
   return (
     <section
       aria-label="Voice dock: talk with Chirag by voice or typing"
-      className={`pointer-events-none fixed z-50 flex p-2 sm:p-3 ${inWorld ? "inset-x-0 bottom-0 justify-center" : "bottom-0 right-0 w-full justify-end sm:w-auto"}`}
-      style={{ paddingBottom: "max(0.5rem, env(safe-area-inset-bottom))" }}
+      className={`pointer-events-none fixed z-50 flex sm:p-3 ${inWorld ? "inset-x-0 bottom-0 justify-center" : "bottom-0 right-0 w-full justify-end sm:w-auto"}`}
     >
-      <div className={`drawer pointer-events-auto w-full !bg-ink-950/95 ${inWorld ? "max-w-[760px]" : "sm:w-[440px]"}`}>
-        {open && (
-          <div className="flex max-h-[46vh] flex-col gap-3 overflow-y-auto border-b border-white/10 p-3">
-            <ol ref={log} className="flex max-h-48 flex-col gap-1.5 overflow-y-auto text-sm" aria-label="Conversation with Chirag (captions)">
-              {s.turns.length === 0 && <li className="text-ink-400">Everything Chirag says, and everything you say, is written here.</li>}
-              {s.turns.map((t) => (
-                <li key={t.id} className={t.who === "you" ? "max-w-[85%] self-end rounded-xl bg-world/40 px-3 py-1.5" : "max-w-[85%] self-start rounded-xl bg-white/10 px-3 py-1.5"}>
-                  <span className="text-[11px] font-semibold text-world2">{t.who === "you" ? "You" : BRAND.companion}: </span>
-                  {t.text}
-                </li>
-              ))}
-            </ol>
-            <div className="flex flex-wrap items-center gap-2 text-xs">
-              <label className="flex items-center gap-1">
-                Language
-                <select className="rounded border border-white/15 bg-ink-800 px-2 py-1" value={s.language} onChange={(e) => s.setLanguage(e.target.value as VoiceLanguage)}>
-                  {VOICE_LANGUAGES.map((l) => (
-                    <option key={l.id} value={l.id}>{l.label}</option>
-                  ))}
-                </select>
-              </label>
-              {lang.note && <span className="text-amber-200">{lang.note}</span>}
-              {noVoice && <span className="text-amber-200">This device has no Hindi voice: replies are shown as captions.</span>}
-              <button className="btn-shell px-2 py-1 text-xs" onClick={() => setSlow(!slow)} aria-pressed={slow}>
-                <Gauge size={13} aria-hidden /> {slow ? "Slower speech: on" : "Slower speech: off"}
-              </button>
-              {inWorld && (
-                <label className="flex items-center gap-1">
-                  <input type="checkbox" checked={companion} onChange={() => useExploration.getState().setPref({ companion: !companion })} /> Show flying Chirag
-                </label>
-              )}
-              <button className="btn-shell px-2 py-1 text-xs" onClick={s.clearConversation}>
-                <Trash2 size={13} aria-hidden /> Clear conversation
-              </button>
-            </div>
-            <div className="flex flex-wrap items-center gap-2 text-xs">
-              {apiAvailable ? (
-                <WisprApiMicControl voiceState={apiState} setVoiceState={setApiState} currentText={s.text} onTranscript={(t) => s.setText(t, "wispr_api")} />
-              ) : (
-                <span className="text-ink-400">Direct Wispr API voice: not configured (optional)</span>
-              )}
-              <span className="text-ink-400">Answers to general questions: {PROVIDER_LABEL[s.providerStatus ?? config?.conversation?.openai ?? "not_configured"] ?? "built-in lessons"}.</span>
-            </div>
-            {desktopHelp && <DesktopWisprHelp shortcutLabel={shortcut} onFocusField={() => field.current?.focus()} />}
-            <p className="text-[11px] text-ink-400">
-              {mic.supported
-                ? "Talk to Chirag uses your browser's speech recognition, only after you press it; some browsers send audio to their own service. This site stores no audio."
-                : "This browser has no speech recognition. Type, or dictate with the Wispr Flow desktop app."}{" "}
-              Your words are sent to this site's server to answer you{config?.conversation?.openai === "configured" ? ", and general questions are passed to OpenAI" : ""}
-              {config?.tutor?.provider === "gemini" ? ", and Electricity Lab explanations to Google Gemini" : ""}. Never share personal details.
-            </p>
-          </div>
-        )}
+      {live}
+      <div className={`drawer pointer-events-auto w-full !bg-ink-950/95 max-sm:!rounded-b-none max-sm:border-b-0 ${inWorld ? "sm:max-w-[600px]" : "sm:w-[440px]"}`} style={{ paddingBottom: "env(safe-area-inset-bottom)" }}>
+        {open && <VoiceOptionsPanel inWorld={inWorld} field={field} onClose={() => setOpen(false)} />}
 
-        {/* caption row */}
-        <div className="flex items-start gap-2 px-3 pt-2">
-          <span className={`relative mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-full bg-world text-white ${speaking || busy ? "ring-2 ring-world2" : ""}`} aria-hidden>
-            <Bot size={16} />
-          </span>
-          <div className="min-w-0 flex-1">
-            <p className="flex items-center gap-1.5 text-[11px] font-semibold text-ink-400" role="status" aria-live="polite">
-              <span className={`h-2 w-2 rounded-full ${dot} ${listening ? "animate-pulse" : ""}`} aria-hidden /> {status}
+        {/* one caption: what is being heard, or Chirag's latest line */}
+        <div className="px-3 pt-1.5 text-sm text-warm" data-testid="voice-caption">
+          {micOn && v.heard ? (
+            <p className="max-h-20 overflow-y-auto">
+              <span className="font-semibold text-emerald-300">You: </span>
+              {v.heard}
             </p>
-            <p className={`text-sm text-warm ${open ? "" : "line-clamp-2"}`} aria-live="polite">
-              <span className="font-semibold text-world2">{BRAND.companion}{question && caption === question ? " asks" : ""}: </span>
-              {caption ?? (inWorld ? "Explore, then tell me what you found." : "Ask me anything, or say \"take me inside the Great Pyramid\".")}
+          ) : (
+            // a long reply is never cut: it scrolls, with the keyboard too
+            // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
+            <p key={caption} tabIndex={0} className="max-h-20 overflow-y-auto rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-world2">
+              <span className="font-semibold text-world2">{BRAND.companion}{(s.clarification || question) && caption === (s.clarification ?? question) ? " asks" : ""}: </span>
+              <span>{caption ?? (inWorld ? "Explore, then tell me what you found." : "Ask me anything, or say \"take me inside the Great Pyramid\".")}</span>
             </p>
-          </div>
-          <div className="flex shrink-0 items-center text-warm">
-            <button className="tool-btn h-8 w-8" onClick={replay} disabled={!lastSpoken || !ttsSupported()} aria-label="Replay Chirag's last message">
-              <RotateCcw size={15} aria-hidden />
-            </button>
-            {speaking && (
-              <button className="tool-btn h-8 w-8" onClick={stopSpeaking} aria-label="Stop Chirag speaking">
-                <Square size={15} aria-hidden />
-              </button>
-            )}
-            <button className="tool-btn h-8 w-8" onClick={() => setMuted(!muted)} aria-pressed={!muted} aria-label={muted ? "Turn Chirag's voice on" : "Mute Chirag's voice"}>
-              {muted ? <VolumeX size={15} aria-hidden /> : <Volume2 size={15} aria-hidden />}
-            </button>
-            <button className="tool-btn h-8 w-8" onClick={() => setOpen(!open)} aria-expanded={open} aria-label={open ? "Hide conversation and voice options" : "Show conversation and voice options"}>
-              {open ? <ChevronDown size={16} aria-hidden /> : <ChevronUp size={16} aria-hidden />}
-            </button>
-            {!inWorld && (
-              <button className="tool-btn h-8 w-8" onClick={() => (setGlobalOpen(false), mic.stop())} aria-label="Close the voice dock">
-                <X size={15} aria-hidden />
-              </button>
-            )}
-          </div>
+          )}
+          {s.review && <p className="text-xs text-amber-200">I heard this, but I am not sure. Correct it and send, or try again.</p>}
+          {noVoice && <p className="text-xs text-amber-200">No {noVoice} voice is installed on this device, so this reply is shown as a caption.</p>}
         </div>
 
         {/* confirmations, clarifications, "send as answer" */}
-        {(s.pendingAction || s.options.length > 0 || s.answerInstead) && (
-          <div className="flex flex-wrap gap-1.5 px-3 pt-2">
-            {s.pendingAction && (
+        {(s.pendingAction || s.options.length > 0 || s.answerInstead || s.review) && (
+          <div className="flex flex-wrap gap-1.5 px-3 pt-1.5">
+            {s.review && (
               <>
-                <button className="chip chip-on" onClick={() => s.submit("yes")}>
+                <button className="chip chip-off min-h-[44px] px-3" onClick={talk} aria-label="Try again: clear and listen again">
+                  <Mic size={13} aria-hidden /> Try again
+                </button>
+                <button className="chip chip-off min-h-[44px] px-3" onClick={s.discard}>
+                  Discard
+                </button>
+              </>
+            )}
+            {s.pendingAction && !s.pendingAction.missing && (
+              <>
+                <button className="chip chip-on min-h-[44px] px-3" onClick={() => choose("yes")}>
                   <Check size={13} aria-hidden /> Yes
                 </button>
-                <button className="chip chip-off" onClick={() => s.submit("no")}>
+                <button className="chip chip-off min-h-[44px] px-3" onClick={() => choose("no")}>
                   No
                 </button>
               </>
             )}
+            {s.pendingAction?.missing && (
+              <button className="chip chip-off min-h-[44px] px-3" onClick={s.cancelPending}>
+                <X size={13} aria-hidden /> Cancel this action
+              </button>
+            )}
             {s.options.map((o) => (
-              <button key={o.topic_id} className="chip chip-off" onClick={() => s.submit(`Take me to ${o.title}`)}>
+              <button key={o.topic_id} className="chip chip-off min-h-[44px] px-3" onClick={() => choose(`Take me to ${o.title}`)}>
                 {o.title}
               </button>
             ))}
             {s.answerInstead && (
-              <button className="chip chip-off" onClick={s.sendAsAnswer} title="Send what you said to the mission's tutor as your explanation">
+              <button className="chip chip-off min-h-[44px] px-3" onClick={s.sendAsAnswer} title="Send what you said to the mission's tutor as your explanation">
                 Send that as my answer instead
               </button>
             )}
           </div>
         )}
 
-        {/* input row: the microphone first */}
-        <div className="flex items-end gap-2 px-3 pb-2 pt-2">
-          {mic.supported && (
+        {/* the pill */}
+        <div className="flex items-end gap-1.5 p-2">
+          <span className={`grid h-11 w-11 shrink-0 place-items-center rounded-full bg-world text-white max-[359px]:hidden ${speaking || busy ? "ring-2 ring-world2" : ""}`} aria-hidden>
+            <Bot size={20} />
+          </span>
+          {v.micSupported && (
             <button
               type="button"
-              className={`inline-flex h-11 shrink-0 items-center gap-2 rounded-full px-4 text-sm font-semibold text-white shadow transition focus:outline-none focus-visible:ring-2 focus-visible:ring-white ${listening ? "bg-rose-600" : "bg-world hover:brightness-110"}`}
-              onClick={talk}
-              disabled={busy}
-              aria-pressed={mic.state === "listening"}
-              aria-label={mic.state === "listening" ? "Stop listening" : "Talk to Chirag"}
+              className={`inline-flex h-11 min-w-[44px] shrink-0 items-center justify-center gap-2 rounded-full px-3 text-sm font-semibold text-white shadow transition focus:outline-none focus-visible:ring-2 focus-visible:ring-white disabled:opacity-50 motion-reduce:transition-none ${micOn ? "bg-rose-600" : "bg-world hover:brightness-110"}`}
+              onClick={(e) => (giveBack(e), micOn ? stopListening() : talk())}
+              disabled={tutorBusy}
+              aria-label={micOn ? "Stop listening" : "Talk to Chirag"}
             >
-              <span className="relative grid place-items-center">
-                {listening && <span className="absolute h-7 w-7 animate-ping rounded-full bg-white/30 motion-reduce:hidden" aria-hidden />}
-                {listening ? <Square size={16} aria-hidden /> : <Mic size={18} aria-hidden />}
-              </span>
-              <span className={inWorld ? "hidden sm:inline" : ""}>{listening ? "Stop" : "Talk to Chirag"}</span>
+              {micOn ? <Square size={16} aria-hidden /> : <Mic size={18} aria-hidden />}
+              <span className="hidden sm:inline">{micOn ? "Stop" : "Talk"}</span>
             </button>
           )}
-          <label htmlFor="chirag-answer" className="sr-only">
-            Your answer to Chirag
-          </label>
-          <textarea
-            id="chirag-answer"
-            ref={field}
-            rows={1}
-            value={s.text}
-            disabled={busy && !s.text}
-            onChange={(e) => {
-              // A large single insertion (dictation or paste) is flagged for review. The source is not claimed.
-              const big = e.target.value.length - s.text.length > 15 && mic.state !== "listening";
-              setInserted(big ? true : inserted && e.target.value !== "");
-              s.setText(e.target.value, big ? "wispr_desktop" : "typed");
-            }}
-            onKeyDown={(e) => {
-              if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
-                e.preventDefault();
-                submit();
-              } else if (e.key === "Escape") field.current?.blur();
-            }}
-            placeholder={mic.supported ? "Or type / dictate here" : "Type, or dictate with Wispr Flow"}
-            title="Type here, or click and dictate with your Wispr Flow desktop shortcut"
-            maxLength={1000}
-            className={`min-w-0 flex-1 resize-none rounded-lg border border-white/15 bg-white/95 px-3 py-2 text-sm text-slate-900 transition-[height] focus:outline-none focus:ring-2 focus:ring-world2 ${s.text ? "max-h-28 min-h-[44px]" : "h-11 overflow-hidden"}`}
-          />
-          {!mic.supported && (
-            <span className="hidden h-11 items-center text-ink-400 sm:flex" title="Typing and dictation">
-              <Keyboard size={16} aria-hidden />
-            </span>
-          )}
-          {s.text && mic.state !== "listening" && s.inputMethod === "browser_speech" && (
-            <button type="button" className="tool-btn h-11 w-11 shrink-0" onClick={() => (s.setText(""), talk())} aria-label="Try again: clear and listen again">
-              <RotateCcw size={16} aria-hidden />
-            </button>
-          )}
-          {s.phase === "thinking" && (
+          <div className="min-w-0 flex-1">
+            <p className="flex items-center gap-1.5 truncate px-1 text-[11px] font-semibold leading-4 text-ink-400" aria-hidden>
+              <span className={`h-2 w-2 shrink-0 rounded-full ${DOT[v.lifecycle] ?? "bg-emerald-400"} ${v.lifecycle === "listening" ? "animate-pulse motion-reduce:animate-none" : ""}`} /> <span className="truncate">{v.status}</span>
+            </p>
+            <label htmlFor="chirag-answer" className="sr-only">
+              Your answer to Chirag
+            </label>
+            <textarea
+              id="chirag-answer"
+              ref={field}
+              rows={1}
+              value={s.text}
+              disabled={busy && !s.text}
+              onChange={(e) => {
+                // A large single insertion (dictation or paste) is flagged for review. The source is not claimed.
+                const big = e.target.value.length - s.text.length > 15;
+                setInserted(big ? true : inserted && e.target.value !== "");
+                s.setText(e.target.value, big ? "wispr_desktop" : s.review ? undefined : s.inputMethod === "wispr_desktop" && s.text ? undefined : "typed");
+              }}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
+                  e.preventDefault();
+                  submit();
+                } else if (e.key === "Escape") field.current?.blur();
+              }}
+              placeholder={v.micSupported ? "Type" : "Type, or dictate"}
+              title="Type here, or click and dictate with your Wispr Flow desktop shortcut"
+              maxLength={1000}
+              className={`block w-full resize-none rounded-lg border border-white/15 bg-white/95 px-3 py-2.5 text-sm leading-5 text-slate-900 focus:outline-none focus:ring-2 focus:ring-world2 ${s.text ? "max-h-28 min-h-[44px]" : "h-11 overflow-hidden"}`}
+            />
+          </div>
+          {waiting && (
             <button type="button" className="btn-shell h-11 shrink-0" onClick={s.cancel}>
               Cancel
             </button>
           )}
-          <button type="button" className="btn-world h-11 shrink-0" onClick={submit} disabled={busy || !s.text.trim()} aria-label={busy ? "Chirag is thinking" : "Send to Chirag"}>
-            <Send size={15} aria-hidden /> <span className="hidden sm:inline">{busy ? "Thinking..." : "Send"}</span>
+          {speaking && (
+            <button type="button" className="tool-btn h-11 w-11 shrink-0" onClick={(e) => (giveBack(e), stopSpeaking())} aria-label="Stop Chirag speaking">
+              <Square size={16} aria-hidden />
+            </button>
+          )}
+          {(s.text.trim() || busy) && !micOn && (
+            <button type="button" className="btn-world h-11 min-w-[44px] shrink-0 justify-center" onClick={submit} disabled={busy || !s.text.trim()} aria-label={busy ? "Chirag is thinking" : "Send to Chirag"}>
+              <Send size={15} aria-hidden />
+            </button>
+          )}
+          {v.handsFree && (
+            <button type="button" className="inline-flex h-11 shrink-0 items-center gap-1 rounded-full border border-rose-400 bg-rose-950 px-3 text-xs font-semibold text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-white" onClick={() => (setHandsFree(false), stopListening())} aria-label="Hands-free is on. Stop hands-free">
+              <span className="h-2 w-2 rounded-full bg-rose-500" aria-hidden /> <span className="hidden sm:inline">Hands-free</span> <Square size={12} aria-hidden />
+            </button>
+          )}
+          <button ref={toggle} type="button" className="tool-btn h-11 w-11 shrink-0" onClick={() => setOpen(!open)} aria-expanded={open} aria-label={open ? "Hide conversation and voice options" : "Show conversation and voice options"}>
+            {open ? <ChevronDown size={18} aria-hidden /> : <ChevronUp size={18} aria-hidden />}
           </button>
+          {!inWorld && (
+            <button type="button" className="tool-btn h-11 w-11 shrink-0" onClick={() => (setGlobalOpen(false), setHandsFree(false), v.cancel())} aria-label="Close the voice dock">
+              <X size={16} aria-hidden />
+            </button>
+          )}
         </div>
-        {(error || mic.error || inserted) && (
-          <p className="flex items-center gap-1 px-3 pb-2 text-xs text-amber-200" role={error || mic.error ? "alert" : "status"}>
+        {(error || v.error || inserted || v.notice) && (
+          <p className="flex items-center gap-1 px-3 pb-2 text-xs text-amber-200" role={error || v.error ? "alert" : undefined}>
             <AlertCircle size={13} className="shrink-0" aria-hidden />
-            {error ? `${error.replace(/ Your words are safe.*$/, "")} Your words are safe: try again in a moment.` : mic.error ?? "New text added. Review and edit it before sending."}
+            {error ? (s.text ? `${error.replace(/ Your words are safe.*$/, "")} Your words are safe: try again in a moment.` : error) : v.error ?? (inserted ? "New text added. Review and edit it before sending." : v.notice)}
           </p>
         )}
       </div>

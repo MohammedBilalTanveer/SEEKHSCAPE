@@ -26,7 +26,7 @@ export interface GuideTarget {
 }
 
 interface TourState {
-  /** A tour asked for by the conversation, waiting for its world to load and the learner to press Start. */
+  /** A tour asked for by the conversation, waiting for its world to load. */
   requested: { tourId: string; waypointId?: string | null } | null;
   tour: GuidedTour | null;
   index: number;

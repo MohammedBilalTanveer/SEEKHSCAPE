@@ -113,7 +113,7 @@ body {
     @apply inline-flex min-h-[44px] items-center justify-center gap-2 whitespace-nowrap rounded-xl px-5 text-sm font-semibold transition duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-cyan focus-visible:ring-offset-2 focus-visible:ring-offset-brand-night active:translate-y-px;
   }
   .btn-brand {
-    @apply bg-brand-blue text-white shadow-[0_8px_24px_-8px_rgb(57_120_255/0.7)] hover:-translate-y-0.5 hover:bg-[#4b86ff];
+    @apply bg-brand-blue text-white shadow-[0_8px_24px_-8px_rgb(57_120_255/0.7)] hover:-translate-y-0.5 hover:bg-blue-700;
   }
   .btn-brand-outline {
     @apply border border-white/20 bg-white/5 text-white hover:border-white/40 hover:bg-white/10;

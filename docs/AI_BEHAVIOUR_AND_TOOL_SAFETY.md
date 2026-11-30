@@ -15,7 +15,12 @@ Intents: the quality gate's names map to the code's as `GENERAL_QUESTION` = `GEN
 
 ## The only actions that exist
 
-`OPEN_TOPIC`, `NAVIGATE_TO_WAYPOINT`, `TOUR_CONTROL`, `SPEECH_CONTROL`, `SET_LANGUAGE`, `CONTROL_EXPERIMENT`, `SHOW_HINT`, `EXPLAIN_FOCUS`, `SUBMIT_MISSION_ANSWER`.
+`OPEN_TOPIC`, `NAVIGATE_TO_WAYPOINT`, `TOUR_CONTROL`, `SPEECH_CONTROL`, `SET_LANGUAGE`, `CONTROL_EXPERIMENT`, `SHOW_HINT`, `EXPLAIN_FOCUS`, `SUBMIT_MISSION_ANSWER`, `START_QUIZ`, `QUIZ_ANSWER`, `QUIZ_CONTROL`, `CLOSE_PANEL`. Controls: [`VOICE_ACTION_CATALOG.md`](VOICE_ACTION_CATALOG.md).
+
+- Negated requests, questions and explanations never act, in all six languages.
+- A request with a missing argument waits and is asked about; it is never completed by a guess. "Yes" does not complete it.
+- Act at 0.82 or above, ask from 0.55, otherwise ask again.
+- An action made in one world is refused in another.
 
 - The model is never given tools. It returns JSON that matches a strict schema: an answer, fact ids, perhaps a topic id.
 - Topic, waypoint and control ids are checked against `catalog.py`. A waypoint must belong to the current world, and a control must be registered by it. Values must be in the control's list.

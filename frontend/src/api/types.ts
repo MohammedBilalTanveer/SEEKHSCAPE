@@ -145,9 +145,9 @@ export interface Lesson {
 }
 
 // ------------------------------------------------------------------ conversation (/api/conversation/message)
-export type ReplyLanguage = "en" | "hi" | "kn";
+export type ReplyLanguage = "en" | "hi" | "hinglish" | "kn" | "ta" | "te";
 export interface ConversationAction {
-  type: "OPEN_TOPIC" | "NAVIGATE_TO_WAYPOINT" | "TOUR_CONTROL" | "SPEECH_CONTROL" | "SET_LANGUAGE" | "CONTROL_EXPERIMENT" | "SHOW_HINT" | "EXPLAIN_FOCUS" | "SUBMIT_MISSION_ANSWER";
+  type: "OPEN_TOPIC" | "NAVIGATE_TO_WAYPOINT" | "TOUR_CONTROL" | "SPEECH_CONTROL" | "SET_LANGUAGE" | "CONTROL_EXPERIMENT" | "SHOW_HINT" | "EXPLAIN_FOCUS" | "SUBMIT_MISSION_ANSWER" | "START_QUIZ" | "QUIZ_ANSWER" | "QUIZ_CONTROL" | "CLOSE_PANEL";
   topic_id?: string | null;
   route?: string | null;
   world_id?: string | null;
@@ -158,7 +158,19 @@ export interface ConversationAction {
   control?: string | null;
   control_id?: string | null;
   value?: string | null;
+  /** Named arguments of a control, e.g. { from: "battery.pos", to: "switch.a" }. */
+  params?: Record<string, string>;
+  /** The argument Chirag has just asked for: the action is incomplete and must not run. */
+  missing?: string | null;
   language?: ReplyLanguage | null;
+}
+/** The quiz question on screen (no answer key: the browser never has it). */
+export interface QuizContext {
+  topic_id: string;
+  question_id: string;
+  question: string;
+  options: { id: string; text: string }[];
+  answered: boolean;
 }
 export interface ConversationRequest {
   session_id: string;
@@ -174,6 +186,12 @@ export interface ConversationRequest {
   available_waypoints?: string[] | null;
   available_controls?: string[] | null;
   tour_active: boolean;
+  /** One id per turn: duplicates and stale answers are dropped. */
+  utterance_id?: string | null;
+  confidence?: number | null;
+  /** Short text values describing the open experiment. */
+  experiment?: Record<string, string>;
+  quiz?: QuizContext | null;
   pending_action?: ConversationAction | null;
   history: { role: "student" | "chirag"; text: string }[];
 }
@@ -192,4 +210,6 @@ export interface ConversationResponse {
   sources: { id: string; title: string; publisher: string; url: string }[];
   grounded: boolean;
   note: string | null;
+  utterance_id?: string | null;
+  clarification?: string | null;
 }

@@ -1,4 +1,6 @@
-import { useSearchParams } from "react-router-dom";
+import { useLocation, useSearchParams } from "react-router-dom";
+import { flushSync } from "react-dom";
+import { useStore } from "zustand";
 import { Eye, Footprints, Layers, ScanEye } from "lucide-react";
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ExplorationCanvas } from "../components/exploration/ExplorationCanvas";
@@ -14,6 +16,9 @@ import { EGYPT_TIMELINE, type GizaView } from "../features/history/egypt/giza";
 import { ROOMS, SEGMENTS, STATIONS, PYRAMID } from "../features/history/egypt/pyramidData";
 import { chiragSays } from "../features/voice/voiceSession";
 import { useWorldActions } from "../features/conversation/worldActions";
+import { closeTopPanel, explainInspected } from "../features/worldActions/common";
+import { describeEgypt, egyptControls, type EgyptPort } from "../features/worldActions/historyActions";
+import { createEgyptStore } from "../features/worldActions/stores";
 import { GIZA_SPOTS, gizaPlaced, GizaWalkScene, PYRAMID_SPOTS, PYRAMID_WORLD, PyramidWalkScene, useGizaTerrain } from "../worlds/EgyptWorlds";
 import type { Season } from "../components/history/EgyptScenes";
 
@@ -146,10 +151,9 @@ const VIEW_NOTE: Record<GizaView, string> = {
 
 // ------------------------------------------------------------------------------- page
 export default function AncientEgyptPage() {
-  const [view, setView] = useState<"walk" | "model">("walk");
-  const [gizaView, setGizaView] = useState<GizaView>("today");
-  const [showVoids, setShowVoids] = useState(false);
-  const [season, setSeason] = useState<Season>("akhet");
+  const [store] = useState(createEgyptStore);
+  const { view, gizaView, showVoids, season } = useStore(store);
+  const setView = useCallback((v: "walk" | "model") => store.setState({ view: v }), [store]);
   const [answers, setAnswers] = useState<Record<string, number>>({});
   const [sort, setSort] = useState<Record<string, string>>({});
   const [sortChecked, setSortChecked] = useState(false);
@@ -165,18 +169,23 @@ export default function AncientEgyptPage() {
   const observed = useMemo(() => ({ view: gizaView, season }), [gizaView, season]);
   // Deep link from the conversation: ?place=interior | nile | evidence (giza by default).
   const [params] = useSearchParams();
+  const { key } = useLocation();
+  const firstKey = useRef(key);
   const placeParam = params.get("place");
   const m = useExplorerMission({ lessonId: "history-ancient-egypt", subjectId: "history", topicId: "ancient-egypt", worldId: "egypt", label, observed, initialMission: PLACE_MISSION[placeParam ?? ""] });
   useEffect(() => {
-    if (placeParam && PLACE_MISSION[placeParam]) m.setMission(PLACE_MISSION[placeParam]);
+    // Opened without a place: the saved mission stays on first load; a later request for this address means Giza.
+    const target = PLACE_MISSION[placeParam ?? (key !== firstKey.current ? "giza" : "")];
+    if (target) m.setMission(target);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [placeParam]);
-  useWorldActions({ explainFocus: m.explainFocus, showHint: m.showHint });
+  }, [placeParam, key]);
   const place = placeOf(m.lm?.id);
+  const placeNow = useRef(place);
+  placeNow.current = place;
   useEffect(() => {
     setView("walk");
     useExploration.getState().inspect(null);
-  }, [place]);
+  }, [place, setView]);
 
   const interactables = useMemo<WorldInteractable[]>(() => {
     const spots = place === "giza" ? gizaSpots : place === "interior" ? PYRAMID_SPOTS : [];
@@ -198,21 +207,42 @@ export default function AncientEgyptPage() {
   }, [place, gizaSpots, m.inspect, m.setMission]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const spots = place === "interior" ? PYRAMID_SPOTS : gizaSpots;
+  const port: EgyptPort = {
+    store,
+    spots,
+    lesson: m.lesson,
+    visit: m.visit,
+    walking: () => webgl && store.getState().view === "walk",
+    place: () => placeNow.current,
+    // rendered at once, so the handler can check where the learner really is
+    go: (to) => flushSync(() => m.setMission(PLACE_MISSION[to])),
+    viewNote: VIEW_NOTE,
+    seasons: SEASONS,
+  };
+  useWorldActions({
+    // The Nile valley and the evidence room have no walkable scene that would name their world.
+    conversationWorld: place === "nile" ? "egypt-nile" : place === "evidence" ? "egypt-evidence" : webgl ? null : place === "interior" ? "pyramid-interior" : "giza",
+    controls: egyptControls(port),
+    describe: () => describeEgypt(port, m.missing[0] ? label(m.missing[0]) : null),
+    closePanel: closeTopPanel,
+    explainFocus: () => explainInspected(port, chiragSays, m.explainFocus),
+    showHint: m.showHint,
+  });
   const target = spots.find((s) => s.id === m.missing[0]);
   const objective = target && (place === "giza" || place === "interior") ? { pos: target.pos, label: target.title } : null;
 
   const chooseView = (v: GizaView) => {
-    setGizaView(v);
+    store.setState({ gizaView: v });
     m.visit(`view:${v}`);
     chiragSays(VIEW_NOTE[v]);
   };
   const chooseSeason = (s: Season) => {
-    setSeason(s);
+    store.setState({ season: s });
     m.visit(s);
     chiragSays(SEASONS.find((x) => x.id === s)!.text);
   };
   const toggleVoids = () => {
-    setShowVoids(!showVoids);
+    store.setState({ showVoids: !showVoids });
     if (!showVoids) m.visit("overlay:voids");
   };
   const goStation = (id: string) => {

@@ -39,7 +39,6 @@ test("2 electricity: wire a working circuit, explain it, finish the mission", as
 
 test("3 a typed question is answered from lesson facts", async ({ page }) => {
   await page.goto("/");
-  await page.getByRole("button", { name: /Talk to Chirag/ }).last().click();
   await say(page, "What is photosynthesis?");
   await expect(dock(page)).toContainText(/chloroplast/i);
   await expect(page).toHaveURL(/\/$/); // a question never forces navigation
@@ -47,10 +46,8 @@ test("3 a typed question is answered from lesson facts", async ({ page }) => {
 
 test("4 Mohenjo-daro: ask to go there, the tour starts, inspect a labelled feature", async ({ page }) => {
   await page.goto("/");
-  await page.getByRole("button", { name: /Talk to Chirag/ }).last().click();
   await say(page, "I want to learn about Mohenjo-daro");
   await expect(page).toHaveURL(/site=mohenjo-daro/);
-  await page.getByRole("button", { name: "Explore without capturing the mouse" }).click();
   await expect(page.getByRole("region", { name: "Guided tour controls" })).toBeVisible();
   const menu = await openPlaces(page);
   await menu.getByRole("button", { name: /drain covers/ }).click();
@@ -81,7 +78,6 @@ test("7 no speech recognition: typing still works and the dock says so", async (
     Object.defineProperty(window, "webkitSpeechRecognition", { value: undefined });
   });
   await page.goto("/");
-  await page.getByRole("button", { name: /Talk to Chirag/ }).last().click();
   await page.getByRole("button", { name: "Show conversation and voice options" }).click();
   await expect(dock(page)).toContainText("no speech recognition");
   await say(page, "What is a closed circuit?");
@@ -108,8 +104,7 @@ for (const action of [
   test(`9 an unexpected action is refused in the browser too: ${action.type} ${action.topic_id ?? ""}`, async ({ page }) => {
     await conversationApi(page, { message: "", actions: [action] });
     await page.goto("/");
-    await page.getByRole("button", { name: /Talk to Chirag/ }).last().click();
-    await say(page, "hello");
+      await say(page, "hello");
     await page.waitForTimeout(500);
     expect(new URL(page.url()).pathname).toBe("/");
   });
