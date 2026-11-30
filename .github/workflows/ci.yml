@@ -76,7 +76,7 @@ jobs:
         working-directory: frontend
       - run: npx playwright install --with-deps chromium
         working-directory: frontend
-      - run: npm run e2e -- e2e/journeys.spec.ts e2e/accessibility.spec.ts
+      - run: npm run e2e -- e2e/journeys.spec.ts e2e/accessibility.spec.ts e2e/voice.spec.ts
         working-directory: frontend
       - if: failure()
         run: docker compose logs --tail 100

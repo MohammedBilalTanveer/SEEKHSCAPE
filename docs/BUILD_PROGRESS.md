@@ -443,6 +443,6 @@ Specification: the owner's final master improvement specification. Audit: [`IMPL
 | Home | Greeting panel, proposition, six-language table | Smaller phone video |
 | QA | 25 defects reported; the serious ones fixed with tests | Screen reader |
 | Integration | Found and fixed in the browser: captions hid results when muted, Auto language broke quizzes, Back during loading left a tour waiting, briefings talked over answers | |
-| Tests | 1,420 backend, 416 frontend, 55 browser, all passing on a clean clone without keys | GitHub run |
+| Tests | 1,420 backend, 416 frontend, 55 browser, all passing on a clean clone without keys; all GitHub jobs passed and 12 voice tests passed on the live site for `c4c9f09` | |
 
 Not built: auto-read ammeter, TOPIC_QUIZ, VOICE_CHALLENGE, offline understanding in Hindi script, Kannada, Tamil and Telugu. Per-question difficulty and misconception links.

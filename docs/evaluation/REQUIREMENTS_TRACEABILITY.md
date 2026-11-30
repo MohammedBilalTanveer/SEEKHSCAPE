@@ -21,7 +21,7 @@ The quality gate's acceptance checklists. Security (SEC), accessibility (A11Y) a
 | T-006 | Mock and real separated | [`FINAL_TEST_EVIDENCE.md`](FINAL_TEST_EVIDENCE.md) | | PASS |
 | T-007 | Manual device checklist | `TESTING_STRATEGY.md` | | Exists, NOT DONE |
 | T-008 | Regression tests for fixed bugs | security, conversation and accessibility tests | | PASS |
-| T-009 | CI without paid credentials | `.github/workflows/ci.yml` | runs on GitHub: backend, frontend and secrets pass; the browser job FAILED for `d70e834` | Fix applied, NOT VERIFIED on GitHub |
+| T-009 | CI without paid credentials | `.github/workflows/ci.yml` | runs on GitHub: backend, frontend and secrets pass; the browser job failed for `d70e834` | PASS: all four jobs passed for `c4c9f09` |
 | T-010 | Clean no-key Docker | | [`FINAL_TEST_EVIDENCE.md`](FINAL_TEST_EVIDENCE.md) | PASS |
 | PA-001 | Organiser statement recorded | [`PROBLEM_ALIGNMENT_EVIDENCE.md`](PROBLEM_ALIGNMENT_EVIDENCE.md) | owner's master specification, section 22 | PASS: no common statement; theme Education |
 | PA-002 | Voice is the main journey | Talk to Chirag first on every page | voice.spec.ts, fake recogniser | PARTIAL until a real microphone is used |

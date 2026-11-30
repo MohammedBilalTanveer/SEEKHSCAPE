@@ -22,7 +22,7 @@ Before: `d70e834`. Status words are those of the master specification. "Before" 
 | Lesson facts in other languages | MISSING | MISSING, and said so | |
 | Multiple-choice questions | MISSING | AUTOMATED_TESTED | V7, `test_quiz.py` |
 | Compact dock, one large panel at a time | PARTIAL | AUTOMATED_TESTED | V11 |
-| Browser tests on GitHub | BROKEN | fix applied, UNVERIFIED until a run on GitHub | `ci.yml` |
+| Browser tests on GitHub | BROKEN | AUTOMATED_TESTED: 32 passed on GitHub for `c4c9f09` | `ci.yml` |
 | No-key start | EXISTS | AUTOMATED_TESTED | `evaluation/FINAL_TEST_EVIDENCE.md` |
 
 The read-only QA agent reported 25 defects and a map of the 30 journeys; the serious ones are the BROKEN rows above.

@@ -13,6 +13,8 @@ Clean `git clone`, no `.env`, Docker Compose on port 3200, installed Chrome with
 | `npx playwright test` | 55 passed, 6.5 min (12 journeys in 16 tests, 16 accessibility, 8 performance, 11 voice journeys in 15 tests) |
 | ESLint, TypeScript, Ruff, build, secret scan | clean |
 | Calls to OpenAI or Google in the API log | 0 |
+| GitHub Actions, `c4c9f09` | backend, frontend, secrets and browser jobs passed (32 browser tests; the voice journeys joined the job afterwards) |
+| Live site (Vercel and Render), `c4c9f09` | 12 of the 15 voice tests run, 12 passed: V1, V2, V3 in five languages, V5 to V9 |
 | An earlier full run | 53 of 55. The two failures were a briefing that talked over an answer and a label mismatch; both fixed. A later partial run had one time-out of an axe scan, whose limit was raised |
 
 The recogniser is faked in voice journeys: everything after recognition is proved, recognition is not. The 1,420 tests include 388 quiz tests, mostly one per question and rule, and 814 language tests, mostly one per sentence.
