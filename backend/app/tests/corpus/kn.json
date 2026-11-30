@@ -1,0 +1,43 @@
+{
+  "language": "kn",
+  "discovery": [
+    ["ನನಗೆ ಮೊಹೆಂಜೊದಾರೊ ಬಗ್ಗೆ ಕಲಿಯಬೇಕು.", "history.india.mohenjo_daro"],
+    ["ನನಗೆ ವಿದ್ಯುತ್ ಸರ್ಕ್ಯೂಟ್ ಕಲಿಯಬೇಕು.", "science.electricity"],
+    ["ನನ್ನನ್ನು ಪಿರಮಿಡ್ ಒಳಗೆ ಕರೆದುಕೊಂಡು ಹೋಗಿ", "history.egypt.great_pyramid"],
+    ["ಗಂಗಾ ನದಿಯನ್ನು ತೋರಿಸಿ", "geography.ganga"],
+    ["ಸಾಂಚಿ ಸ್ತೂಪ ನೋಡಬೇಕು", "history.india.sanchi"],
+    ["ಧೋಲಾವೀರಕ್ಕೆ ಹೋಗೋಣ", "history.india.dholavira"],
+    ["ಸಸ್ಯ ಕೋಶದ ಬಗ್ಗೆ ಕಲಿಸಿ", "science.plant_cell"],
+    ["ಹಿಮಾಲಯವನ್ನು ತೋರಿಸು", "geography.landforms"],
+    ["ಲೋಲಕದ ಬಗ್ಗೆ ತಿಳಿದುಕೊಳ್ಳಬೇಕು", "science.pendulum"],
+    ["ನೈಲ್ ನದಿಯ ಬಗ್ಗೆ ಕಲಿಯಲು ಬಯಸುತ್ತೇನೆ", "history.egypt.nile"]
+  ],
+  "questions": [
+    ["ಮೊಹೆಂಜೊದಾರೊ ಎಂದರೇನು?", "history.india.mohenjo_daro"],
+    ["ಗಂಗಾ ನದಿ ಎಲ್ಲಿ ಹುಟ್ಟುತ್ತದೆ?", "geography.ganga"],
+    ["ಪಿರಮಿಡ್‌ಗಳನ್ನು ಯಾರು ಕಟ್ಟಿದರು?", "history.egypt.giza"],
+    ["ದ್ಯುತಿಸಂಶ್ಲೇಷಣೆ ಎಂದರೆ ಏನು", "science.plant_cell"],
+    ["ಸ್ವಿಚ್ ಮುಚ್ಚಿದರೆ ಏನಾಗುತ್ತದೆ?", null],
+    ["ಸಾಂಚಿ ಸ್ತೂಪವನ್ನು ಯಾರು ನಿರ್ಮಿಸಿದರು", "history.india.sanchi"],
+    ["ಮುಂಗಾರು ಯಾಕೆ ಬರುತ್ತದೆ?", "geography.monsoon"],
+    ["ಲೋಲಕ ಹೇಗೆ ಕೆಲಸ ಮಾಡುತ್ತದೆ?", "science.pendulum"],
+    ["ನೈಲ್ ನದಿಯ ಬಗ್ಗೆ ಹೇಳಿ", "history.egypt.nile"],
+    ["ಹಿಮಾಲಯ ಎಷ್ಟು ಎತ್ತರ ಇದೆ?", "geography.landforms"]
+  ],
+  "actions": [
+    ["ಬ್ಯಾಟರಿಯ ಪ್ಲಸ್ ಅನ್ನು ಸ್ವಿಚ್‌ನ ಎಡ ತುದಿಗೆ ಜೋಡಿಸಿ", "science-lab", {"control_id": "lab.connect", "params": {"from": "battery.pos", "to": "switch.a"}}],
+    ["ಸ್ವಿಚ್ ಆನ್ ಮಾಡಿ", "science-lab", {"control_id": "lab.switch", "value": "close"}],
+    ["ಸ್ವಿಚ್ ತೆರೆಯಿರಿ", "science-lab", {"control_id": "lab.switch", "value": "open"}],
+    ["ಕಣಗಳನ್ನು ಅನಿಲ ಸ್ಥಿತಿಗೆ ಬದಲಾಯಿಸಿ", "science-lab", {"control_id": "chemistry.state", "value": "gas"}],
+    ["ನೀರನ್ನು ಕುದಿಸಿ", "science-lab", {"control_id": "chemistry.state", "value": "gas"}],
+    ["ಚರಂಡಿಯ ಮುಚ್ಚಳ ಎತ್ತಿ", "mohenjo-daro", {"control_id": "mohenjo.drain_covers", "value": "lift"}],
+    ["ಮಳೆಗಾಲ ತೋರಿಸಿ", "dholavira", {"control_id": "dholavira.season", "value": "monsoon"}],
+    ["ಸ್ಫಿಂಕ್ಸ್ ಅನ್ನು ಪರೀಕ್ಷಿಸಿ", "giza", {"control_id": "giza.inspect", "value": "sphinx"}],
+    ["ಪಿರಮಿಡ್ ಒಳಗೆ ಹೋಗೋಣ", "giza", {"control_id": "giza.enter"}],
+    ["ಮಳೆ ಶುರು ಮಾಡಿ", "field-monsoon", {"control_id": "geo.monsoon", "value": "start"}]
+  ],
+  "confirm": [["ಹೌದು", "yes"], ["ಸರಿ", "yes"], ["ಬೇಡ", "no"], ["ರದ್ದು ಮಾಡಿ", "no"], ["ಹೌದು, ಮಾಡಿ", "yes"]],
+  "tour": [["ಪ್ರವಾಸ ನಿಲ್ಲಿಸಿ", "pause"], ["ಮುಂದುವರಿಸಿ", "next"], ["ಹಿಂದಿನ ಸ್ಥಳಕ್ಕೆ ಹೋಗಿ", "previous"], ["ಟೂರ್ ಮತ್ತೆ ಶುರು ಮಾಡಿ", "resume"], ["ನಾನೇ ಸುತ್ತಾಡಿ ನೋಡುತ್ತೇನೆ", "free_explore"]],
+  "quiz_options": ["ಮುಚ್ಚಿದ ಚರಂಡಿಗಳು", "ದೊಡ್ಡ ಕಲ್ಲಿನ ಕಾಲುವೆಗಳು", "ನೆಲದಡಿಯ ರೈಲು", "ಗಾಳಿಯಂತ್ರಗಳು"],
+  "quiz": [["ಎ", 0], ["ಆಯ್ಕೆ ಬಿ", 1], ["ಎರಡನೆಯದು", 1], ["ಗಾಳಿಯಂತ್ರಗಳು", 3], ["ನನ್ನ ಉತ್ತರ ನೆಲದಡಿಯ ರೈಲು", 2]]
+}

@@ -1,0 +1,43 @@
+{
+  "language": "en",
+  "discovery": [
+    ["I want to learn about Mohenjo-daro.", "history.india.mohenjo_daro"],
+    ["Take me inside the Great Pyramid.", "history.egypt.great_pyramid"],
+    ["I want to understand the Ganga river.", "geography.ganga"],
+    ["Teach me about electricity.", "science.electricity"],
+    ["Let's go and see the stupa at Sanchi", "history.india.sanchi"],
+    ["Could you show me Dholavira please?", "history.india.dholavira"],
+    ["I'd like to study the plant cell", "science.plant_cell"],
+    ["Open the circuit workshop", "science.circuit_workshop"],
+    ["Show the Ganga", "geography.ganga"],
+    ["I need to learn about the Himalayas and the Deccan", "geography.landforms"]
+  ],
+  "questions": [
+    ["What was Mohenjo-daro?", "history.india.mohenjo_daro"],
+    ["Why did people build covered drains?", null],
+    ["How does a pendulum work?", "science.pendulum"],
+    ["Who built the Great Pyramid?", "history.egypt.great_pyramid"],
+    ["Where does the Ganga begin?", "geography.ganga"],
+    ["What happens if I close the switch?", null],
+    ["Tell me about the Nile", "history.egypt.nile"],
+    ["Is the Thar desert older than the Himalayas?", "geography.landforms"],
+    ["Why does it rain so much on the Western Ghats?", "geography.monsoon"],
+    ["Explain photosynthesis", "science.plant_cell"]
+  ],
+  "actions": [
+    ["Connect the battery positive to the left side of the switch", "science-lab", {"control_id": "lab.connect", "params": {"from": "battery.pos", "to": "switch.a"}}],
+    ["Close the switch", "science-lab", {"control_id": "lab.switch", "value": "close"}],
+    ["Remove the last wire", "science-lab", {"control_id": "lab.disconnect", "value": "last"}],
+    ["Please set the particles to gas", "science-lab", {"control_id": "chemistry.state", "value": "gas"}],
+    ["Change the pendulum length to 50 cm", "science-lab", {"control_id": "physics.length", "value": "50"}],
+    ["Lift the drain cover", "mohenjo-daro", {"control_id": "mohenjo.drain_covers", "value": "lift"}],
+    ["Switch to the monsoon season", "dholavira", {"control_id": "dholavira.season", "value": "monsoon"}],
+    ["Inspect the sphinx", "giza", {"control_id": "giza.inspect", "value": "sphinx"}],
+    ["Enter the pyramid", "giza", {"control_id": "giza.enter"}],
+    ["Start the monsoon simulation", "field-monsoon", {"control_id": "geo.monsoon", "value": "start"}]
+  ],
+  "confirm": [["yes please", "yes"], ["go ahead", "yes"], ["no thanks", "no"], ["cancel that", "no"], ["sure", "yes"]],
+  "tour": [["Pause the tour", "pause"], ["next stop please", "next"], ["Go back to the previous stop", "previous"], ["resume the tour", "resume"], ["Let me explore on my own", "free_explore"]],
+  "quiz_options": ["Covered street drains", "Large stone aqueducts", "Underground railway", "Windmills"],
+  "quiz": [["A", 0], ["Option B", 1], ["the first one", 0], ["I think it's windmills", 3], ["underground railway", 2]]
+}

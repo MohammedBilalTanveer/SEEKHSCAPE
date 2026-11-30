@@ -1,0 +1,43 @@
+{
+  "language": "ta",
+  "discovery": [
+    ["மொஹெஞ்சோதாரோ பற்றி கற்றுக்கொள்ள விரும்புகிறேன்.", "history.india.mohenjo_daro"],
+    ["எனக்கு மின்சுற்று பற்றி கற்றுக்கொள்ள வேண்டும்.", "science.electricity"],
+    ["என்னை பிரமிடுக்குள் அழைத்துச் செல்லுங்கள்", "history.egypt.great_pyramid"],
+    ["கங்கை நதியைக் காட்டுங்கள்", "geography.ganga"],
+    ["சாஞ்சி ஸ்தூபியைப் பார்க்க வேண்டும்", "history.india.sanchi"],
+    ["தோலாவிராவுக்குப் போகலாம்", "history.india.dholavira"],
+    ["தாவர செல் பற்றி சொல்லிக்கொடுங்கள்", "science.plant_cell"],
+    ["இமயமலையைக் காட்டு", "geography.landforms"],
+    ["ஊசல் பற்றித் தெரிந்துகொள்ள வேண்டும்", "science.pendulum"],
+    ["நைல் நதியைப் பார்க்கலாமா", "history.egypt.nile"]
+  ],
+  "questions": [
+    ["மொஹெஞ்சோதாரோ என்றால் என்ன?", "history.india.mohenjo_daro"],
+    ["கங்கை எங்கே தொடங்குகிறது?", "geography.ganga"],
+    ["பிரமிடுகளை யார் கட்டினார்கள்?", "history.egypt.giza"],
+    ["ஒளிச்சேர்க்கை என்றால் என்ன", "science.plant_cell"],
+    ["சுவிட்சை மூடினால் என்ன ஆகும்?", null],
+    ["சாஞ்சி ஸ்தூபியை யார் கட்டினார்", "history.india.sanchi"],
+    ["பருவமழை ஏன் வருகிறது?", "geography.monsoon"],
+    ["ஊசல் எப்படி வேலை செய்கிறது?", "science.pendulum"],
+    ["நைல் நதியைப் பற்றிச் சொல்லுங்கள்", "history.egypt.nile"],
+    ["இமயமலை எவ்வளவு உயரம்?", "geography.landforms"]
+  ],
+  "actions": [
+    ["பேட்டரியின் பிளஸ் முனையை சுவிட்சின் இடது முனையுடன் இணைக்கவும்", "science-lab", {"control_id": "lab.connect", "params": {"from": "battery.pos", "to": "switch.a"}}],
+    ["சுவிட்சை ஆன் செய்", "science-lab", {"control_id": "lab.switch", "value": "close"}],
+    ["சுவிட்சைத் திறங்கள்", "science-lab", {"control_id": "lab.switch", "value": "open"}],
+    ["துகள்களை வாயுவாக மாற்று", "science-lab", {"control_id": "chemistry.state", "value": "gas"}],
+    ["தண்ணீரைக் கொதிக்க வை", "science-lab", {"control_id": "chemistry.state", "value": "gas"}],
+    ["வடிகால் மூடியைத் தூக்கு", "mohenjo-daro", {"control_id": "mohenjo.drain_covers", "value": "lift"}],
+    ["மழைக்காலத்தைக் காட்டு", "dholavira", {"control_id": "dholavira.season", "value": "monsoon"}],
+    ["ஸ்பிங்க்ஸை ஆராயுங்கள்", "giza", {"control_id": "giza.inspect", "value": "sphinx"}],
+    ["பிரமிடுக்கு உள்ளே போகலாம்", "giza", {"control_id": "giza.enter"}],
+    ["மழையைத் தொடங்கு", "field-monsoon", {"control_id": "geo.monsoon", "value": "start"}]
+  ],
+  "confirm": [["ஆமாம்", "yes"], ["சரி", "yes"], ["வேண்டாம்", "no"], ["ரத்து செய்", "no"], ["ஆம், செய்யுங்கள்", "yes"]],
+  "tour": [["பயணத்தை நிறுத்து", "pause"], ["அடுத்த இடத்துக்குப் போ", "next"], ["முந்தைய இடத்துக்குப் போ", "previous"], ["பயணத்தை மீண்டும் தொடங்கு", "resume"], ["நானே சுற்றிப் பார்க்கிறேன்", "free_explore"]],
+  "quiz_options": ["மூடிய வடிகால்கள்", "பெரிய கல் கால்வாய்கள்", "நிலத்தடி ரயில்", "காற்றாலைகள்"],
+  "quiz": [["ஏ", 0], ["விருப்பம் பி", 1], ["இரண்டாவது", 1], ["காற்றாலைகள்", 3], ["என் பதில் நிலத்தடி ரயில்", 2]]
+}

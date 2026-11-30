@@ -1,0 +1,43 @@
+{
+  "language": "hinglish",
+  "discovery": [
+    ["Mujhe Mohenjo-daro ke baare mein seekhna hai.", "history.india.mohenjo_daro"],
+    ["Mujhe pyramid ke andar le chalo", "history.egypt.great_pyramid"],
+    ["Ganga ke baare mein jaanna chahta hoon", "geography.ganga"],
+    ["Mujhe circuit samajhna hai", "science.electricity"],
+    ["Sanchi ka stupa dikhao", "history.india.sanchi"],
+    ["Chalo Dholavira chalte hain", "history.india.dholavira"],
+    ["Kya aap mujhe plant cell dikha sakte ho", "science.plant_cell"],
+    ["Himalaya dekhna hai mujhe", "geography.landforms"],
+    ["Electricity lab kholo", "science.electricity"],
+    ["Monsoon ke baare mein padhao", "geography.monsoon"]
+  ],
+  "questions": [
+    ["Mohenjo-daro kya tha?", "history.india.mohenjo_daro"],
+    ["Ganga nadi kahan se shuru hoti hai", "geography.ganga"],
+    ["Photosynthesis kya hota hai", "science.plant_cell"],
+    ["Pyramid kisne banaye the?", "history.egypt.giza"],
+    ["Agar switch band kar doon toh kya hoga", null],
+    ["Sanchi stupa kab bana tha", "history.india.sanchi"],
+    ["Baarish kyun hoti hai", "geography.monsoon"],
+    ["Pendulum kaise kaam karta hai", "science.pendulum"],
+    ["Mujhe Nile river ke baare mein batao", "history.egypt.nile"],
+    ["Himalaya kitna ooncha hai", "geography.landforms"]
+  ],
+  "actions": [
+    ["Battery ke plus ko switch ke left se jodo", "science-lab", {"control_id": "lab.connect", "params": {"from": "battery.pos", "to": "switch.a"}}],
+    ["Switch on kar do", "science-lab", {"control_id": "lab.switch", "value": "close"}],
+    ["Aakhri wire hata do", "science-lab", {"control_id": "lab.disconnect", "value": "last"}],
+    ["Particles ko gas bana do", "science-lab", {"control_id": "chemistry.state", "value": "gas"}],
+    ["Pendulum ki lambai 50 cm karo", "science-lab", {"control_id": "physics.length", "value": "50"}],
+    ["Naali ka dhakkan uthao", "mohenjo-daro", {"control_id": "mohenjo.drain_covers", "value": "lift"}],
+    ["Barish ka mausam dikhao", "dholavira", {"control_id": "dholavira.season", "value": "monsoon"}],
+    ["Sphinx ko dhyan se dekho", "giza", {"control_id": "giza.inspect", "value": "sphinx"}],
+    ["Pyramid ke andar jao", "giza", {"control_id": "giza.enter"}],
+    ["Monsoon shuru karo", "field-monsoon", {"control_id": "geo.monsoon", "value": "start"}]
+  ],
+  "confirm": [["haan", "yes"], ["theek hai", "yes"], ["nahi", "no"], ["rehne do", "no"], ["haan kar do", "yes"]],
+  "tour": [["tour roko", "pause"], ["aage chalo", "next"], ["pichhle stop par chalo", "previous"], ["tour phir se shuru karo", "resume"], ["main khud ghoomna chahta hoon", "free_explore"]],
+  "quiz_options": ["Covered street drains", "Large stone aqueducts", "Underground railway", "Windmills"],
+  "quiz": [["pehla", 0], ["option B", 1], ["teesra wala", 2], ["windmills hai", 3], ["mera jawab underground railway hai", 2]]
+}
