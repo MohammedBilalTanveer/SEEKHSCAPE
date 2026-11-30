@@ -2,6 +2,25 @@
 
 30 November 2026. Windows 11, Node 22.13, Python 3.12.5, Chrome with software rendering.
 
+## Voice-first stage, commit `06d96e3`
+
+Clean `git clone`, no `.env`, Docker Compose on port 3200, installed Chrome with software rendering.
+
+| Check | Result |
+|---|---|
+| `python -m pytest -q` | 1,420 passed |
+| `npx vitest run` | 416 passed |
+| `npx playwright test` | 55 passed, 6.5 min (12 journeys in 16 tests, 16 accessibility, 8 performance, 11 voice journeys in 15 tests) |
+| ESLint, TypeScript, Ruff, build, secret scan | clean |
+| Calls to OpenAI or Google in the API log | 0 |
+| An earlier full run | 53 of 55. The two failures were a briefing that talked over an answer and a label mismatch; both fixed. A later partial run had one time-out of an axe scan, whose limit was raised |
+
+The recogniser is faked in voice journeys: everything after recognition is proved, recognition is not. The 1,420 tests include 388 quiz tests, mostly one per question and rule, and 814 language tests, mostly one per sentence.
+
+Tests changed because the contract changed: a bare "continue" no longer starts a tour; "Kannada please" answers in Kannada; romanised Hindi is `hinglish`; journey 4 no longer presses Start; the microphone test no longer reviews before sending; the home heading.
+
+The rest of this page is the earlier quality pass (`d70e834`).
+
 ## Automated
 
 | Command | Exit | Baseline | Now |

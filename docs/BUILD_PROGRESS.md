@@ -427,3 +427,22 @@ Specification: `SEEKHSCAPE_AI_EVALUATION_QUALITY_GATE.md`. Audit: [`EXISTING_PRO
 | 8 | Documentation and clean Docker | README, 14 supporting documents, 9 evidence files; no-key clone passes | Clone from GitHub |
 
 Gemini on Render was checked first: after the owner corrected `GEMINI_MODEL`, real tutor replies came from Gemini with no fallback.
+
+## Stage 24: Voice-first journey (2026-11-30)
+
+Specification: the owner's final master improvement specification. Audit: [`IMPLEMENTATION_AUDIT.md`](IMPLEMENTATION_AUDIT.md). Decisions: [`IMPLEMENTATION_DECISIONS.md`](IMPLEMENTATION_DECISIONS.md). Branch `feature/voice-first`; contracts frozen first, then five builder agents in their own worktrees and one read-only QA agent.
+
+| Part | Result | Remaining |
+|---|---|---|
+| Baseline | 218 backend, 144 frontend tests; browser job failing on GitHub | |
+| Voice | One machine, one microphone, automatic send, hands-free opt-in | Real microphone and voices |
+| Languages | Six, typed rules: 270 of 270 corpus sentences after correction (261 at first), 36 of 48 unseen ones | Native review; lesson facts in English |
+| Actions | 40 controls, wiring with clarification, undo, confirmed reset | No ammeter in the walkable lab |
+| Tours | Start on request, survive a change of world, opt-in automatic tour | |
+| Quiz | 120 questions, server-side key, voice, touch, keyboard | Teacher review, translations, topic quiz, voice challenge |
+| Home | Greeting panel, proposition, six-language table | Smaller phone video |
+| QA | 25 defects reported; the serious ones fixed with tests | Screen reader |
+| Integration | Found and fixed in the browser: captions hid results when muted, Auto language broke quizzes, Back during loading left a tour waiting, briefings talked over answers | |
+| Tests | 1,420 backend, 416 frontend, 55 browser, all passing on a clean clone without keys | GitHub run |
+
+Not built: auto-read ammeter, TOPIC_QUIZ, VOICE_CHALLENGE, offline understanding in Hindi script, Kannada, Tamil and Telugu. Per-question difficulty and misconception links.
