@@ -1,0 +1,4 @@
+/* Keep a focused control or a linked heading clear of the phone's bottom sheet (WCAG 2.4.11). */
+@media (max-width: 1023px) {
+  html:has(.welcome-sheet) { scroll-padding-bottom: 17rem; }
+}

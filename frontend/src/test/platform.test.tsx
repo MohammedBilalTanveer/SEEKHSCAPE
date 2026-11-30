@@ -15,7 +15,7 @@ describe("subject platform", () => {
 
   it("home hero, CTAs and discovery links point at implemented experiences", () => {
     render(<MemoryRouter><PlatformHome /></MemoryRouter>);
-    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Don't just learn the world. Step inside it.");
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Tell Chirag what you want to learn. Step into the experience.");
     for (const a of screen.getAllByRole("link", { name: /Enter the (Science )?Lab/ })) expect(a).toHaveAttribute("href", "/science/electricity");
     const routes = ["/science/electricity", "/history/ancient-egypt", "/history/india?site=mohenjo-daro", "/geography/explorer?view=terrain"];
     for (const r of routes) expect(screen.getAllByRole("link").some((l) => l.getAttribute("href") === r)).toBe(true);
