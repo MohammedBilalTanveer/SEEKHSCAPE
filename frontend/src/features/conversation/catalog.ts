@@ -33,11 +33,32 @@ const norm = (s: string) =>
     .replace(/\s+/g, " ")
     .trim();
 
+/** "Do not ..." in the six languages. Read from the original words: norm() drops the vowel signs of Indian scripts. */
+const NEGATION = [
+  /(?<![\p{L}\p{M}])(don'?t|do not|never|not|no|nope|stop|cancel|without|instead of|mat|nahi|nahin|nahee|naa?)(?![\p{L}\p{M}])/iu,
+  /(?<![\p{L}\p{M}])(मत|नहीं|नही|नहिं|ना|न)(?![\p{L}\p{M}])/u,
+  /ಬೇಡ|ಇಲ್ಲ|ಅಲ್ಲ|ಬಾರದು/u, // Kannada, Tamil and Telugu join the negative to the verb
+  /வேண்டாம்|வேணாம்|இல்லை|கூடாது|அல்ல|மாட்டேன்/u,
+  /వద్దు|వొద్దు|కాదు|లేదు|కూడదు/u,
+];
+/** A question is answered, never treated as a request to go somewhere ("can you take me to ..." is a request). */
+const QUESTION = [
+  /^\s*(what|why|how|when|where|who|whose|which|is|are|was|were|do|does|did|should|has|have|if)(?![\p{L}\p{M}])/iu,
+  /(?<![\p{L}\p{M}])(kya|kyaa|kyu|kyun|kyon|kaise|kaisa|kab|kahan|kaun|kitna|kitne|क्या|क्यों|कैसे|कब|कहाँ|कहां|कौन|कितना|कितने)(?![\p{L}\p{M}])/iu,
+  /ಏನು|ಏಕೆ|ಯಾಕೆ|ಹೇಗೆ|ಯಾವಾಗ|ಎಲ್ಲಿ|ಯಾರು|என்ன|ஏன்|எப்படி|எப்போது|எங்கே|யார்|ఏమిటి|ఎందుకు|ఎలా|ఎప్పుడు|ఎక్కడ|ఎవరు/u,
+];
+const POLITE = /^\s*(please\s+)?(can|could|will|would)\s+(you|we|i)\b/i;
+const refusesOrAsks = (text: string) => {
+  const t = text.normalize("NFC").replace(/[’‘]/g, "'");
+  return NEGATION.some((r) => r.test(t)) || QUESTION.some((r) => r.test(t)) || (/[?？]\s*$/.test(t) && !POLITE.test(t));
+};
+
 /**
  * Offline-only discovery: exact alias match (longest first) for an explicit "take me / show me / I want to learn" request.
  * Deliberately narrow: anything else waits for the server or goes to the world's tutor.
  */
 export function offlineDiscover(text: string): CatalogTopic | null {
+  if (refusesOrAsks(text)) return null;
   const t = ` ${norm(text)} `;
   if (!/\b(take me|show me|i want to (learn|see|explore|go)|let'?s (learn|explore|go)|open|go to|le chalo|dikhao|ke baare mein)\b/.test(t)) return null;
   const pairs = CATALOG.topics.flatMap((tp) => [tp.title, ...tp.aliases].map((a) => [norm(a), tp] as const)).sort((a, b) => b[0].length - a[0].length);
