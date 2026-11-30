@@ -72,7 +72,16 @@ function Dock() {
   }, [s.focusToken]);
 
   const question = currentQuestion(s);
-  const caption = s.clarification ?? (speaking || !question ? (v.caption ?? question) : question);
+  // Whatever came last is shown: a new question, or Chirag's newest line. With the sound off the caption is the only place
+  // where the result of a command appears, so a standing question must not hide it.
+  const last = s.turns.filter((t) => t.who === "chirag").at(-1);
+  const lastId = last?.id ?? 0;
+  const [asked, setAsked] = useState({ question, after: lastId, seen: lastId, at: 0 });
+  // A line said just before the question changed (a panel closed by command) is the newer news of the two.
+  if (asked.question !== question) setAsked({ ...asked, question, after: question !== s.followUp && Date.now() - asked.at < 1500 ? asked.after : lastId, seen: lastId, at: 0 });
+  else if (asked.seen !== lastId) setAsked({ ...asked, seen: lastId, after: asked.seen, at: Date.now() });
+  const newest = lastId > asked.after ? last!.text : null;
+  const caption = s.clarification ?? (speaking ? (v.caption ?? question) : (newest ?? question ?? v.caption));
   // Read out by a screen reader only when Chirag's own voice will not read it.
   const unspoken = muted || missingVoice !== null || !ttsSupported();
   const live = (

@@ -2,6 +2,7 @@
  * The one running quiz. The server marks every answer: this store never knows which option is right before the reply.
  * Clicks, keys and voice all call the same functions. A reply that arrives after close() or a new start is ignored.
  */
+import { preferredFor } from "../voice/languages";
 import { create } from "zustand";
 import { ApiError } from "../../api/client";
 import { anonymousClientId } from "../../store/experimentStore";
@@ -121,7 +122,7 @@ export const useQuiz = create<QuizState>((set, get) => {
     start: (topicId, mode = "QUICK_CHECK", byHand = false) => {
       const mine = newRun();
       set({ ...FRESH, phase: "loading", topicId, mode, title: topicById(topicId)?.title ?? "", focusToken: get().focusToken + (byHand ? 1 : 0) });
-      quizApi.start({ anonymous_client_id: anonymousClientId(), topic_id: topicId, mode, language: useVoice.getState().language }, mine.signal).then(
+      quizApi.start({ anonymous_client_id: anonymousClientId(), topic_id: topicId, mode, language: preferredFor(useVoice.getState().language, "") }, mine.signal).then(
         (r) => {
           if (mine.signal.aborted) return;
           set({ quizId: r.quiz_id, title: r.title, mode: r.mode });

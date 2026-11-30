@@ -125,7 +125,7 @@ export function QuizPanel() {
         {s.phase === "finished" ? `Your score: ${s.score} of ${s.total}` : q ? q.text : s.phase === "failed" ? "The quiz could not start" : "Getting your quiz ready"}
       </h2>
 
-      {language !== "en" && (
+      {language !== "en" && language !== "auto" && (
         <p className="mt-1 text-xs text-amber-200">The questions are reviewed in English only. No checked translation exists yet, so they are shown and read in English.</p>
       )}
 

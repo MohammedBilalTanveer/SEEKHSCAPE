@@ -28,6 +28,10 @@ export async function enterWorld(page: Page, path: string) {
 export const answerBox = (page: Page) => page.getByLabel("Your answer to Chirag");
 
 export async function say(page: Page, text: string) {
+  // on the home page the box opens with "Type instead"
+  const type = page.getByRole("button", { name: "Type instead" });
+  await answerBox(page).or(type).first().waitFor();
+  if (!(await answerBox(page).isVisible())) await type.click();
   await answerBox(page).fill(text);
   await page.getByRole("button", { name: "Send to Chirag" }).click();
   await expect(answerBox(page)).toHaveValue("", { timeout: 30_000 });

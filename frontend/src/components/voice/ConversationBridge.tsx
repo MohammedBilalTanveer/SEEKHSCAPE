@@ -24,6 +24,13 @@ export function leadsTo(route: string | undefined, pathname: string, search: str
 }
 const DEFAULT_PLACE = ["giza", "plateau"];
 
+/** The tour of the place being opened stays; any other tour or waiting request ends, so it cannot start later unasked. */
+export function endForeignTour(pathname: string, search: string) {
+  const t = useTour.getState();
+  const tour = t.requested ? tourById(t.requested.tourId) : t.tour;
+  if (tour && !leadsTo(topicById(tour.topicId)?.route, pathname, search)) t.reset();
+}
+
 export function ConversationBridge() {
   const navigate = useNavigate();
   const location = useLocation();
@@ -42,10 +49,13 @@ export function ConversationBridge() {
   useEffect(() => {
     if (previous.current === where) return;
     previous.current = where;
-    const t = useTour.getState();
-    // The tour of the place being opened stays; any other tour or waiting request ends, so it cannot start later unasked.
-    const tour = t.requested ? tourById(t.requested.tourId) : t.tour;
-    if (tour && !leadsTo(topicById(tour.topicId)?.route, location.pathname, location.search)) t.reset();
+    endForeignTour(location.pathname, location.search);
   }, [where, location.pathname, location.search]);
+  // Going Back while the world is still downloading: the page never showed it, so there is no change of route to notice.
+  useEffect(() => {
+    const onPop = () => endForeignTour(window.location.pathname, window.location.search);
+    window.addEventListener("popstate", onPop);
+    return () => window.removeEventListener("popstate", onPop);
+  }, []);
   return null;
 }
