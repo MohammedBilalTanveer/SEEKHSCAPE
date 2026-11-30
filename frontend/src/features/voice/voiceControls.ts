@@ -2,7 +2,10 @@
  * FROZEN CONTRACT: the only interface other parts of the app (the home page's welcome panel, quizzes) use to reach
  * the voice system. There is one microphone, one conversation and one Chirag; this hook never creates another.
  */
-import { useVoice } from "./voiceSession";
+import { micSupported, setHandsFree, stopListening, talk } from "./recogniser";
+import { speechBusy, stopSpeaking } from "./speech";
+import { STATUS_TEXT } from "./voiceMachine";
+import { micHooks, useVoice } from "./voiceSession";
 
 /** Canonical lifecycle (master specification 6.9). */
 export type VoiceLifecycle =
@@ -25,22 +28,50 @@ export interface VoiceControls {
   /** What the recogniser has heard so far in this turn. */
   heard: string;
   error: string | null;
+  /** Words waiting for the learner's check because the recogniser was unsure: show them editable, then submitText. */
+  review?: string | null;
+  /** Throw the reviewed words away. */
+  discardReview?: () => void;
+  /** Chirag's latest line, for a caption. */
+  caption?: string | null;
+  /** The question Chirag needs answered before he can act. */
+  clarification?: string | null;
+  /** An action waits for an answer ("yes", a missing detail). */
+  pending?: boolean;
+  cancelPending?: () => void;
+  /** A neutral note, e.g. why hands-free stopped. */
+  notice?: string | null;
 }
 
-/** Placeholder until the voice workstream lands: typing works, the microphone is reported as unsupported. */
+export const cancelVoice = () => {
+  if (micHooks.active()) return micHooks.cancel();
+  if (speechBusy()) stopSpeaking();
+  useVoice.getState().cancel();
+};
+
 export function useVoiceControls(): VoiceControls {
   const s = useVoice();
+  const last = [...s.turns].reverse().find((t) => t.who === "chirag");
+  // The world's own tutor is a wait the state machine does not own: it only changes what a quiet moment is called.
+  const lifecycle: VoiceLifecycle = s.session?.busy && s.phase === "idle" ? "thinking" : s.phase;
   return {
-    lifecycle: s.phase === "thinking" ? "thinking" : s.phase,
-    status: "Ready",
-    micSupported: false,
-    handsFree: false,
-    talk: () => undefined,
-    stopListening: () => undefined,
-    setHandsFree: () => undefined,
-    submitText: (text) => s.submit(text),
-    cancel: s.cancel,
-    heard: s.text,
-    error: s.error,
+    lifecycle,
+    status: s.handsFree && lifecycle === "idle" ? "Hands-free is on" : STATUS_TEXT[lifecycle],
+    micSupported: micSupported(),
+    handsFree: s.handsFree,
+    talk,
+    stopListening,
+    setHandsFree,
+    submitText: (text) => s.submit(text, { method: s.review ? "browser_speech" : "typed" }),
+    cancel: cancelVoice,
+    heard: s.heard,
+    error: s.micError ?? s.error,
+    review: s.review ? s.text : null,
+    discardReview: s.discard,
+    caption: last?.text ?? null,
+    clarification: s.clarification,
+    pending: s.pendingAction !== null,
+    cancelPending: s.cancelPending,
+    notice: s.notice,
   };
 }
