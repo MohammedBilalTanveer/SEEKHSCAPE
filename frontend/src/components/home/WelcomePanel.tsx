@@ -210,6 +210,18 @@ export function WelcomePanel() {
             {c.status}
           </p>
         </div>
+        <button
+          type="button"
+          className={iconBtn}
+          aria-expanded={more}
+          aria-label={more ? "Hide conversation and voice options" : "Show conversation and voice options"}
+          onClick={() => {
+            openPanel();
+            setMore(!more);
+          }}
+        >
+          {more ? <ChevronDown size={18} aria-hidden /> : <ChevronUp size={18} aria-hidden />}
+        </button>
         <button type="button" className={iconBtn} onClick={collapse} aria-label={`Hide ${BRAND.companion}`}>
           <Minus size={18} aria-hidden />
         </button>
@@ -251,7 +263,7 @@ export function WelcomePanel() {
         </div>
       )}
 
-      <div className="mt-3 flex gap-2">
+      <div className="mt-2 flex gap-2 lg:mt-3">
         {busy || speaking ? (
           <button type="button" className={outlineBtn} onClick={c.cancel}>
             <Square size={16} aria-hidden /> Stop
@@ -359,7 +371,7 @@ export function WelcomePanel() {
             <li key={x.label}>
               <button
                 type="button"
-                className={chipOff}
+                className={`${chipOff} whitespace-nowrap`}
                 disabled={busy}
                 onClick={() => {
                   if (!x.prefix) return say("I want to learn about ancient Egypt");
@@ -423,21 +435,7 @@ export function WelcomePanel() {
           </p>
         </div>
       )}
-      <div className="mt-1 flex items-center justify-between gap-2">
-        <p className="text-xs text-white/75">The microphone starts only when you press Talk.</p>
-        <button
-          type="button"
-          className={iconBtn}
-          aria-expanded={more}
-          aria-label={more ? "Hide conversation and voice options" : "Show conversation and voice options"}
-          onClick={() => {
-            openPanel();
-            setMore(!more);
-          }}
-        >
-          {more ? <ChevronDown size={18} aria-hidden /> : <ChevronUp size={18} aria-hidden />}
-        </button>
-      </div>
+      <p className="mt-1.5 text-xs text-white/75">The microphone starts only when you press Talk.</p>
     </section>
   );
 }

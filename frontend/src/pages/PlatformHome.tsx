@@ -79,24 +79,24 @@ function SectionHeading({ eyebrow, title, intro, dark = false, id }: { eyebrow: 
 // ------------------------------------------------------------------ hero
 function Hero() {
   return (
-    <section className="relative isolate flex min-h-[640px] items-center overflow-hidden bg-brand-night pb-20 pt-28 sm:min-h-[min(100svh,860px)] sm:pt-32" aria-labelledby="hero-title" aria-describedby="hero-video-note">
+    <section className="relative isolate flex min-h-[640px] items-center overflow-hidden bg-brand-night pb-28 pt-20 sm:pb-20 sm:min-h-[min(100svh,860px)] sm:pt-32" aria-labelledby="hero-title" aria-describedby="hero-video-note">
       <HeroOverviewVideo />
       {/* contrast for the text: dark on the left and at the bottom, the footage stays visible on the right */}
       <div className="pointer-events-none absolute inset-0 -z-0 bg-gradient-to-r from-brand-night via-brand-night/80 to-brand-night/10" aria-hidden />
       <div className="pointer-events-none absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-brand-night to-transparent" aria-hidden />
 
       <div className="relative mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="max-w-xl">
+        <div className="flex max-w-xl flex-col sm:block">
           <p className="eyebrow flex items-center gap-2 text-brand-cyan">
             <span className="h-1.5 w-1.5 rounded-full bg-brand-cyan" aria-hidden /> Voice-first immersive learning
           </p>
-          <h1 id="hero-title" className="mt-5 text-[2.5rem] font-extrabold leading-[1.08] tracking-tight text-white sm:text-5xl xl:text-[3.6rem]">
+          <h1 id="hero-title" className="mt-3 text-[2rem] font-extrabold sm:mt-5 leading-[1.08] tracking-tight text-white sm:text-5xl xl:text-[3.6rem]">
             Tell {BRAND.companion} what you want to learn. <span className="block bg-gradient-to-r from-brand-amber to-[#ffdf9a] bg-clip-text text-transparent">Step into the experience.</span>
           </h1>
-          <p className="mt-6 text-lg leading-relaxed text-white/80">
+          <p className="order-1 mt-4 text-base leading-relaxed text-white/80 sm:mt-6 sm:text-lg">
             Say "take me inside the Great Pyramid", or type it. {BRAND.companion} opens the 3D place, shows you around, and asks you to explain what you find.
           </p>
-          <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+          <div className="mt-5 flex flex-col gap-3 sm:mt-8 sm:flex-row sm:flex-wrap">
             <button type="button" className="btn-brand px-6 text-base" onClick={(e) => welcome.startTalking(e.currentTarget)}>
               <Mic size={18} aria-hidden /> Start talking to {BRAND.companion}
             </button>
@@ -104,8 +104,8 @@ function Hero() {
               Start exploring <ArrowRight size={18} aria-hidden />
             </Link>
           </div>
-          <p className="mt-5 text-sm text-white/80">
-            No account and no download. The microphone is off until you press Talk.{" "}
+          <p className="order-2 mt-5 text-sm text-white/80">
+            No account, nothing to install. The microphone is off until you press Talk.{" "}
             <Link to={{ pathname: "/", hash: "how" }} className="inline-flex min-h-[44px] items-center font-semibold text-white underline underline-offset-4">
               See how it works
             </Link>
@@ -415,13 +415,13 @@ function Footer() {
           <ul className="mt-1 text-sm">
             {SUBJECTS.map((s) => (
               <li key={s.id}>
-                <Link to={s.route} className="inline-flex min-h-[44px] items-center hover:text-white">
+                <Link to={s.route} className="inline-flex min-h-[44px] min-w-[44px] items-center hover:text-white">
                   {s.title}
                 </Link>
               </li>
             ))}
             <li>
-              <Link to="/science/electricity" className="inline-flex min-h-[44px] items-center hover:text-white">
+              <Link to="/science/electricity" className="inline-flex min-h-[44px] min-w-[44px] items-center hover:text-white">
                 Electricity Lab
               </Link>
             </li>
@@ -432,7 +432,7 @@ function Footer() {
           <ul className="mt-1 text-sm">
             {ABOUT.map((a) => (
               <li key={a.hash}>
-                <Link to={{ pathname: "/", hash: a.hash }} className="inline-flex min-h-[44px] items-center hover:text-white">
+                <Link to={{ pathname: "/", hash: a.hash }} className="inline-flex min-h-[44px] min-w-[44px] items-center hover:text-white">
                   {a.label}
                 </Link>
               </li>
