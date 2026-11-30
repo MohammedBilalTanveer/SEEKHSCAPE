@@ -98,7 +98,7 @@ def test_guide_endpoint(client):
     ],
 )
 def test_hinglish_misconceptions(client, text, mis):
-    r = client.post("/api/tutor/feedback", json={"mission_id": "electricity_01", "experiment": ON, "student_text": text, "student_explanation": text})
+    r = client.post("/api/tutor/feedback", json={"mission_id": "electricity_01", "experiment": ON, "student_explanation": text})
     assert r.json()["misconception"] == mis
 
 

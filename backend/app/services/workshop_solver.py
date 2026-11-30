@@ -3,6 +3,7 @@
 Deterministic DC nodal analysis with the same simplified component models. Used to re-verify
 Circuit Workshop mission completion; the client's own success flag is never trusted.
 """
+import math
 from dataclasses import dataclass, field
 
 BATTERY_R, BULB_R, BULB_P_FULL = 0.5, 6.0, 6.0
@@ -252,8 +253,11 @@ def build_parts(mission_id: str, client_parts: list[dict]) -> list[Part] | None:
         c = by_id.get(b.id, {})
         part = Part(b.id, b.kind, b.value, b.closed, b.reversed, b.blown, b.rating)
         if c.get("value") is not None and (mission_id, b.id) in ADJUSTABLE:
-            val = float(c["value"])
-            if not ADJUSTABLE[(mission_id, b.id)](val):
+            try:
+                val = float(c["value"])
+            except (TypeError, ValueError):
+                return None
+            if not math.isfinite(val) or not ADJUSTABLE[(mission_id, b.id)](val):
                 return None
             part.value = val
         if b.kind == "switch" and c.get("closed") is not None:

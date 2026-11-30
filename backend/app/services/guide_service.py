@@ -5,20 +5,27 @@ the simulation/scene state supplied by the client, and cites the sources of the 
 """
 import re
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 from app.content.lessons import MISSION_INDEX
 from app.content.schema import GuideMission, Lesson
-from app.schemas.models import Understanding
+from app.schemas.models import RequestModel, Understanding
 
 
-class GuideRequest(BaseModel):
+class GuideRequest(RequestModel):
     mission_id: str = Field(max_length=64)
     student_text: str = Field(default="", max_length=2000)
     language: str = Field(default="en", max_length=8)
     #: the object being inspected: if the lesson has a question about it, that rubric is used
     object_id: str | None = Field(default=None, max_length=64)
     context: dict = Field(default_factory=dict)
+
+    @field_validator("context")
+    @classmethod
+    def _small(cls, v: dict) -> dict:
+        if len(str(v)) > 4000:
+            raise ValueError("context is too large")
+        return v
 
 
 class SourceRef(BaseModel):

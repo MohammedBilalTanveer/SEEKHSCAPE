@@ -1,7 +1,7 @@
 /** On-screen layer for every walkable world: entry card, reticle, prompt, compass, pause menu, inspection panel, touch. */
 import { Accessibility, DoorOpen, Footprints, Gauge, Hand, Keyboard, Mouse, Pause, Play, RotateCcw, X } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { isTouchDevice, lockControl, playerLive, QUALITY, touchInput, useExploration, type Quality } from "../../features/exploration/explorationStore";
+import { isTouchDevice, isTyping, lockControl, playerLive, QUALITY, touchInput, useExploration, type Quality } from "../../features/exploration/explorationStore";
 import { radToHeading, type WorldDef, type WorldInteractable } from "../../features/exploration/types";
 import { speak } from "../../features/voice/speech";
 
@@ -156,12 +156,39 @@ export function ExplorationHUD({ def, interactables, inspect, objective, visited
     }
   }, [s.inspectingId]);
 
+  // Closing a panel or the menu removes the focused button: give keyboard users a place to continue from.
+  const pauseRef = useRef<HTMLButtonElement>(null);
+  const overlayOpen = Boolean(s.inspectingId) || s.mode !== "explore";
+  const hadOverlay = useRef(overlayOpen);
+  useEffect(() => {
+    const closed = hadOverlay.current && !overlayOpen;
+    hadOverlay.current = overlayOpen;
+    if (!closed) return;
+    const restore = () => (document.activeElement === document.body || !document.activeElement) && pauseRef.current?.focus({ preventScroll: true });
+    restore();
+    const t = setTimeout(restore, 120); // a quick Escape can arrive before the panel has taken focus
+    return () => clearTimeout(t);
+  }, [overlayOpen]);
+
   const start = (mouseLock: boolean) => {
     s.setPref({ mouseLock });
     lockControl.request();
     s.setMode("explore");
     speak(def.intro);
   };
+  // Handled here as well as in the player controller, which does not exist until the 3D model has loaded.
+  const inspectingId = s.inspectingId;
+  useEffect(() => {
+    if (!inspectingId) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.code !== "Escape" || isTyping(e.target)) return;
+      e.stopImmediatePropagation();
+      useExploration.getState().inspect(null);
+    };
+    window.addEventListener("keydown", onKey, true);
+    return () => window.removeEventListener("keydown", onKey, true);
+  }, [inspectingId]);
+
   const finishTutorial = () => {
     setTutorial(false);
     try {
@@ -247,7 +274,7 @@ export function ExplorationHUD({ def, interactables, inspect, objective, visited
             )}
             {s.notice && <p className="rounded-xl bg-ink-950/85 px-3 py-2 text-sm">{s.notice}</p>}
           </div>
-          <button className="pointer-events-auto absolute right-3 top-14 z-20 grid h-9 w-9 place-items-center rounded-lg bg-ink-950/70 hover:bg-ink-950 lg:top-auto lg:bottom-28" onClick={() => (lockControl.release(), s.setMode("pause"))} aria-label="Pause: controls, places and settings">
+          <button ref={pauseRef} className="pointer-events-auto absolute right-3 top-14 z-20 grid h-9 w-9 place-items-center rounded-lg bg-ink-950/70 hover:bg-ink-950 lg:top-auto lg:bottom-28" onClick={() => (lockControl.release(), s.setMode("pause"))} aria-label="Pause: controls, places and settings">
             <Pause size={18} aria-hidden />
           </button>
           {s.closeUp && (

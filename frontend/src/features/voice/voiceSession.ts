@@ -115,10 +115,14 @@ interface VoiceSessionState {
   addTurn: (who: Turn["who"], text: string) => void;
   receive: (r: VoiceReply) => void;
   answerFollowUp: (q?: string) => void;
+  /** Stop waiting for Chirag: the words go back into the box. */
+  cancel: () => void;
   clearConversation: () => void;
 }
 
 let n = 0;
+/** The one request in flight: a newer message, a cancel or leaving the page makes its answer irrelevant. */
+let pending: AbortController | null = null;
 
 export const useVoice = create<VoiceSessionState>((set, get) => ({
   session: null,
@@ -173,7 +177,16 @@ export const useVoice = create<VoiceSessionState>((set, get) => ({
     speak(`${r.message} ${r.followUp ?? ""}`, { lang: replyLang() });
   },
   answerFollowUp: (q) => set({ followUp: q ?? get().followUp, text: "", focusToken: get().focusToken + 1 }),
-  clearConversation: () => set({ turns: [], pendingAction: null, options: [], followUp: null, answerInstead: null, text: "", phase: "idle", error: null }),
+  cancel: () => {
+    pending?.abort();
+    pending = null;
+    if (get().phase === "thinking") set({ phase: "reviewing", text: get().lastSent });
+  },
+  clearConversation: () => {
+    pending?.abort();
+    pending = null;
+    set({ turns: [], pendingAction: null, options: [], followUp: null, answerInstead: null, text: "", phase: "idle", error: null });
+  },
 }));
 
 const replyLang = (): string => (useVoice.getState().language === "hi" ? "hi" : "en");
@@ -209,6 +222,8 @@ function submitToWorld(text: string) {
 }
 
 async function converse(text: string) {
+  pending?.abort();
+  const mine = (pending = new AbortController());
   const s = useVoice.getState();
   const ex = useExploration.getState();
   const tour = useTour.getState();
@@ -229,9 +244,11 @@ async function converse(text: string) {
       tour_active: isTourActive(tour.status),
       pending_action: s.pendingAction,
       history: s.turns.slice(-8).map((t) => ({ role: t.who === "you" ? "student" : "chirag", text: t.text.slice(0, 500) })),
-    });
+    }, mine.signal);
+    if (mine.signal.aborted) return;
     handleResponse(r, text);
   } catch {
+    if (mine.signal.aborted) return;
     // The server is unreachable: keep the learner moving with what the browser knows.
     const topic = offlineDiscover(text);
     if (topic) {
@@ -269,8 +286,8 @@ export function execute(a: ConversationAction, text: string) {
   switch (a.type) {
     case "OPEN_TOPIC": {
       const topic = topicById(a.topic_id);
-      const route = topic?.route ?? a.route;
-      if (!route) return;
+      if (!topic) return; // only places this build knows; a route in the reply is never followed
+      const route = topic.route;
       if (a.start_tour && a.tour_id) tour.request(a.tour_id, a.waypoint_id);
       if (!sameRoute(route)) registry.navigate?.(route);
       return;
@@ -331,7 +348,10 @@ export function useVoiceSession(cfg: VoiceSessionConfig) {
   useEffect(() => {
     useVoice.setState({ session: cfg });
   });
-  useEffect(() => () => useVoice.setState({ session: null, followUp: null, text: "", pendingAction: null, options: [], answerInstead: null }), []);
+  useEffect(() => () => {
+    if (useVoice.getState().phase === "thinking") useVoice.getState().cancel(); // an answer about the old world must not arrive in the new one
+    useVoice.setState({ session: null, followUp: null, text: "", pendingAction: null, options: [], answerInstead: null });
+  }, []);
   const key = `${cfg.context.missionId}|${cfg.context.focusedObjectId ?? ""}`;
   useEffect(() => {
     useVoice.setState({ followUp: null });
@@ -339,7 +359,7 @@ export function useVoiceSession(cfg: VoiceSessionConfig) {
   useEffect(() => {
     if (cfg.reply) useVoice.getState().receive(cfg.reply);
     // a new reply object is a new answer
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+     
   }, [cfg.reply]);
   // The tutor could not answer: put the student's words back so nothing is lost.
   useEffect(() => {

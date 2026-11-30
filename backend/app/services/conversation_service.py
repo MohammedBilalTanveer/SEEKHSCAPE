@@ -7,43 +7,46 @@ validated, allow-listed actions + a short reply. Mission explanations are handed
 from __future__ import annotations
 
 import re
-import time
-from collections import defaultdict, deque
-from typing import Literal
+from collections import defaultdict
+from typing import Annotated, Literal
 
 from pydantic import BaseModel, Field
 
 from app.content.catalog import CONTROL_INDEX, TOPIC_INDEX, TOPICS, Topic, waypoints_of
 from app.content.lessons import LESSONS, MISSION_INDEX
+from app.core import limits
 from app.core.config import Settings
+from app.core.limits import RateLimiter
+from app.schemas.models import RequestModel
 from app.services import intent_service as I
 from app.services.providers.openai_provider import OpenAIError, OpenAIProvider
 
 Lang = Literal["en", "hi", "kn"]
+ShortId = Annotated[str, Field(max_length=64)]
 
 
-class Turn(BaseModel):
+class Turn(RequestModel):
     role: Literal["student", "chirag"]
     text: str = Field(max_length=600)
 
 
-class Action(BaseModel):
+class Action(RequestModel):
     type: Literal["OPEN_TOPIC", "NAVIGATE_TO_WAYPOINT", "TOUR_CONTROL", "SPEECH_CONTROL", "SET_LANGUAGE", "CONTROL_EXPERIMENT", "SHOW_HINT",
                   "EXPLAIN_FOCUS", "SUBMIT_MISSION_ANSWER"]
-    topic_id: str | None = None
-    route: str | None = None
-    world_id: str | None = None
-    tour_id: str | None = None
+    topic_id: ShortId | None = None
+    route: str | None = Field(default=None, max_length=200)
+    world_id: ShortId | None = None
+    tour_id: ShortId | None = None
     start_tour: bool = False
-    waypoint_id: str | None = None
+    waypoint_id: ShortId | None = None
     mode: Literal["guide", "teleport"] | None = None
-    control: str | None = None  # tour: next|previous|pause|resume|free_explore ; speech: stop|repeat|slower
-    control_id: str | None = None
-    value: str | None = None
+    control: ShortId | None = None  # tour: next|previous|pause|resume|free_explore ; speech: stop|repeat|slower
+    control_id: ShortId | None = None
+    value: ShortId | None = None
     language: Lang | None = None
 
 
-class ConversationRequest(BaseModel):
+class ConversationRequest(RequestModel):
     session_id: str = Field(default="anon", max_length=64, pattern=r"^[A-Za-z0-9_-]+$")
     text: str = Field(min_length=1, max_length=1000)
     input_method: Literal["typed", "wispr_desktop", "browser_speech", "wispr_api"] = "typed"
@@ -54,8 +57,8 @@ class ConversationRequest(BaseModel):
     mission_id: str | None = Field(default=None, max_length=64)
     objective: str | None = Field(default=None, max_length=400)
     inspected_object_id: str | None = Field(default=None, max_length=64)
-    available_waypoints: list[str] | None = Field(default=None, max_length=40)
-    available_controls: list[str] | None = Field(default=None, max_length=24)
+    available_waypoints: list[ShortId] | None = Field(default=None, max_length=40)
+    available_controls: list[ShortId] | None = Field(default=None, max_length=24)
     tour_active: bool = False
     pending_action: Action | None = None
     history: list[Turn] = Field(default_factory=list, max_length=12)
@@ -228,21 +231,6 @@ def topic_for_fact(lesson_id: str, fact_text: str, current_world: str | None) ->
 
 
 # ------------------------------------------------------------------------------------------- limits
-class RateLimiter:
-    def __init__(self) -> None:
-        self._hits: dict[str, deque] = defaultdict(deque)
-
-    def allow(self, key: str, per_minute: int) -> bool:
-        now = time.monotonic()
-        q = self._hits[key]
-        while q and now - q[0] > 60:
-            q.popleft()
-        if len(q) >= per_minute:
-            return False
-        q.append(now)
-        return True
-
-
 LIMITER = RateLimiter()
 
 
@@ -288,6 +276,7 @@ class ConversationService:
     def __init__(self, settings: Settings, provider: OpenAIProvider | None = None):
         self.s = settings
         self._provider = provider
+        self._address = "local"
 
     @property
     def openai(self) -> OpenAIProvider | None:
@@ -296,6 +285,10 @@ class ConversationService:
         if self._provider is None:
             self._provider = OpenAIProvider(self.s.openai_api_key, self.s.openai_model, self.s.openai_timeout_seconds, self.s.openai_max_output_tokens, self.s.openai_base_url)
         return self._provider
+
+    def _may_call_openai(self, client_key: str) -> bool:
+        """Per session, per address and in total. True reserves a call that must be released."""
+        return LIMITER.allow(f"openai:{client_key}", self.s.openai_max_requests_per_minute) and self.s.take_ai_call(self._address)
 
     def _resp(self, req: ConversationRequest, intent: str, message: str, *, lang: str, input_lang: str, confidence: float = 0.9,
               provider: str = "rules", status: str | None = None, **kw) -> ConversationResponse:
@@ -306,7 +299,8 @@ class ConversationService:
                                     provider=provider, provider_status=status or self.s.openai_status, actions=actions, pending_action=pending,
                                     requires_confirmation=pending is not None, **kw)
 
-    async def handle(self, req: ConversationRequest, client_key: str = "anon") -> ConversationResponse:
+    async def handle(self, req: ConversationRequest, client_key: str = "anon", address: str = "local") -> ConversationResponse:
+        self._address = address
         input_lang, _conf = I.detect_language(req.text)
         lang = reply_language(req.preferred_language)
         c = I.classify(req.text, world_id=req.world_id, mission_id=req.mission_id, available_waypoints=req.available_waypoints,
@@ -409,7 +403,7 @@ class ConversationService:
         status = self.s.openai_status
         provider = self.openai
         if provider is not None:
-            if not LIMITER.allow(f"openai:{client_key}", self.s.openai_max_requests_per_minute):
+            if not self._may_call_openai(client_key):
                 status = "rate_limited"
             else:
                 facts = [{"id": f.id, "text": f.text, "status": f.status} for _s, _l, _lesson, f in hits]
@@ -428,6 +422,8 @@ class ConversationService:
                              note="uncertain" if out["uncertain"] else None)
                 except OpenAIError as e:
                     status = f"fallback_{e.kind}"
+                finally:
+                    limits.AI_BUDGET.release()
         # Rules / lesson answer: curated summary or reviewed facts only.
         offer = self._offer(offer_topic, req)
         tail = f" {say('offer', lang, title=name_in(offer_topic, lang))}" if offer else ""
@@ -448,7 +444,7 @@ class ConversationService:
     async def _unclear(self, req: ConversationRequest, lang: str, input_lang: str, client_key: str) -> ConversationResponse:
         provider = self.openai
         status = self.s.openai_status
-        if provider is not None and LIMITER.allow(f"openai:{client_key}", self.s.openai_max_requests_per_minute):
+        if provider is not None and self._may_call_openai(client_key):
             try:
                 wps = [{"id": w.id, "label": w.label} for w in waypoints_of(req.world_id)]
                 out = await provider.classify(req.text, ["GENERAL_QA", "DISCOVER_TOPIC", "NAVIGATE_TO_WAYPOINT", "UNCLEAR"], _topics_for_model(), wps)
@@ -468,4 +464,6 @@ class ConversationService:
                 status = "used"
             except OpenAIError as e:
                 status = f"fallback_{e.kind}"
+            finally:
+                limits.AI_BUDGET.release()
         return self._resp(req, "UNCLEAR", say("unclear", lang), lang=lang, input_lang=input_lang, confidence=0.2, provider="rules", status=status)

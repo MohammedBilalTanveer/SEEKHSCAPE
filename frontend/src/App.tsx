@@ -69,7 +69,7 @@ function PendulumPanel({ visit }: { visit: (id: string) => void }) {
       <table className="text-left text-xs">
         <caption className="sr-only">Pendulum readings</caption>
         <thead>
-          <tr className="text-slate-500">
+          <tr className="text-slate-600">
             <th>Length</th>
             <th>Mass</th>
             <th>One swing</th>
@@ -78,7 +78,7 @@ function PendulumPanel({ visit }: { visit: (id: string) => void }) {
         <tbody>
           {s.readings.length === 0 && (
             <tr>
-              <td colSpan={3} className="text-slate-400">No readings yet. Change one thing at a time.</td>
+              <td colSpan={3} className="text-slate-600">No readings yet. Change one thing at a time.</td>
             </tr>
           )}
           {s.readings.map((r) => (
@@ -124,7 +124,7 @@ function CellPanel({ current, onPick, visited }: { current: string; onPick: (id:
           <strong>{part.label}:</strong> {part.job}.
         </p>
       )}
-      <p className="mt-1 text-xs text-slate-500">The part is lifted out of the model. Pick another:</p>
+      <p className="mt-1 text-xs text-slate-600">The part is lifted out of the model. Pick another:</p>
       <div className="mt-1 flex flex-wrap gap-1">
         {CELL_PARTS.map((p) => (
           <button key={p.id} className={p.id === current ? "btn-primary px-2 py-1 text-xs" : "btn-secondary px-2 py-1 text-xs"} onClick={() => onPick(p.id)}>

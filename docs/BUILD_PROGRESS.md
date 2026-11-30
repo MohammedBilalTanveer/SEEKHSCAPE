@@ -409,3 +409,21 @@ Each clip has fades of 0.45 s, is cropped to 1280×720, and is encoded with x264
 - Tests ignore `backend/.env` and the address in `frontend/.env`.
 - Conversation: a loose word match no longer makes the app offer a world when OpenAI suggested none. The OpenAI instructions no longer ask for an offer and forbid one at the same time.
 - Live checks with real keys: OpenAI `gpt-4.1-mini` in English and Hindi; Gemini called directly (3 of 3, invalid key rejected) and through the tutor, locally in Docker. Keys were found only in `backend/.env`: not in Git history, the built site or the live site's scripts.
+
+## Stage 23: Quality gate (2026-11-30)
+
+Specification: `SEEKHSCAPE_AI_EVALUATION_QUALITY_GATE.md`. Audit: [`EXISTING_PROJECT_AUDIT.md`](EXISTING_PROJECT_AUDIT.md). Evidence: [`evaluation/`](evaluation/EVALUATION_SCORECARD.md).
+
+| Phase | Objective | Result | Remaining |
+|---|---|---|---|
+| 0 | Baseline and audit before changes | 154 backend and 140 frontend tests, all green; 17 findings | Problem statement missing |
+| 1 | Reliable checks and contracts | ESLint and Ruff clean, strict request models, `npm run check` | No Python type checker |
+| 2 | Integrity, cost, input, headers, dependencies | 28 of 64 new tests failed first; all pass | One accepted advisory |
+| 3 | Voice and AI reliability | Cancel, no late replies, budgets, unexpected model output, Gemini named in the dock | Real microphone |
+| 4 | Efficiency | Home JavaScript 432 to 103 KB, materials released, inventory | Real hardware, KTX2 |
+| 5 | Tests and CI | 218 + 144 + 39 tests, workflow | Manual checklist |
+| 6 | Accessibility | Eight kinds of failure fixed, 0 axe violations on scanned screens | Screen reader, all worlds |
+| 7 | Alignment | Traceability, spoken demo script | Statement, video |
+| 8 | Documentation and clean Docker | README, 14 supporting documents, 9 evidence files; no-key clone passes | Clone from GitHub |
+
+Gemini on Render was checked first: after the owner corrected `GEMINI_MODEL`, real tutor replies came from Gemini with no fallback.

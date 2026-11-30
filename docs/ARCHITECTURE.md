@@ -37,7 +37,7 @@ On Vercel + Render the frontend calls the backend at `VITE_API_BASE_URL` instead
 /geography/explorer[?view=globe|terrain|field&trip=ganga|monsoon|landforms]   GeographyPage
 ```
 
-Each world is its own lazily loaded chunk; entering one never downloads the others.
+Each world is its own lazily loaded chunk; entering one never downloads the others. React has its own chunk too, so pages without 3D never download Three.js (`vite.config.ts`, checked by `e2e/performance.spec.ts`).
 
 ## Conversation (Chirag)
 
@@ -112,7 +112,7 @@ The Blender pipeline is Blender 4.5 LTS headless (`bpy==4.5.17`, Python 3.11) in
 | Mission | Experiment condition | Explanation condition |
 |---|---|---|
 | Electricity 01 / 02 | `bulbOn && switchInSeries` (circuit engine) | Tutor rated "developing" or better, or "Finish mission anyway" after feedback |
-| Electricity 03 | `bulbOn` | Tutor rated "understood" |
+| Electricity 03 | `bulbOn` | The server's own rating is "understood": the one its tutor gave this exact text, or the rules' rating at completion. The browser's claim is ignored |
 | Workshop | The server rebuilds the parts and re-solves the circuit; Ohm's-law readings must satisfy V/I = R within 5% | Rubric |
 | History, Geography, stations | Required visits recorded by the server (only IDs allowed for that mission) | Rubric re-scored on the server |
 
@@ -129,5 +129,6 @@ The Blender pipeline is Blender 4.5 LTS headless (`bpy==4.5.17`, Python 3.11) in
 - No secret in the frontend bundle or in `VITE_*` variables. `/api/config/public` returns flags and status words only; tests assert that no key leaks.
 - OpenAI, Gemini and Wispr keys are backend-only and optional. The app starts and works with none of them.
 - No names, emails or schools. Progress uses a random anonymous ID. No raw audio is stored. The microphone starts only after a click and stops on stop, error, timeout or a hidden tab.
-- OpenAI calls are rate-limited per session (default 20 per minute). Wispr token minting is limited per IP (5 per 10 minutes).
+- Every request passes `core/http.py` (64 KB limit, security headers, request id, content-free access log) and strict models (`RequestModel`). `core/limits.py` holds the rate limits per address and the AI budget (per address, total and concurrent). Wispr token minting is limited to 5 per 10 minutes.
+- Details: [`SECURITY.md`](SECURITY.md), [`THREAT_MODEL.md`](THREAT_MODEL.md), [`PRIVACY_AND_DATA_HANDLING.md`](PRIVACY_AND_DATA_HANDLING.md), [`AI_BEHAVIOUR_AND_TOOL_SAFETY.md`](AI_BEHAVIOUR_AND_TOOL_SAFETY.md).
 - Errors return `{error: {code, message}}`, never a traceback.

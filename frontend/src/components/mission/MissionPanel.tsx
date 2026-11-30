@@ -122,7 +122,7 @@ export function MissionPanel() {
           <CircuitDiagram />
           <ConnectForm />
           <ul className="space-y-1 text-sm" aria-label="Wires">
-            {s.wires.length === 0 && <li className="text-slate-500">No wires yet.</li>}
+            {s.wires.length === 0 && <li className="text-slate-600">No wires yet.</li>}
             {s.wires.map((w) => (
               <li key={w.id} className="flex items-center justify-between gap-2 rounded bg-slate-50 px-2 py-1">
                 <span>

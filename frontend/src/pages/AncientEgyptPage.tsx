@@ -114,7 +114,7 @@ function Timeline() {
           </div>
         ))}
       </div>
-      <p className="mt-1 text-[10px] text-slate-500">Conventional chronology; exact reign dates are uncertain by decades.</p>
+      <p className="mt-1 text-[10px] text-slate-600">Conventional chronology; exact reign dates are uncertain by decades.</p>
     </div>
   );
 }
@@ -134,7 +134,7 @@ function NileSection({ season }: { season: Season }) {
         <text x={95} y={80} fontSize={8} fill="#f8fafc">Black land (silt)</text>
         <text x={244} y={24} fontSize={8} fill="#7c5a35">Desert</text>
       </svg>
-      <figcaption className="text-[10px] text-slate-500">Schematic, not to scale. In Akhet the flood covered the fields and left fertile silt.</figcaption>
+      <figcaption className="text-[10px] text-slate-600">Schematic, not to scale. In Akhet the flood covered the fields and left fertile silt.</figcaption>
     </figure>
   );
 }
@@ -308,7 +308,7 @@ export default function AncientEgyptPage() {
   const sectionMap = (
     <div className="card-paper">
       <SectionMap visited={m.visited} onStation={goStation} showVoids={showVoids} />
-      <p className="text-[10px] text-slate-500">Cutaway looking east. Select a dot to go to that place.</p>
+      <p className="text-[10px] text-slate-600">Cutaway looking east. Select a dot to go to that place.</p>
     </div>
   );
 
@@ -319,7 +319,7 @@ export default function AncientEgyptPage() {
           <div className="card-paper text-xs text-slate-700">
             <p className="font-semibold text-slate-900">{gizaView === "today" ? "Today" : "Old Kingdom reconstruction"}</p>
             <p>{VIEW_NOTE[gizaView]}</p>
-            <p className="mt-1 text-[10px] text-slate-500">Ground: Terrain Tiles (SRTM-derived, ~28 m grid), levelled under monuments. Monuments at published coordinates; causeway, temples, mastaba fields and workers&apos; town are simplified and approximate.</p>
+            <p className="mt-1 text-[10px] text-slate-600">Ground: Terrain Tiles (SRTM-derived, ~28 m grid), levelled under monuments. Monuments at published coordinates; causeway, temples, mastaba fields and workers&apos; town are simplified and approximate.</p>
           </div>
           <Timeline />
         </>

@@ -17,7 +17,14 @@ from app.core.config import Settings  # noqa: E402
 
 Settings.model_config["env_file"] = None  # nothing in backend/.env (CORS, limits, ...) may change a test result
 
+from app.core import limits  # noqa: E402
 from app.main import app  # noqa: E402
+
+
+@pytest.fixture(autouse=True)
+def _fresh_limits():
+    limits.ROUTES.clear()
+    limits.AI_BUDGET.clear()
 
 
 @pytest.fixture

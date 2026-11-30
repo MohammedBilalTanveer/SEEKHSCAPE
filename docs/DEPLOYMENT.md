@@ -127,3 +127,9 @@ docker compose up --build
 ```
 
 Open `http://localhost:3000`. The health check is at `http://localhost:3000/api/health`. No `.env` is needed. `VITE_API_BASE_URL` is not set in the Docker build, so the app uses relative `/api` paths through Nginx. If port 3000 is taken: `WEB_PORT=3080 docker compose up --build`.
+
+## Security headers
+
+Docker serves them from `frontend/security-headers.conf`, Vercel from `frontend/vercel.json`. Vercel's Content-Security-Policy allows API calls to `https://*.onrender.com`. If the API moves to another domain, change both files, or the browser will block it.
+
+The current live site uses `https://seekhscape.onrender.com` (Render service `SEEKHSCAPE`) as `VITE_API_BASE_URL`.

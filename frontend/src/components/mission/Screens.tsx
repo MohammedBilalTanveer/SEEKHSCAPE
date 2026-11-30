@@ -34,11 +34,11 @@ export function MissionComplete() {
         )}
         <dl className="mt-4 grid grid-cols-1 gap-2 text-sm sm:grid-cols-2">
           <div className="rounded-lg bg-slate-50 p-3">
-            <dt className="text-slate-500">Experiment</dt>
+            <dt className="text-slate-600">Experiment</dt>
             <dd className="font-semibold text-slate-900">Closed circuit verified</dd>
           </div>
           <div className="rounded-lg bg-slate-50 p-3">
-            <dt className="text-slate-500">Your explanation</dt>
+            <dt className="text-slate-600">Your explanation</dt>
             <dd className="font-semibold text-slate-900">{completion.understanding ? UNDERSTANDING_TEXT[completion.understanding] : "Not reviewed (tutor unavailable)"}</dd>
           </div>
           {completion.understanding !== "understood" && (
@@ -48,7 +48,7 @@ export function MissionComplete() {
             </div>
           )}
         </dl>
-        <p className="mt-3 text-xs text-slate-500">{completion.saved ? "Progress saved anonymously on the lab server." : "Progress saved on this device only (server save unavailable)."}</p>
+        <p className="mt-3 text-xs text-slate-600">{completion.saved ? "Progress saved anonymously on the lab server." : "Progress saved on this device only (server save unavailable)."}</p>
         <div className="mt-5 flex flex-wrap gap-2">
           {next && (
             <button className="btn-primary" onClick={() => startMission(next.id)} autoFocus>

@@ -13,7 +13,7 @@ const AncientEgypt = lazy(() => import("./pages/AncientEgyptPage"));
 const GeographyExplorer = lazy(() => import("./pages/GeographyPage"));
 
 function Loading() {
-  return <div className="grid h-full place-items-center bg-slate-100 text-sm text-slate-500">Loading learning world...</div>;
+  return <div className="grid h-full place-items-center bg-slate-100 text-sm text-slate-600">Loading learning world...</div>;
 }
 
 export default function AppRouter() {

@@ -71,7 +71,8 @@ def test_attempt_completion_is_validated_server_side(client):
 
     good = client.post(
         f"/api/attempts/{aid}/complete",
-        json={"circuit": {"wires": SUCCESS_WIRES, "switch_on": True}, "understanding_level": "understood"},
+        json={"circuit": {"wires": SUCCESS_WIRES, "switch_on": True}, "understanding_level": "not_yet",  # ignored: the server rates the text itself
+              "explanation_text": "The closed circuit is a complete path for the current, and the switch opens or closes it."},
     )
     assert good.json()["completed"] is True
     assert good.json()["experiment_success"] is True

@@ -48,11 +48,11 @@ function SiteTimeline({ site }: { site: SiteId }) {
           </div>
         </div>
       ))}
-      <div className="flex justify-between text-[9px] text-slate-500">
+      <div className="flex justify-between text-[9px] text-slate-600">
         <span>2800 BCE</span>
         <span>1 CE</span>
       </div>
-      <p className="mt-1 text-[10px] text-slate-500">Striped = dates debated. Sanchi is about two thousand years later than the Harappan cities.</p>
+      <p className="mt-1 text-[10px] text-slate-600">Striped = dates debated. Sanchi is about two thousand years later than the Harappan cities.</p>
       <ol className="mt-1 space-y-0.5 border-l-2 border-amber-300 pl-2 text-[10px]">
         {PERIODS.map((p) => (
           <li key={p.id} className="text-slate-700">
@@ -60,7 +60,7 @@ function SiteTimeline({ site }: { site: SiteId }) {
           </li>
         ))}
       </ol>
-      <p className="mt-1 text-[10px] text-slate-500">
+      <p className="mt-1 text-[10px] text-slate-600">
         Dates vary by source: <a className="text-blue-700 hover:underline" href={TIMELINE_SOURCE.url} target="_blank" rel="noreferrer">{TIMELINE_SOURCE.title}</a> ({TIMELINE_SOURCE.publisher}).
       </p>
     </details>

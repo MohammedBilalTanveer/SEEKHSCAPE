@@ -1,0 +1,150 @@
+/** Automated WCAG 2.2 A/AA rules (axe) plus keyboard, focus, reduced-motion, reflow and microphone checks. */
+import AxeBuilder from "@axe-core/playwright";
+import { expect, test } from "@playwright/test";
+import { answerBox, enterWorld, openPlaces, prepare } from "./helpers";
+
+const TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
+async function scan(page: import("@playwright/test").Page) {
+  const r = await new AxeBuilder({ page }).withTags(TAGS).analyze();
+  return r.violations.map((v) => `${v.id} (${v.impact}): ${v.nodes.slice(0, 3).map((n) => `${n.target.join(" ")} :: ${n.any[0]?.message ?? ""}`).join(" | ")} [${v.nodes.length}]`);
+}
+
+test.beforeEach(async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await prepare(page);
+});
+
+for (const path of ["/", "/science", "/history", "/geography", "/science/circuit-workshop", "/geography/explorer"])
+  test(`axe: ${path}`, async ({ page }) => {
+    await page.goto(path);
+    await page.getByRole("heading", { level: 1 }).waitFor();
+    await page.waitForTimeout(1500);
+    expect(await scan(page)).toEqual([]);
+  });
+
+test("axe: a world's entry card, exploring, mission panel, pause menu, inspector and voice options", async ({ page }) => {
+  await page.goto("/history/india?site=mohenjo-daro");
+  await expect(page.getByRole("dialog", { name: "Mohenjo-daro" })).toBeVisible();
+  await page.waitForTimeout(2000);
+  expect.soft(await scan(page), "entry card").toEqual([]);
+  await page.getByRole("button", { name: "Explore without capturing the mouse" }).click();
+  expect.soft(await scan(page), "exploring").toEqual([]);
+  await page.getByRole("button", { name: /Mission 1 of/ }).click();
+  expect.soft(await scan(page), "mission panel").toEqual([]);
+  const menu = await openPlaces(page);
+  expect.soft(await scan(page), "pause menu").toEqual([]);
+  await menu.getByRole("button", { name: /drain covers/ }).click();
+  await expect(page.getByRole("complementary", { name: "Covered street drain" })).toBeVisible();
+  expect.soft(await scan(page), "inspector").toEqual([]);
+  await page.getByRole("button", { name: "Show conversation and voice options" }).click();
+  expect.soft(await scan(page), "voice options").toEqual([]);
+});
+
+test("axe: laboratory", async ({ page }) => {
+  await enterWorld(page, "/science/electricity");
+  await page.getByRole("button", { name: /Mission 1 of/ }).click();
+  expect(await scan(page)).toEqual([]);
+});
+
+test("keyboard only: skip link, then open the dock, ask and read the answer", async ({ page }) => {
+  await page.goto("/");
+  await page.keyboard.press("Tab");
+  await expect(page.getByRole("link", { name: "Skip to content" })).toBeFocused();
+  await page.getByRole("button", { name: /Talk to Chirag/ }).last().focus();
+  await page.keyboard.press("Enter");
+  await answerBox(page).focus();
+  await page.keyboard.type("What is photosynthesis?");
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("region", { name: /^Voice dock/ })).toContainText(/chloroplast/i);
+});
+
+test("keyboard only: enter a world, open an object from the list, close it; focus goes in and comes back", async ({ page }) => {
+  await page.goto("/history/india?site=sanchi");
+  const start = page.getByRole("button", { name: "Start exploring" });
+  await expect(start).toBeFocused();
+  await page.keyboard.press("Tab");
+  await page.keyboard.press("Enter");
+  const pause = page.getByRole("button", { name: /^Pause: controls/ });
+  await pause.focus();
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("button", { name: "Resume exploring" })).toBeFocused();
+  const item = page.getByRole("button", { name: /Inspect the south gateway/ });
+  await item.focus();
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("complementary", { name: /South gateway/ })).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(pause).toBeFocused();
+});
+
+test("walking keys typed into the answer box do not move the player", async ({ page }) => {
+  await enterWorld(page, "/history/india?site=mohenjo-daro");
+  const compass = page.locator("span", { hasText: / · \d+ m/ }).first();
+  const before = await compass.textContent();
+  await answerBox(page).focus();
+  await page.keyboard.down("w");
+  await page.waitForTimeout(1500);
+  await page.keyboard.up("w");
+  expect(await compass.textContent()).toBe(before);
+  expect(await answerBox(page).inputValue()).toMatch(/^w+$/);
+});
+
+test("reduced motion: the home video does not play", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByTestId("hero-video")).toHaveCount(0);
+});
+
+test("400% zoom (320 px): pages reflow without sideways scrolling", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  for (const path of ["/", "/science", "/history", "/geography"]) {
+    await page.goto(path);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), path).toBeLessThanOrEqual(0);
+  }
+});
+
+test("touch targets: buttons and links in a world are at least 24 by 24 px", async ({ page }) => {
+  await enterWorld(page, "/history/india?site=sanchi");
+  const small = await page.evaluate(() =>
+    [...document.querySelectorAll<HTMLElement>("button, a, input, select")]
+      .filter((e) => e.offsetParent && e.getBoundingClientRect().width > 1)
+      .map((e) => ({ n: e.getAttribute("aria-label") ?? e.textContent, r: e.getBoundingClientRect() }))
+      .filter(({ r }) => r.width < 24 || r.height < 24)
+      .map(({ n, r }) => `${n} ${Math.round(r.width)}x${Math.round(r.height)}`),
+  );
+  expect(small).toEqual([]);
+});
+
+test("the microphone starts only on a click, can be stopped, and stops when the page is hidden", async ({ page }) => {
+  await page.addInitScript(() => {
+    const log: string[] = [];
+    Object.assign(window, { __mic: log });
+    class Fake {
+      lang = ""; continuous = false; interimResults = false;
+      onresult: ((e: unknown) => void) | null = null;
+      onerror: ((e: unknown) => void) | null = null;
+      onend: (() => void) | null = null;
+      start() { log.push("start"); setTimeout(() => this.onresult?.({ resultIndex: 0, results: [{ isFinal: true, 0: { transcript: "what is photosynthesis" } }] }), 200); }
+      stop() { log.push("stop"); this.onend?.(); }
+      abort() { log.push("abort"); this.onend?.(); }
+    }
+    Object.assign(window, { SpeechRecognition: Fake, webkitSpeechRecognition: Fake });
+  });
+  await page.goto("/");
+  await page.getByRole("button", { name: /Talk to Chirag/ }).last().click();
+  const mic = () => page.evaluate(() => (window as unknown as { __mic: string[] }).__mic);
+  const starts = async () => (await mic()).filter((x) => x === "start").length;
+  const opened = await starts();
+  await page.getByRole("button", { name: "Talk to Chirag", exact: true }).click();
+  await expect.poll(starts).toBe(opened + 1);
+  await expect(answerBox(page)).toHaveValue(/photosynthesis/);
+  await page.getByRole("button", { name: "Stop listening" }).click();
+  expect(await mic()).toContain("stop");
+  await expect(answerBox(page)).toBeEditable(); // review before sending: nothing was sent
+  await answerBox(page).fill("What is photosynthesis, please?");
+  const before = (await mic()).length;
+  await page.getByRole("button", { name: "Talk to Chirag", exact: true }).click();
+  await page.evaluate(() => {
+    Object.defineProperty(document, "visibilityState", { value: "hidden", configurable: true });
+    document.dispatchEvent(new Event("visibilitychange"));
+  });
+  expect((await mic()).slice(before)).toContain("stop");
+});

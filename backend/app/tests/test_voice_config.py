@@ -55,6 +55,6 @@ def test_websocket_url_derived_from_base():
 
 def test_desktop_mode_has_no_backend_voice_endpoint(client):
     """Desktop Wispr dictation is plain text insertion; there is no desktop endpoint to call."""
-    routes = {r.path for r in client.app.routes}
+    routes = set(client.get("/api/openapi.json").json()["paths"])
     assert "/api/voice/session" in routes
     assert not any("desktop" in path for path in routes)

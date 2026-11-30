@@ -8,12 +8,15 @@ import { useLocation, useNavigate } from "react-router-dom";
 import { registry } from "../../features/conversation/worldActions";
 import { useTour } from "../../features/tours/tourStore";
 
+/** An address inside this app. Browsers read a leading double slash, or any backslash, as another site. */
+export const isAppPath = (to: string) => to.startsWith("/") && !to.startsWith("//") && !to.includes("\\");
+
 export function ConversationBridge() {
   const navigate = useNavigate();
   const location = useLocation();
   useEffect(() => {
     registry.navigate = (to: string) => {
-      if (to.startsWith("/") && !to.startsWith("//")) navigate(to);
+      if (isAppPath(to)) navigate(to);
     };
     return () => {
       registry.navigate = null;

@@ -51,6 +51,13 @@ body {
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 }
 
+@layer base {
+  /* WCAG 2.5.8: at least 24 px to aim at */
+  input[type="checkbox"], input[type="radio"] { width: 24px; height: 24px; flex-shrink: 0; }
+  input[type="range"] { min-height: 24px; }
+  select { min-height: 28px; }
+}
+
 @layer components {
   /* World shell surfaces */
   .drawer {

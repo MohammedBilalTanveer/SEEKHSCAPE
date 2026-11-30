@@ -6,9 +6,12 @@ from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
+from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from app.api.routes import router
+from app.core import limits
 from app.core.config import Settings, get_settings
+from app.core.http import RequestGuard
 from app.db.database import init_db
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
@@ -55,12 +58,25 @@ def cors_options(settings: Settings) -> dict:
 
 
 app.add_middleware(CORSMiddleware, **cors_options(get_settings()))
+app.add_middleware(RequestGuard)  # outermost: every response, including CORS and errors, gets its headers
 app.include_router(router)
 
 
 @app.exception_handler(RequestValidationError)
 async def validation_handler(_: Request, exc: RequestValidationError) -> JSONResponse:
     return JSONResponse(status_code=422, content={"error": {"code": "INVALID_REQUEST", "message": "Request data is invalid"}})
+
+
+@app.exception_handler(StarletteHTTPException)
+async def http_error_handler(_: Request, exc: StarletteHTTPException) -> JSONResponse:
+    code = {404: "NOT_FOUND", 405: "METHOD_NOT_ALLOWED"}.get(exc.status_code, "HTTP_ERROR")
+    return JSONResponse(status_code=exc.status_code, content={"error": {"code": code, "message": "That address or method is not available"}}, headers=exc.headers)
+
+
+@app.exception_handler(limits.RateLimited)
+async def rate_limited_handler(_: Request, exc: limits.RateLimited) -> JSONResponse:
+    return JSONResponse(status_code=429, headers={"Retry-After": str(exc.seconds)},
+                        content={"error": {"code": "RATE_LIMITED", "message": "Too many requests. Please wait a moment and try again."}})
 
 
 @app.exception_handler(Exception)

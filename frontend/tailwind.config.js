@@ -12,7 +12,7 @@ export default {
         paper: { DEFAULT: "#f6f1e7", 2: "#ece4d4", line: "#d9cdb6" },
         warm: "#f5efe6",
         // Platform (homepage / hubs) tokens
-        brand: { night: "#10182F", deep: "#17264A", blue: "#3978FF", cyan: "#35C8E8", amber: "#FFC857", mist: "#F5F7FC", text: "#18233D", muted: "#5B6785", line: "#E2E7F2" },
+        brand: { night: "#10182F", deep: "#17264A", blue: "#2563EB", cyan: "#35C8E8", amber: "#FFC857", mist: "#F5F7FC", text: "#18233D", muted: "#5B6785", line: "#E2E7F2" },
         world: "rgb(var(--world-accent) / <alpha-value>)",
         world2: "rgb(var(--world-accent-2) / <alpha-value>)",
       },

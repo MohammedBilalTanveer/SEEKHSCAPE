@@ -265,6 +265,7 @@ export const useExperimentStore = create<ExperimentState>((set, get) => ({
     try {
       const body = {
         mission_id: state.missionId,
+        attempt_id: state.attemptId,
         experiment: {
           is_complete: c.isComplete,
           switch_on: state.switchOn,

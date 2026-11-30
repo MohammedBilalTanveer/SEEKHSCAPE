@@ -54,12 +54,10 @@ export function WorldShell({ world, title, kicker, backTo, missions, activeMissi
   }, [title]);
   useEffect(() => {
     if (openRail) setRailOpen(true);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [openRail]);
   // New feedback from Chirag: it is spoken and captioned in the voice dock; the mission drawer shows the outcome.
   useEffect(() => {
     if (companionSignal) setRailOpen(true);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [companionSignal]);
   const idx = missions?.findIndex((m) => m.id === activeMission) ?? -1;
 
@@ -81,7 +79,7 @@ export function WorldShell({ world, title, kicker, backTo, missions, activeMissi
             </span>
           )}
           {progress && progress.total > 0 && (
-            <div className="hidden items-center gap-2 md:flex" aria-label={`Exploration progress ${progress.done} of ${progress.total}`}>
+            <div className="hidden items-center gap-2 md:flex" role="group" aria-label={`Exploration progress ${progress.done} of ${progress.total}`}>
               <div className="h-1.5 w-20 overflow-hidden rounded-full bg-white/10">
                 <div className="h-full bg-world2 transition-all" style={{ width: `${(progress.done / progress.total) * 100}%` }} />
               </div>
@@ -123,7 +121,7 @@ export function WorldShell({ world, title, kicker, backTo, missions, activeMissi
                 </nav>
               )}
               {toolbar && <div className="flex flex-wrap gap-1 md:hidden">{toolbar}</div>}
-              <div className="flex flex-col gap-2 border-b border-white/10 pb-3" aria-label="Chirag's feedback">
+              <div className="flex flex-col gap-2 border-b border-white/10 pb-3" role="group" aria-label="Chirag's feedback">
                 {companion}
               </div>
               {rail}

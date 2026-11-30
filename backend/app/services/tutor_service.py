@@ -1,5 +1,6 @@
 import logging
 
+from app.core import limits
 from app.core.config import Settings
 from app.schemas.models import Mission, TutorFeedback, TutorRequest
 from app.services.providers.base import TutorProvider
@@ -19,11 +20,15 @@ def select_provider(settings: Settings) -> TutorProvider:
 
 
 async def get_feedback(
-    request: TutorRequest, mission: Mission, settings: Settings, provider: TutorProvider | None = None
+    request: TutorRequest, mission: Mission, settings: Settings, provider: TutorProvider | None = None, client_key: str = "anon"
 ) -> TutorFeedback:
     provider = provider or select_provider(settings)
     rules = RulesTutorProvider()
     if provider.name != rules.name:
+        if not settings.take_ai_call(client_key):
+            log.warning("Tutor provider %s is over its request budget; using rules", provider.name)
+            result = await rules.get_feedback(request, mission)
+            return TutorFeedback(**result.model_dump(), provider=rules.name, fallback_used=True)
         try:
             result = await provider.get_feedback(request, mission)
             return TutorFeedback(**result.model_dump(), provider=provider.name)
@@ -31,5 +36,7 @@ async def get_feedback(
             log.warning("Tutor provider %s failed (%s); falling back to rules", provider.name, type(exc).__name__)
             result = await rules.get_feedback(request, mission)
             return TutorFeedback(**result.model_dump(), provider=rules.name, fallback_used=True)
+        finally:
+            limits.AI_BUDGET.release()
     result = await rules.get_feedback(request, mission)
     return TutorFeedback(**result.model_dump(), provider=rules.name)

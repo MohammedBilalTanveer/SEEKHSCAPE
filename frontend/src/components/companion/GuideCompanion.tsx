@@ -46,7 +46,7 @@ export function GuideFeedbackCard({ feedback, onAnswer }: { feedback: GuideFeedb
           </ul>
         </details>
       )}
-      <p className="mt-2 text-[11px] text-slate-500">Tutor: built-in rubric (works offline), grounded in this lesson's reviewed content.</p>
+      <p className="mt-2 text-[11px] text-slate-600">Tutor: built-in rubric (works offline), grounded in this lesson's reviewed content.</p>
     </div>
   );
 }

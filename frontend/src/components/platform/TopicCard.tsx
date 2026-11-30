@@ -28,7 +28,7 @@ export function TopicCard({ topic }: { topic: TopicDef }) {
         <StatusBadge status={topic.status} />
       </div>
       <p className="mt-1 text-sm text-slate-600">{topic.summary}</p>
-      <p className="mt-3 text-xs text-slate-500">
+      <p className="mt-3 text-xs text-slate-600">
         {topic.grades}
         {topic.experience ? ` · ${topic.experience}` : ""}
         {topic.languages.length > 0 ? ` · ${topic.languages.map((l) => LANGUAGE_LABELS[l]).join(", ")}` : ""}

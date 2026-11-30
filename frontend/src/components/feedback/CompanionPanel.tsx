@@ -36,7 +36,7 @@ export function ElectricityFeedback({ feedback, onAnswer }: { feedback: TutorFee
           <Volume2 size={12} aria-hidden /> Play aloud
         </button>
       </div>
-      <p className="mt-2 text-[11px] text-slate-500">
+      <p className="mt-2 text-[11px] text-slate-600">
         Tutor: {feedback.provider === "gemini" ? "Gemini (AI)" : "built-in rules (works offline)"}
         {feedback.fallback_used ? " - AI unavailable, used built-in rules" : ""}
       </p>

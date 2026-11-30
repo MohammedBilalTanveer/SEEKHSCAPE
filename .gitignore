@@ -18,3 +18,5 @@ backend/data/*.sqlite*
 *.db
 /data/
 .vercel
+playwright-report/
+test-results/

@@ -1,0 +1,40 @@
+# Problem statement alignment
+
+## The organiser's exact statement
+
+> **TO BE PASTED BY THE OWNER.** The exact Round 2 problem statement is not in this repository or in the specifications supplied with it. Alignment cannot be fully confirmed until it is here and the table below has been checked against it. Nothing has been guessed.
+
+## What is known
+
+From the build specification: a hackathon prototype, voice as the natural interface, public repository, `docker compose up --build` on port 3000 without keys, a video of at most three minutes, a text-readable pitch PDF, deadline 30 November 2026, 11:59 PM IST.
+
+## Who, why, how
+
+- **Who:** students of Classes 6 to 10, and teachers who lack a laboratory or cannot take a class to a site.
+- **Why passive material falls short:** students can recite a diagram without being able to say why it works. The README cites the share of schools with an integrated laboratory.
+- **Why speech:** explaining aloud shows understanding in a way choosing an option does not, and it is easier than typing for many, especially in mixed Hindi and English.
+- **What 3D adds:** the student speaks about something they did or saw (a lit bulb, a lifted drain cover, a gauge reading), and Chirag's question is about that object.
+- **Without voice or keys:** typing, built-in rules and bundled lessons.
+
+## Traceability
+
+The first column is the quality gate's wording, until the organiser's is available.
+
+| Requirement | Feature | What the learner says or hears | Evidence | Status |
+|---|---|---|---|---|
+| Starts naturally with voice | Talk to Chirag on every page | "I want to learn about Mohenjo-daro" | Journey 4 | PARTIAL: verified by typing; a real microphone is not |
+| Voice leads to the right place | Intents and catalogue | "Take me inside the Great Pyramid" | `test_conversation.py` | AUTOMATED TESTED |
+| A question does not force navigation | Answer first, then an offer | "What is photosynthesis?" | Journey 3 | PASS |
+| Knows what is in front of the student | 54 object questions, selected object sent | "What does this drain do?" | `SharedVoiceDock.test.tsx`, `test_worlds.py` | AUTOMATED TESTED |
+| Interrupt and continue | Talking silences Chirag; tours pause; Cancel | "stop", "pause the tour", "continue" | `tourRunner.test.tsx`, `conversation.test.tsx` | AUTOMATED TESTED |
+| Changes the simulation by voice | Registered controls | "close the switch", "start the monsoon" | `test_conversation.py` | AUTOMATED TESTED |
+| Explanations are marked and followed up | Tutors | an explanation, then a question back | Journey 2 | PASS |
+| Captions | Dock and history | | Accessibility tests | PASS |
+| Guide is part of the journey | Flying Chirag, nine tours | stop narration | `tours.test.ts`, `tourRunner.test.tsx` | AUTOMATED TESTED |
+| Multilingual learners | See VOICE_AND_LANGUAGE | Hinglish, Hindi | Rules tested; OpenAI Hindi called for real | PARTIAL, beta |
+| Useful without voice or AI | Fallbacks | | Journeys 7, 8, 12, no-key Docker | PASS |
+| Three-minute demo of the real product | Script ready | | [`DEMO_EVIDENCE.md`](DEMO_EVIDENCE.md) | **NOT DONE** |
+
+## Implemented now, and planned
+
+Now: everything in `docs/PRODUCT_OVERVIEW.md`. Planned: reviewed Hindi and Kannada, teacher view, more experiments, a classroom pilot. There are no users or pilot results yet.

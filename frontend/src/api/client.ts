@@ -28,6 +28,7 @@ export const IS_REMOTE_API = API_BASE !== "";
 
 async function request<T>(path: string, init?: RequestInit, timeoutMs = 15000): Promise<T> {
   const controller = new AbortController();
+  init?.signal?.addEventListener("abort", () => controller.abort());
   const timer = setTimeout(() => controller.abort(), timeoutMs);
   let res: Response;
   try {
@@ -74,5 +75,5 @@ export const api = {
   attemptEvent: (attemptId: string, target: string) => post<{ recorded: boolean; visited: string[] }>(`/attempts/${encodeURIComponent(attemptId)}/events`, { kind: "visit", target }),
   lesson: (lessonId: string) => request<Lesson>(`/content/${encodeURIComponent(lessonId)}`, undefined, 75000),
   // One endpoint for every input method (typed, Wispr desktop, browser speech, Wispr API). Long enough for an optional AI answer.
-  conversation: (body: ConversationRequest) => request<ConversationResponse>("/conversation/message", { method: "POST", body: JSON.stringify(body) }, 22000),
+  conversation: (body: ConversationRequest, signal?: AbortSignal) => request<ConversationResponse>("/conversation/message", { method: "POST", body: JSON.stringify(body), signal }, 22000),
 };

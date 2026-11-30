@@ -118,7 +118,7 @@ export function useFieldTrip(initialStop: string, m: ExplorerMission, leave: () 
               )}
             </div>
           ))}
-          <p className="mt-2 text-[11px] text-slate-500">Simplified educational model on this real terrain profile. Not a measurement and not a forecast.</p>
+          <p className="mt-2 text-[11px] text-slate-600">Simplified educational model on this real terrain profile. Not a measurement and not a forecast.</p>
         </div>
       ) : (
         <>

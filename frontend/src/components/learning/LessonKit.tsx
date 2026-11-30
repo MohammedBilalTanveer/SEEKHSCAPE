@@ -32,7 +32,7 @@ export function useLesson(id: string) {
   const load = useCallback(() => {
     let live = true;
     setError(null);
-    const useBundled = () =>
+    const loadBundled = () =>
       offlineLesson(id).then((l) => {
         if (!live) return;
         setLesson((cur) => (cur?.id === id ? cur : l));
@@ -40,7 +40,7 @@ export function useLesson(id: string) {
         if (!l) setError("Could not load the lesson.");
       });
     // A sleeping server must not hold up the world: start from the bundled copy, then swap in the live lesson.
-    const slow = setTimeout(() => void useBundled(), 4000);
+    const slow = setTimeout(() => void loadBundled(), 4000);
     api
       .lesson(id)
       .then((l) => {
@@ -48,7 +48,7 @@ export function useLesson(id: string) {
         setLesson(l);
         setOffline(false);
       })
-      .catch(() => live && void useBundled())
+      .catch(() => live && void loadBundled())
       .finally(() => clearTimeout(slow));
     return () => {
       live = false;
@@ -67,10 +67,10 @@ export function FactCards({ lesson, ids }: { lesson: Lesson; ids: string[] }) {
       {facts.map((f) => (
         <li key={f.id} className="rounded-lg border border-slate-200 bg-white p-2 text-sm">
           <FactStatusBadge status={f.status} />
-          {f.confidence && <span className="ml-1 text-[10px] uppercase tracking-wide text-slate-500">confidence: {f.confidence}</span>}
+          {f.confidence && <span className="ml-1 text-[10px] uppercase tracking-wide text-slate-600">confidence: {f.confidence}</span>}
           <p className="mt-1 text-slate-800">{f.text}</p>
           {f.reconstruction_notes && <p className="mt-1 text-[11px] italic text-violet-700">Model note: {f.reconstruction_notes}</p>}
-          <p className="mt-1 text-[11px] text-slate-500">
+          <p className="mt-1 text-[11px] text-slate-600">
             Source:{" "}
             {f.sources.map((sid, i) => {
               const s = sourceTitle(sid);
@@ -110,7 +110,7 @@ export function SourcesPanel({ lesson }: { lesson: Lesson }) {
           </li>
         ))}
       </ul>
-      <p className="mt-2 text-[11px] text-slate-500">Labels: {Object.values(FACT_STATUS).map((s) => `${s.label} = ${s.hint}`).join(" ")}</p>
+      <p className="mt-2 text-[11px] text-slate-600">Labels: {Object.values(FACT_STATUS).map((s) => `${s.label} = ${s.hint}`).join(" ")}</p>
     </details>
   );
 }
@@ -119,7 +119,7 @@ export function VisitChecklist({ items, visited }: { items: { id: string; label:
   return (
     <ul className="grid grid-cols-2 gap-1 text-xs" aria-label="Places to explore">
       {items.map((i) => (
-        <li key={i.id} className={`flex items-center gap-1 ${visited.has(i.id) ? "text-emerald-700" : "text-slate-500"}`}>
+        <li key={i.id} className={`flex items-center gap-1 ${visited.has(i.id) ? "text-emerald-700" : "text-slate-600"}`}>
           {visited.has(i.id) ? <CheckCircle2 size={12} aria-hidden /> : <Circle size={12} aria-hidden />} {i.label}
           <span className="sr-only">{visited.has(i.id) ? "(visited)" : "(not yet visited)"}</span>
         </li>

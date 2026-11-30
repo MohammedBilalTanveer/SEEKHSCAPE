@@ -25,7 +25,7 @@ export function MissionOutcome({
           <CheckCircle2 size={16} aria-hidden /> Mission complete
         </p>
         <p className="text-slate-700">Explanation: {feedback ? UNDERSTANDING_TEXT[feedback.understanding] : "not reviewed"}</p>
-        <p className="text-xs text-slate-500">{completed.saved ? "Verified and saved on the server." : "Saved on this device only."}</p>
+        <p className="text-xs text-slate-600">{completed.saved ? "Verified and saved on the server." : "Saved on this device only."}</p>
         <div className="mt-2 flex flex-wrap gap-2">
           {onNext && (
             <button className="btn-world" onClick={onNext}>

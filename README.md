@@ -1,12 +1,14 @@
 # SEEKHSCAPE
 
-**Speak. Experiment. Discover.**
+**Speak. Explore. Understand.**
 
-SEEKHSCAPE is a voice-first, interactive 3D science laboratory. Students build real circuits on a 3D lab bench, watch what happens, explain their thinking out loud (or by typing), and get supportive feedback from **Chirag**, a small AI lab companion. This hackathon prototype focuses on **electricity and circuits** for Classes 8–10.
+SEEKHSCAPE is a voice-first 3D learning website for Classes 6 to 10. A student says what they want to learn ("take me inside the Great Pyramid", "why did they build covered drains?"). **Chirag**, the guide, answers or opens the right world, leads them through it, asks about what is in front of them and checks their spoken or typed explanation.
+
+Science, history and geography: 14 walkable places, 29 missions. It runs with one Docker command, without keys or accounts.
 
 ![SEEKHSCAPE science lab: a working circuit on the bench](docs/screenshots/immersive-lab-circuit.jpg)
 
-> Demo video: _add YouTube link here after upload_ · Pitch deck: [`docs/pitch/SEEKHSCAPE_Pitch_Deck.pdf`](docs/pitch/SEEKHSCAPE_Pitch_Deck.pdf)
+> Live: https://seekhscape.vercel.app · Demo video: _add YouTube link here after upload_ · Pitch deck: [`docs/pitch/SEEKHSCAPE_Pitch_Deck.pdf`](docs/pitch/SEEKHSCAPE_Pitch_Deck.pdf)
 
 ---
 
@@ -14,13 +16,14 @@ SEEKHSCAPE is a voice-first, interactive 3D science laboratory. Students build r
 
 Many students learn circuits by memorising diagrams. They rarely get to wire something up, predict what will happen, see it fail, and explain why. Lab time, equipment and supervision are limited. UDISE+ 2025-26 reports that 57.6% of schools with secondary sections have an integrated science lab (Table 7.23), so many students have no lab at all.
 
-SEEKHSCAPE gives students a practice lab they can open in a browser:
+The same is true of places: few classes can visit Mohenjo-daro or follow a river from glacier to delta. SEEKHSCAPE gives them somewhere to go, something to do, and someone to explain it to:
 
-1. **Get a mission**, for example "Light It Up".
-2. **Build it** on a 3D bench: click terminals to lay wires, then flip the knife switch.
-3. **Observe**: the bulb glows only when a deterministic circuit engine says the path is complete.
-4. **Explain**: speak with Wispr Flow dictation, or type.
-5. **Get feedback**: Chirag spots common misconceptions and asks a guiding question.
+1. **Ask** by voice or typing. Chirag answers, or opens the world and starts a tour.
+2. **Explore or experiment**: wire a circuit, lift a drain cover, climb the Grand Gallery, read a rain gauge. Results come from deterministic code, never from AI.
+3. **Explain** what you found, aloud or in writing.
+4. **Get feedback**: Chirag names what was right, corrects misconceptions and asks a follow-up.
+
+Voice is central because explaining *is* the learning task, and one sentence can ask, travel, change an experiment or answer. Typing does all of it too.
 
 It is a practice and concept-understanding companion. It does not replace teachers or physical labs.
 
@@ -75,11 +78,11 @@ Both services have health checks (`/healthz` on web, `/api/health` on api).
 
 ## Optional cloud deployment (Vercel + Render)
 
-You can also host the frontend on **Vercel** (Root Directory `frontend`, config `frontend/vercel.json`) and the FastAPI backend on **Render** (Blueprint `render.yaml` at the repo root, built from `backend/Dockerfile`). Set the public `VITE_API_BASE_URL` in Vercel to the Render URL, and add the Vercel origin to `CORS_ORIGINS` on Render. Docker Compose is unchanged. Full steps and troubleshooting are in [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md). Live URL: _not deployed yet_.
+You can also host the frontend on **Vercel** (Root Directory `frontend`, config `frontend/vercel.json`) and the FastAPI backend on **Render** (Blueprint `render.yaml` at the repo root, built from `backend/Dockerfile`). Set the public `VITE_API_BASE_URL` in Vercel to the Render URL, and add the Vercel origin to `CORS_ORIGINS` on Render. Docker Compose is unchanged. Full steps and troubleshooting are in [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md). Live: https://seekhscape.vercel.app (API: https://seekhscape.onrender.com, which sleeps when idle and loses saved progress on restart).
 
 ## Voice input options
 
-All three modes write into the same editable **Explain your thinking** box. You always review and edit the text before you submit it.
+Every mode fills the same editable box in Chirag's dock, and you review the text before sending it. The browser's own speech recognition (**Talk to Chirag**) is the fourth way; it has been tested only with a simulated microphone. Details and language status: [`docs/VOICE_AND_LANGUAGE.md`](docs/VOICE_AND_LANGUAGE.md).
 
 1. **Wispr Flow desktop app (local dictation, no API key).** If the Wispr Flow desktop app is installed and signed in on your computer, click the explanation box, hold your Wispr push-to-talk shortcut, speak, and release. Wispr types the transcript into the focused box. On the demo laptop the shortcut is Caps Lock; set `WISPR_DESKTOP_SHORTCUT_LABEL=Caps Lock` in a private `.env` to show that label. This is **not** an embedded SDK. The website does not detect, launch or listen for Wispr or its hotkey. It only provides a normal text field.
 2. **Direct Wispr Flow Voice Interface API (optional, needs approval).** This mode streams browser-microphone audio to Wispr over a WebSocket. It is turned on only after Wispr approves the organisation and issues an API key. To enable it, copy `.env.example` to `.env`, set `WISPR_API_ENABLED=true` and `WISPR_ORG_API_KEY=...`, and restart. The org key stays on the FastAPI backend. The browser only receives a short-lived client token from `POST /api/voice/session`. **Status: implemented but not tested against a live account, because no API key has been issued.** Without credentials the endpoint returns `503 VOICE_API_NOT_CONFIGURED` and the UI shows "not configured (optional)".
@@ -96,7 +99,7 @@ Every input method (browser microphone, Wispr Flow desktop dictation, the option
 - **Commands in a world**: "take me to the Great Bath", "lift the drain covers", "close the switch", "set the particles to gas", "start the monsoon", "repeat that", "speak more slowly", "Isko Hindi mein samjhao". Resets ask for confirmation. Only places and controls the current world registers can run.
 - **Mission explanations** still go to that world's own rubric tutor, so evaluation and simulation checks are unchanged.
 
-Optional OpenAI for broader questions: set `OPENAI_ENABLED=true`, `OPENAI_API_KEY` and `OPENAI_MODEL` (a model ID your account can use) on the **backend** only (see `.env.example`). It uses the Responses API with a strict JSON schema, a timeout, an output cap and a per-session rate limit. It never decides routes or simulation results. API usage is billed by OpenAI separately from a ChatGPT subscription. Without a key, everything above still works from the built-in rules and lessons; this path is tested with mocks only.
+Optional OpenAI for broader questions: set `OPENAI_ENABLED=true`, `OPENAI_API_KEY` and `OPENAI_MODEL` (a model ID your account can use) on the **backend** only (see `.env.example`). It uses the Responses API with a strict JSON schema, a timeout, an output cap and a per-session rate limit. It never decides routes or simulation results. API usage is billed by OpenAI separately from a ChatGPT subscription. Without a key, everything above still works from the built-in rules and lessons; the tests use mocks, and real calls with `gpt-4.1-mini` succeeded in English and Hindi on 30 November 2026.
 
 ## Architecture
 
@@ -141,19 +144,48 @@ cd frontend && npm ci && npm run dev      # http://localhost:5173, proxies /api 
 
 ## Tests and verified commands
 
-These commands were run during the build. See [`docs/BUILD_PROGRESS.md`](docs/BUILD_PROGRESS.md) for the dated log.
+Verified on 30 November 2026. Full results: [`docs/evaluation/FINAL_TEST_EVIDENCE.md`](docs/evaluation/FINAL_TEST_EVIDENCE.md). How to run each: [`docs/TESTING_STRATEGY.md`](docs/TESTING_STRATEGY.md).
 
 | Command | Result |
 |---|---|
-| `npm --prefix frontend test` (Vitest) | 115 tests passed: player collision, focus, circuit engine, store, shared voice dock, offline tutor, lab simulations, river tracing and monsoon model, GLB assets, world/lesson agreement, workshop, geography, history, platform |
-| `npm --prefix frontend run build` | `tsc -b` strict typecheck and Vite production build succeed |
-| `python -m pytest -q` (backend folder) | 102 tests passed, including object questions, new missions and the offline content snapshot |
-| `docker compose config` | valid |
-| `docker compose up --build -d` with no `.env` | both containers healthy (verified with `WEB_PORT=3100`); worlds, models and API served; `/api/voice/session` 503 `VOICE_API_NOT_CONFIGURED` |
+| `npm --prefix frontend run check` | ESLint clean, strict types, 144 tests passed, production build |
+| `ruff check app` and `python -m pytest -q` (backend folder, after `pip install -r requirements-dev.txt`) | clean, 218 tests passed |
+| `npm --prefix frontend run e2e` (needs the running site) | 39 browser tests passed: 16 journeys, 15 accessibility (axe, keyboard), 8 performance |
+| `python tools/quality/secret_scan.py` | clean |
+| `docker compose up --build` from a clean clone with no `.env` | healthy (port 3200 here); all browser tests passed; no AI service called |
 
-Tests never call Wispr or Gemini; external HTTP is mocked.
+Not tested by any of these: a real microphone, audible speech, Wispr, phones, screen readers.
+
+Tests never call a paid service; external HTTP is mocked. CI (`.github/workflows/ci.yml`) needs no secrets.
 
 **Original code size** (non-blank, non-comment lines, counted with `grep -cvE` over `frontend/src` and `backend/app`): about 2,400 lines of TypeScript/TSX app code and 850 lines of Python app code, plus about 530 lines of tests. Lockfiles, dependencies and generated output are excluded.
+
+## Security, privacy and accessibility
+
+Keys stay on the server. Requests are validated, sized and rate-limited, AI calls have a budget, and the server decides every mission result. No audio is stored; explanation text is saved under a random id. The design target is WCAG 2.2 AA, with no conformance claim.
+
+## Documentation
+
+| Topic | Document |
+|---|---|
+| Product, limits, changes | [Overview](docs/PRODUCT_OVERVIEW.md) · [Known limitations](docs/KNOWN_LIMITATIONS.md) · [Changelog](CHANGELOG.md) · [Build log](docs/BUILD_PROGRESS.md) |
+| Engineering | [Architecture](docs/ARCHITECTURE.md) · [API](docs/API_REFERENCE.md) · [Testing](docs/TESTING_STRATEGY.md) · [Performance](docs/PERFORMANCE.md) · [Audit](docs/EXISTING_PROJECT_AUDIT.md) |
+| Voice and AI | [Voice and language](docs/VOICE_AND_LANGUAGE.md) · [AI behaviour and tool safety](docs/AI_BEHAVIOUR_AND_TOOL_SAFETY.md) |
+| Safety | [Security](docs/SECURITY.md) · [Threat model](docs/THREAT_MODEL.md) · [Privacy](docs/PRIVACY_AND_DATA_HANDLING.md) · [Accessibility](docs/ACCESSIBILITY.md) |
+| Content | [Provenance](docs/CONTENT_PROVENANCE.md) · [Data sources](DATA_SOURCES.md) · [Asset credits](ASSET_CREDITS.md) |
+| Running it | [Deployment](docs/DEPLOYMENT.md) · [Operations and troubleshooting](docs/OPERATIONS_AND_TROUBLESHOOTING.md) · [Demo script](docs/DEMO_SCRIPT.md) · [Submission checklist](docs/SUBMISSION_CHECKLIST.md) |
+| Evaluation evidence | [Scorecard](docs/evaluation/EVALUATION_SCORECARD.md) · [Traceability](docs/evaluation/REQUIREMENTS_TRACEABILITY.md) · [Results](docs/evaluation/FINAL_TEST_EVIDENCE.md) |
+
+## Directory structure
+
+```text
+backend/app/        api, core (config, limits, request guard), content, services, db, tests
+frontend/src/       pages, worlds (scenes), components, features (logic), api, store
+frontend/e2e/       browser, accessibility and performance tests
+frontend/public/    models, textures, elevation grids, video
+tools/              Blender scripts, data preparation, offline export, secret scan
+docs/               documentation and evaluation evidence
+```
 
 ## Assets and licences
 
@@ -162,7 +194,7 @@ The walkable worlds use original Blender models (Draco GLBs built by the scripts
 ## Limitations and roadmap
 
 - The worlds are reconstructions and simplified models; each states its scale and what is inferred. The Nile scene, globe and Circuit Workshop bench are not walkable. No ambient audio, KTX2 textures or rigged avatar yet.
-- Voice modes: Wispr desktop dictation still needs the on-device test; the browser-microphone mode has not been tested with a real microphone; direct Wispr API mode has not been tested live. Tutor responses are English only. Hindi and Hinglish misconception phrases are recognised in the Electricity Lab, but Hindi and Kannada are not advertised.
+- Not tested on real equipment: microphone, audible speech, Wispr, phones, screen readers. Hindi replies are a beta, Kannada is dictation only. Full list: [`docs/KNOWN_LIMITATIONS.md`](docs/KNOWN_LIMITATIONS.md).
 - Facts marked "search snippet" in `DATA_SOURCES.md` need a human check before classroom use.
 
 
@@ -174,4 +206,4 @@ The walkable worlds use original Blender models (Draco GLBs built by the scripts
 - Progress is anonymous and per device. There are no accounts or teacher view, by design for this round.
 
 **Roadmap**
-Blender-authored GLB lab and components; more components (resistors, series/parallel bulbs, ammeter); predict-then-test prompts; Hindi/Kannada tutor responses; a teacher-authored mission format; a small classroom pilot with teacher feedback.
+Reviewed Hindi and Kannada; login, teacher view and progress across devices; optics, magnetism and a breadboard; more places; lighter textures for phones; a small classroom pilot with teacher feedback. None of these exists yet.

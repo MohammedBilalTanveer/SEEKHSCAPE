@@ -1,0 +1,18 @@
+target-version = "py312"
+line-length = 180
+
+[lint]
+# pyflakes, pycodestyle, import order, bugbear, pyupgrade, bandit (security), simplify
+select = ["E", "F", "I", "B", "UP", "S", "SIM"]
+ignore = [
+  "B008",   # FastAPI's Depends() in defaults is its documented style
+  "B023",   # solver closures are called inside the same loop iteration
+  "E501",   # lesson text and fact tables are long lines by nature
+  "E731",   # short local reply lambdas in the conversation service
+  "SIM905", # stop-word lists read better as one string
+  "UP017",  # timezone.utc is used consistently
+]
+
+[lint.per-file-ignores]
+"app/tests/*" = ["S101", "S105", "S106", "S108", "E402"] # asserts and obviously fake keys
+"app/content/*" = ["E402", "E743"]

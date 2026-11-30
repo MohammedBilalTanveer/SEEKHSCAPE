@@ -6,7 +6,7 @@ trusted: any topic, route, tour, waypoint or control it proposes must exist here
 """
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 
 
 @dataclass(frozen=True)

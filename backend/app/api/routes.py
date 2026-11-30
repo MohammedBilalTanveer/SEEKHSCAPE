@@ -8,7 +8,10 @@ from sqlalchemy import select
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
+from app.content import catalog
+from app.content.lessons import LESSONS, MISSION_INDEX
 from app.core.config import Settings, get_settings
+from app.core.limits import client_address, limit
 from app.db.database import get_db
 from app.db.models import AttemptEvent, MissionAttempt
 from app.schemas.models import (
@@ -18,6 +21,7 @@ from app.schemas.models import (
     AttemptEventOut,
     AttemptOut,
     AttemptResult,
+    ExperimentState,
     Mission,
     MissionProgress,
     ProgressOut,
@@ -25,9 +29,8 @@ from app.schemas.models import (
     TutorRequest,
     VoiceSessionOut,
 )
-from app.content import catalog
-from app.content.lessons import LESSONS, MISSION_INDEX
-from app.services import conversation_service, circuit_service, guide_service, mission_service, tutor_service, wispr_api_service, workshop_solver
+from app.services import circuit_service, conversation_service, guide_service, mission_service, tutor_service, wispr_api_service, workshop_solver
+from app.services.providers.rules_provider import RulesTutorProvider
 from app.services.subjects import SUBJECTS
 
 router = APIRouter(prefix="/api")
@@ -76,15 +79,31 @@ def mission(mission_id: str):
     return found if found else error(404, "MISSION_NOT_FOUND", "Unknown mission")
 
 
-@router.post("/tutor/feedback", response_model=TutorFeedback)
-async def tutor_feedback(body: TutorRequest, settings: Settings = Depends(get_settings)):
+@router.post("/tutor/feedback", response_model=TutorFeedback, dependencies=[limit("tutor")])
+async def tutor_feedback(body: TutorRequest, request: Request, settings: Settings = Depends(get_settings), db: Session = Depends(get_db)):
     found = mission_service.get_mission(body.mission_id)
     if not found:
         return error(404, "MISSION_NOT_FOUND", "Unknown mission")
-    return await tutor_service.get_feedback(body, found, settings)
+    feedback = await tutor_service.get_feedback(body, found, settings, client_key=client_address(request))
+    if body.attempt_id:
+        _remember_rating(db, body, feedback)
+    return feedback
 
 
-@router.post("/attempts", response_model=AttemptOut, status_code=201)
+def _remember_rating(db: Session, body: TutorRequest, feedback: TutorFeedback) -> None:
+    """Keep the server's own rating with the attempt. Losing it only costs a rules re-check at completion."""
+    try:
+        attempt = db.get(MissionAttempt, body.attempt_id)
+        if attempt is None or attempt.mission_id != body.mission_id or attempt.completed_at is not None:
+            return
+        attempt.explanation_text = body.student_explanation
+        attempt.understanding_level = feedback.understanding
+        db.commit()
+    except SQLAlchemyError:
+        db.rollback()
+
+
+@router.post("/attempts", response_model=AttemptOut, status_code=201, dependencies=[limit("attempts")])
 def create_attempt(body: AttemptCreate, db: Session = Depends(get_db)):
     if not mission_service.get_mission(body.mission_id) and body.mission_id not in MISSION_INDEX:
         return error(404, "MISSION_NOT_FOUND", "Unknown mission")
@@ -98,8 +117,8 @@ def create_attempt(body: AttemptCreate, db: Session = Depends(get_db)):
     return AttemptOut(attempt_id=attempt.id, mission_id=attempt.mission_id, started_at=attempt.started_at.isoformat())
 
 
-@router.post("/attempts/{attempt_id}/complete", response_model=AttemptResult)
-def complete_attempt(attempt_id: str, body: AttemptComplete, db: Session = Depends(get_db)):
+@router.post("/attempts/{attempt_id}/complete", response_model=AttemptResult, dependencies=[limit("attempts")])
+async def complete_attempt(attempt_id: str, body: AttemptComplete, db: Session = Depends(get_db)):
     try:
         attempt = db.get(MissionAttempt, attempt_id)
     except SQLAlchemyError:
@@ -115,17 +134,27 @@ def complete_attempt(attempt_id: str, body: AttemptComplete, db: Session = Depen
         [(w.from_terminal, w.to_terminal) for w in body.circuit.wires], body.circuit.switch_on
     )
     experiment_success = result.bulb_on and result.switch_in_series
+    # Nor a client "understood" flag: use the rating this server gave this exact text, or rate it now with the rules.
+    text = (body.explanation_text or "").strip()
+    if text and attempt.explanation_text == text and attempt.understanding_level:
+        level = attempt.understanding_level
+    elif text:
+        state = ExperimentState(is_complete=result.is_complete, switch_on=body.circuit.switch_on, bulb_on=result.bulb_on, short_circuit=result.short_circuit)
+        level = (await RulesTutorProvider().get_feedback(TutorRequest(mission_id=found.id, experiment=state, student_explanation=text), found)).understanding
+    else:
+        level = None
     if found.success_condition == "explanation_understood":
-        completed = result.bulb_on and body.understanding_level == "understood"
+        completed = result.bulb_on and level == "understood"
         reason = "ok" if completed else "needs_working_circuit_and_understood_explanation"
     else:
         completed = experiment_success
         reason = "ok" if completed else "circuit_not_successful"
 
     attempt.experiment_success = experiment_success
-    attempt.understanding_level = body.understanding_level
+    if completed or attempt.understanding_level is None:  # a refused completion never erases the tutor's own rating
+        attempt.understanding_level = level
+        attempt.explanation_text = text or None
     attempt.identified_concept = body.identified_concept
-    attempt.explanation_text = (body.explanation_text or None) and body.explanation_text[:2000]
     if completed:
         attempt.completed_at = datetime.now(timezone.utc)
     try:
@@ -192,11 +221,11 @@ def _complete_guide_attempt(attempt: MissionAttempt, body: AttemptComplete, db: 
 
     experiment_success = True
     if attempt.mission_id in workshop_solver.MISSION_PARTS:
-        parts = workshop_solver.build_parts(attempt.mission_id, body.workshop.parts if body.workshop else [])
+        parts = workshop_solver.build_parts(attempt.mission_id, [p.model_dump() for p in body.workshop.parts] if body.workshop else [])
         if parts is None:
             return error(422, "INVALID_REQUEST", "Invalid component settings")
         wires = [(a, b) for a, b in (body.workshop.wires if body.workshop else [])]
-        experiment_success, reason = workshop_solver.check(attempt.mission_id, parts, wires, body.workshop.observations if body.workshop else {})
+        experiment_success, reason = workshop_solver.check(attempt.mission_id, parts, wires, body.workshop.observations.model_dump() if body.workshop else {})
         if not experiment_success:
             reasons.append(reason)
     else:
@@ -261,7 +290,7 @@ def content(lesson_id: str):
     return data
 
 
-@router.post("/guide/feedback", response_model=guide_service.GuideFeedback)
+@router.post("/guide/feedback", response_model=guide_service.GuideFeedback, dependencies=[limit("guide")])
 def guide_feedback(body: guide_service.GuideRequest):
     fb = guide_service.evaluate(body)
     if fb is None:
@@ -269,7 +298,7 @@ def guide_feedback(body: guide_service.GuideRequest):
     return fb
 
 
-@router.post("/attempts/{attempt_id}/events", response_model=AttemptEventOut)
+@router.post("/attempts/{attempt_id}/events", response_model=AttemptEventOut, dependencies=[limit("events")])
 def record_event(attempt_id: str, body: AttemptEventIn, db: Session = Depends(get_db)):
     """Record a scene visit for a guide mission. Only ids defined for the mission are accepted."""
     try:
@@ -298,11 +327,11 @@ def record_event(attempt_id: str, body: AttemptEventIn, db: Session = Depends(ge
 
 
 # ------------------------------------------------------------------------------------- conversation / discovery
-@router.post("/conversation/message", response_model=conversation_service.ConversationResponse)
+@router.post("/conversation/message", response_model=conversation_service.ConversationResponse, dependencies=[limit("conversation")])
 async def conversation_message(body: conversation_service.ConversationRequest, request: Request, settings: Settings = Depends(get_settings)):
     """The single conversation entry point for typed text and every voice provider's transcript."""
-    key = body.session_id if body.session_id != "anon" else (request.client.host if request.client else "anon")
-    return await conversation_service.ConversationService(settings).handle(body, client_key=key)
+    # The address is part of the key: a browser cannot reset its limit by inventing a new session id.
+    return await conversation_service.ConversationService(settings).handle(body, client_key=body.session_id, address=client_address(request))
 
 
 @router.get("/learning/catalog")

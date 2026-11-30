@@ -366,7 +366,6 @@ GEOGRAPHY = Lesson.model_validate({
 })
 
 from app.content.lessons_india import DHOLAVIRA, SANCHI  # noqa: E402
-
 from app.content.worlds import STATIONS, extend  # noqa: E402
 
 LESSONS: dict[str, Lesson] = {lesson.id: extend(lesson) for lesson in (WORKSHOP, INDUS, EGYPT, GEOGRAPHY, DHOLAVIRA, SANCHI, STATIONS)}

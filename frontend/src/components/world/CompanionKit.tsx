@@ -17,7 +17,7 @@ export function ChiragPanel({ intro, feedback, extra }: { intro: string; feedbac
           </p>
           {feedback.matched_ideas.length > 0 && <p className="mt-1 text-xs text-emerald-800">You used: {feedback.matched_ideas.join(", ")}</p>}
           {feedback.missing_ideas.length > 0 && <p className="text-xs text-slate-600">Still to include: {feedback.missing_ideas.join(", ")}</p>}
-          <p className="mt-1 text-[11px] text-slate-500">Chirag&apos;s reply is in the voice dock below.</p>
+          <p className="mt-1 text-[11px] text-slate-600">Chirag&apos;s reply is in the voice dock below.</p>
           {feedback.sources.length > 0 && (
             <details className="mt-1 text-xs text-slate-600">
               <summary className="cursor-pointer">Sources behind this feedback</summary>

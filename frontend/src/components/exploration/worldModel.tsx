@@ -4,7 +4,7 @@
  * nodes named "Collision..." are invisible proxies for the player controller.
  */
 import { useGLTF, useTexture } from "@react-three/drei";
-import { useMemo } from "react";
+import { useEffect, useMemo } from "react";
 import * as THREE from "three";
 import type { PbrId } from "../world/realism";
 
@@ -156,7 +156,7 @@ export function useWorldModel(id: string, materials: Overrides = NONE): WorldMod
   const texIds = useMemo(() => [...new Set(used.map((n) => MATERIALS[n]?.tex).filter(Boolean))] as PbrId[], [used]);
   const textures = useTexture(texIds.flatMap((t) => [texUrl(t, "diffuse"), texUrl(t, "normal")]));
 
-  return useMemo(() => {
+  const world = useMemo(() => {
     const scene = gltf.scene.clone(true);
     scene.updateMatrixWorld(true);
     const bound = new Map<string, THREE.Material>();
@@ -223,9 +223,22 @@ export function useWorldModel(id: string, materials: Overrides = NONE): WorldMod
       mesh.receiveShadow = !see;
     });
     for (const o of drop) o.removeFromParent();
-    return { scene, collision, node: (name: string) => scene.getObjectByName(name) };
+    return { scene, collision, node: (name: string) => scene.getObjectByName(name), own: [...bound.values()] as THREE.MeshStandardMaterial[] };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [gltf, textures, texIds]);
+  // Materials and tiled texture copies belong to this visit (the GLB and its geometry stay cached for the next one).
+  useEffect(
+    () => () => {
+      for (const m of world.own) {
+        m.map?.dispose();
+        m.normalMap?.dispose();
+        m.dispose();
+      }
+      for (const g of world.collision) g.dispose();
+    },
+    [world],
+  );
+  return world;
 }
 
 /** Collision geometry of one named group, kept in its own local frame (for pieces the app places itself). */

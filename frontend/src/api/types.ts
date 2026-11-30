@@ -40,6 +40,8 @@ export interface Mission {
 
 export interface TutorRequest {
   mission_id: string;
+  /** Lets the server remember its own rating for this attempt. */
+  attempt_id?: string | null;
   experiment: {
     is_complete: boolean;
     switch_on: boolean;

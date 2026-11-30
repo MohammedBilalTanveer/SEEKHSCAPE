@@ -11,7 +11,6 @@ OPENAI_MODEL; nothing here assumes a particular model.
 from __future__ import annotations
 
 import json
-from typing import Any
 
 import httpx
 
@@ -69,6 +68,8 @@ def _classify_schema(intents: list[str], topic_ids: list[str], waypoint_ids: lis
 
 def extract_output_text(data: dict) -> str:
     """Concatenate output_text parts of message items; a refusal part raises."""
+    if not isinstance(data, dict):
+        raise OpenAIError("invalid_response", "not an object")
     if data.get("status") not in (None, "completed"):
         raise OpenAIError("invalid_response", f"response status {data.get('status')}")
     parts: list[str] = []
@@ -125,7 +126,7 @@ class OpenAIProvider:
             raise OpenAIError("http", f"status {r.status_code}")
         try:
             out = json.loads(extract_output_text(r.json()))
-        except (ValueError, TypeError) as e:
+        except (ValueError, TypeError, AttributeError) as e:  # any unexpected shape
             raise OpenAIError("invalid_response", "output is not JSON") from e
         if not isinstance(out, dict):
             raise OpenAIError("invalid_response", "output is not an object")

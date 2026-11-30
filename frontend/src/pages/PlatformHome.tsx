@@ -112,7 +112,7 @@ function Hero() {
           </div>
         </div>
       </div>
-      <p id="hero-video-note" className="absolute bottom-5 left-4 right-44 text-[11px] text-white/55 sm:left-6 lg:left-8">
+      <p id="hero-video-note" className="absolute bottom-5 left-4 right-44 text-[11px] text-white/65 sm:left-6 lg:left-8">
         Background: real footage from SEEKHSCAPE: the Science Lab, Mohenjo-daro, Giza, inside the Great Pyramid and a Ganga field trip.
       </p>
     </section>
@@ -204,7 +204,7 @@ function SubjectCards() {
                           <CheckCircle2 size={11} aria-hidden /> Available
                         </span>
                       ) : (
-                        <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-500">
+                        <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-600">
                           <Clock size={11} aria-hidden /> Coming next
                         </span>
                       )}
@@ -255,7 +255,7 @@ function VoiceSection() {
               </Reveal>
             ))}
           </ul>
-          <p className="mt-6 text-xs text-white/45">A direct Wispr API mode exists for deployments that configure it on the server; it is off unless set up.</p>
+          <p className="mt-6 text-xs text-white/65">A direct Wispr API mode exists for deployments that configure it on the server; it is off unless set up.</p>
         </div>
 
         {/* illustration of the answer loop (not live data) */}
@@ -270,7 +270,7 @@ function VoiceSection() {
               <span className="rounded-full bg-white/10 px-2.5 py-1 text-[11px] font-semibold text-white/70">Listening</span>
             </div>
             <div className="mt-5 rounded-xl border border-white/10 bg-white/5 p-4">
-              <p className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-white/50">
+              <p className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-white/65">
                 <PencilLine size={12} /> Your transcript · editable
               </p>
               <p className="mt-2 text-sm leading-relaxed text-white">
@@ -289,7 +289,7 @@ function VoiceSection() {
               </div>
             </div>
           </div>
-          <p className="mt-3 text-center text-xs text-white/40">Illustration of the answer loop</p>
+          <p className="mt-3 text-center text-xs text-white/65">Illustration of the answer loop</p>
         </Reveal>
       </div>
     </section>
@@ -398,7 +398,7 @@ function Footer() {
           </p>
         </div>
         <nav aria-label="Footer">
-          <p className="text-xs font-bold uppercase tracking-[0.18em] text-white/40">Worlds</p>
+          <p className="text-xs font-bold uppercase tracking-[0.18em] text-white/65">Worlds</p>
           <ul className="mt-3 space-y-2 text-sm">
             {SUBJECTS.map((s) => (
               <li key={s.id}>
@@ -423,7 +423,7 @@ function Footer() {
           </p>
         </div>
       </div>
-      <p className="mx-auto mt-10 max-w-7xl border-t border-white/10 pt-6 text-xs text-white/40">
+      <p className="mx-auto mt-10 max-w-7xl border-t border-white/10 pt-6 text-xs text-white/65">
         © {new Date().getFullYear()} {BRAND.name}. Built for keyboard and screen-reader use; content needs teacher review before classroom use.
       </p>
     </footer>

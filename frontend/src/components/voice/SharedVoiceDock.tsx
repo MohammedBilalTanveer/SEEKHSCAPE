@@ -162,7 +162,8 @@ export function SharedVoiceDock() {
               {mic.supported
                 ? "Talk to Chirag uses your browser's speech recognition, only after you press it; some browsers send audio to their own service. This site stores no audio."
                 : "This browser has no speech recognition. Type, or dictate with the Wispr Flow desktop app."}{" "}
-              Your words are sent to this site's server to answer you{config?.conversation?.openai === "configured" ? ", and general questions are passed to OpenAI" : ""}. Never share personal details.
+              Your words are sent to this site's server to answer you{config?.conversation?.openai === "configured" ? ", and general questions are passed to OpenAI" : ""}
+              {config?.tutor?.provider === "gemini" ? ", and Electricity Lab explanations to Google Gemini" : ""}. Never share personal details.
             </p>
           </div>
         )}
@@ -282,6 +283,11 @@ export function SharedVoiceDock() {
           {s.text && mic.state !== "listening" && s.inputMethod === "browser_speech" && (
             <button type="button" className="tool-btn h-11 w-11 shrink-0" onClick={() => (s.setText(""), talk())} aria-label="Try again: clear and listen again">
               <RotateCcw size={16} aria-hidden />
+            </button>
+          )}
+          {s.phase === "thinking" && (
+            <button type="button" className="btn-shell h-11 shrink-0" onClick={s.cancel}>
+              Cancel
             </button>
           )}
           <button type="button" className="btn-world h-11 shrink-0" onClick={submit} disabled={busy || !s.text.trim()} aria-label={busy ? "Chirag is thinking" : "Send to Chirag"}>

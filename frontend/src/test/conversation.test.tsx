@@ -8,6 +8,7 @@ const apiMock = vi.hoisted(() => ({ publicConfig: vi.fn(), voiceSession: vi.fn()
 vi.mock("../api/client", () => ({ api: apiMock, ApiError: class extends Error {} }));
 
 import type { ConversationResponse } from "../api/types";
+import { isAppPath } from "../components/voice/ConversationBridge";
 import { SharedVoiceDock } from "../components/voice/SharedVoiceDock";
 import { CATALOG, offlineDiscover } from "../features/conversation/catalog";
 import { registry } from "../features/conversation/worldActions";
@@ -138,5 +139,45 @@ describe("conversation pipeline", () => {
     await say("What is photosynthesis?");
     await waitFor(() => expect(screen.getAllByText(/Chloroplasts/).length).toBeGreaterThan(0));
     act(() => undefined);
+  });
+});
+
+describe("cancelling and leaving", () => {
+  it("cancel aborts the request, puts the words back and ignores a late answer", async () => {
+    let answer!: (r: ConversationResponse) => void;
+    apiMock.conversation.mockImplementationOnce(() => new Promise((r) => (answer = r)));
+    render(<><World /><SharedVoiceDock /></>);
+    await say("What is a drain?");
+    await userEvent.click(screen.getByRole("button", { name: "Cancel" }));
+    expect((apiMock.conversation.mock.calls[0][1] as AbortSignal).aborted).toBe(true);
+    expect(field().value).toBe("What is a drain?");
+    await act(async () => answer({ ...base, message: "Too late" }));
+    expect(useVoice.getState().turns.some((t) => t.text === "Too late")).toBe(false);
+  });
+
+  it("an answer about the old world never arrives in the new one", async () => {
+    let answer!: (r: ConversationResponse) => void;
+    apiMock.conversation.mockImplementationOnce(() => new Promise((r) => (answer = r)));
+    const { rerender } = render(<><World /><SharedVoiceDock /></>);
+    await say("Tell me more");
+    rerender(<SharedVoiceDock />);
+    await act(async () => answer({ ...base, message: "Old world", actions: [{ type: "OPEN_TOPIC", topic_id: "history.egypt.giza" }] }));
+    expect(useVoice.getState().turns.some((t) => t.text === "Old world")).toBe(false);
+  });
+});
+
+describe("addresses in replies", () => {
+  it("follows only catalogue places, never a route in the reply", () => {
+    const go = vi.fn();
+    registry.navigate = go;
+    execute({ type: "OPEN_TOPIC", topic_id: "history.atlantis", route: "/science" }, "x");
+    expect(go).not.toHaveBeenCalled();
+    execute({ type: "OPEN_TOPIC", topic_id: "history.egypt.giza", route: "//evil.example" }, "x");
+    expect(go.mock.calls[0][0]).toMatch(/^\/history\//);
+  });
+
+  it("recognises addresses outside the app", () => {
+    expect(["/science", "/history/india?site=sanchi"].every(isAppPath)).toBe(true);
+    expect(["//evil.example", "/\\evil.example", "https://evil.example", "javascript:alert(1)", ""].some(isAppPath)).toBe(false);
   });
 });

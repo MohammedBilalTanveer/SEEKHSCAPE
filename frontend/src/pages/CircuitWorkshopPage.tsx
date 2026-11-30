@@ -36,7 +36,7 @@ function Complete() {
           </blockquote>
         )}
         <p className="mt-2 text-sm">Explanation: <strong>{s.feedback ? UNDERSTANDING_TEXT[s.feedback.understanding] : "Not reviewed (tutor unavailable)"}</strong></p>
-        <p className="mt-1 text-xs text-slate-500">{s.saved ? "Verified and saved on the lab server." : "Saved on this device only (server save unavailable)."}</p>
+        <p className="mt-1 text-xs text-slate-600">{s.saved ? "Verified and saved on the lab server." : "Saved on this device only (server save unavailable)."}</p>
         <div className="mt-4 flex flex-wrap gap-2">
           {next && (
             <button className="btn-primary" onClick={() => s.start(next.id)} autoFocus>
@@ -158,10 +158,10 @@ function ControlsPanel() {
           <table className="mt-2 w-full text-left text-xs">
             <caption className="sr-only">Recorded readings</caption>
             <thead>
-              <tr className="text-slate-500"><th>Battery</th><th>V (meter)</th><th>I (meter)</th><th>V / I</th></tr>
+              <tr className="text-slate-600"><th>Battery</th><th>V (meter)</th><th>I (meter)</th><th>V / I</th></tr>
             </thead>
             <tbody>
-              {s.observations.readings.length === 0 && <tr><td colSpan={4} className="text-slate-400">No readings yet.</td></tr>}
+              {s.observations.readings.length === 0 && <tr><td colSpan={4} className="text-slate-600">No readings yet.</td></tr>}
               {s.observations.readings.map((r) => (
                 <tr key={`${r.volts}-${r.resistance}`}>
                   <td>{r.volts} V</td><td>{fmtV(r.meterV)}</td><td>{fmtA(r.meterI)}</td><td>{(r.meterV / r.meterI).toFixed(1)} ohm</td>
@@ -216,7 +216,7 @@ function ControlsPanel() {
           ))}
         </ul>
       </details>
-      <p className="text-[11px] text-slate-500">Simplified educational model (ideal wires, fixed-resistance bulbs, a 2 V LED). Not an engineering simulator.</p>
+      <p className="text-[11px] text-slate-600">Simplified educational model (ideal wires, fixed-resistance bulbs, a 2 V LED). Not an engineering simulator.</p>
     </section>
   );
 }

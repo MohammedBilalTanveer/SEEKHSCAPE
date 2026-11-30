@@ -444,7 +444,6 @@ export function FieldScene({ site, monsoon }: { site: FieldSite; monsoon: boolea
   }, [site, half, height]);
 
   const stand = (p: V3, lift: number): V3 => [p[0], p[1] - lift, p[2]];
-  const post = nature.node("MeasurePost");
   const props = useMemo(() => {
     const clone = (n: string, p: V3, yaw = 0) => {
       const o = nature.node(n)!.clone(true);
@@ -456,7 +455,7 @@ export function FieldScene({ site, monsoon }: { site: FieldSite; monsoon: boolea
     list.push(clone("Signpost", stand(site.sign, 2), Math.atan2(site.def.spawn.pos[0] - site.sign[0], site.def.spawn.pos[2] - site.sign[2])));
     if (site.gauges) for (const g of Object.values(site.gauges)) list.push(clone("RainGauge", stand(g.pos, 1.4)));
     return list;
-  }, [nature, site, post]);
+  }, [nature, site]);
 
   return (
     <>

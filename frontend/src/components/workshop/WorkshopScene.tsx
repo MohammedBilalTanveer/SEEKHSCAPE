@@ -40,7 +40,11 @@ function Bench() {
       if (end === "a" && forwardFromA) next.push(`${id}.b`);
       if (end === "b" && !forwardFromA) next.push(`${id}.a`);
     }
-    for (const n of next) if (!dist.has(n)) (dist.set(n, dist.get(t)! + 1), queue.push(n));
+    for (const n of next)
+      if (!dist.has(n)) {
+        dist.set(n, dist.get(t)! + 1);
+        queue.push(n);
+      }
   }
   const mood = s.result.shortCircuit || s.result.blownFuses.length ? "concerned" : s.verdict.success ? "happy" : s.pending ? "thinking" : "idle";
 
@@ -105,7 +109,8 @@ export function WorkshopScene() {
       camera={{ fov: 42, near: 0.05, far: 40, position: [0, 1.58, 1.38] }}
       gl={{ antialias: true, toneMapping: THREE.ACESFilmicToneMapping }}
       onPointerMissed={() => selectWire(null)}
-      aria-label="3D circuit workshop bench"
+      role="img"
+      aria-label="3D circuit workshop bench. Every action is also in the mission panel."
     >
       <color attach="background" args={["#e8edf2"]} />
       <fog attach="fog" args={["#e8edf2", 6, 14]} />

@@ -1,13 +1,15 @@
 """Typed application settings with safe defaults.
 
 Every value has a default so the app starts with no `.env` file and no secrets.
-Secrets (GEMINI_API_KEY, WISPR_ORG_API_KEY) are only ever read on the server.
+Secrets (OPENAI_API_KEY, GEMINI_API_KEY, WISPR_ORG_API_KEY) are only ever read on the server.
 """
 from functools import lru_cache
 from pathlib import Path
 
 from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+from app.core import limits
 
 DEFAULT_SHORTCUT_LABEL = "your configured Wispr Flow shortcut"
 ENV_FILE = Path(__file__).resolve().parents[2] / ".env"
@@ -39,6 +41,11 @@ class Settings(BaseSettings):
     openai_max_requests_per_minute: int = 20
     conversation_max_turns: int = 8
 
+    # Paid model calls per minute (OpenAI and Gemini together). Over budget, the built-in rules answer instead.
+    ai_max_requests_per_minute: int = 120
+    ai_max_requests_per_minute_per_client: int = 40
+    ai_max_concurrent_requests: int = 8
+
     wispr_desktop_mode_enabled: bool = True
     wispr_desktop_shortcut_label: str = DEFAULT_SHORTCUT_LABEL
 
@@ -56,6 +63,10 @@ class Settings(BaseSettings):
 
     voice_max_session_seconds: int = 90
     voice_token_rate_limit_per_10_minutes: int = 5
+
+    def take_ai_call(self, client: str) -> bool:
+        """Reserve one paid model call. True must be followed by limits.AI_BUDGET.release()."""
+        return limits.AI_BUDGET.take(client, self.ai_max_requests_per_minute_per_client, self.ai_max_requests_per_minute, self.ai_max_concurrent_requests)
 
     @property
     def shortcut_label(self) -> str:
