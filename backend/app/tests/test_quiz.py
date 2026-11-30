@@ -334,10 +334,12 @@ def test_too_large_bodies_are_refused(quiz):
 
 
 def test_a_quiz_never_completes_a_mission(quiz):
-    play(quiz, right, "history.india.sanchi", "MISSION_CHECK")
     with TestClient(main_app) as c:
-        r = c.get(f"/api/progress/{ME}")
-        assert r.status_code == 200 and r.json()["missions"] == []
+        before = c.get(f"/api/progress/{ME}")
+        play(quiz, right, "history.india.sanchi", "MISSION_CHECK")
+        after = c.get(f"/api/progress/{ME}")
+    assert before.status_code == 200 and after.json() == before.json()
+    assert not any(m["completed"] for m in after.json()["missions"] if m["mission_id"] == "sanchi_phases")
 
 
 def test_the_browser_bundle_contains_no_quiz_content():
