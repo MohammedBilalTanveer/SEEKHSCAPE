@@ -228,6 +228,11 @@ const isOpen = () => useQuiz.getState().phase !== "closed";
 
 /** What the conversation may do with the quiz (registered by QuizHost while it is mounted). */
 export const quizHandlers: QuizHandlers = {
+  close: () => {
+    if (!isOpen()) return false;
+    useQuiz.getState().close();
+    return true;
+  },
   context: () => {
     const s = useQuiz.getState();
     if ((s.phase !== "question" && s.phase !== "result") || !s.question) return null;

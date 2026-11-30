@@ -554,6 +554,7 @@ function run(a: ConversationAction, text: string): void {
       return chiragSays(lineOf(fn(a.value, a.params ?? {}), `${control?.label ?? "Done"}${a.value ? `: ${a.value}` : ""}.`));
     }
     case "CLOSE_PANEL": {
+      if (registry.quiz?.close?.()) return chiragSays("Closed the quiz.");
       if (registry.world.closePanel?.()) return chiragSays("Closed.");
       if (useVoice.getState().dockOpen) {
         useVoice.setState({ dockOpen: false });

@@ -1,4 +1,4 @@
-import { useSearchParams } from "react-router-dom";
+import { useLocation, useSearchParams } from "react-router-dom";
 import { flushSync } from "react-dom";
 import { useStore } from "zustand";
 import { Eye, Footprints, Layers, ScanEye } from "lucide-react";
@@ -169,12 +169,16 @@ export default function AncientEgyptPage() {
   const observed = useMemo(() => ({ view: gizaView, season }), [gizaView, season]);
   // Deep link from the conversation: ?place=interior | nile | evidence (giza by default).
   const [params] = useSearchParams();
+  const { key } = useLocation();
+  const firstKey = useRef(key);
   const placeParam = params.get("place");
   const m = useExplorerMission({ lessonId: "history-ancient-egypt", subjectId: "history", topicId: "ancient-egypt", worldId: "egypt", label, observed, initialMission: PLACE_MISSION[placeParam ?? ""] });
   useEffect(() => {
-    if (placeParam && PLACE_MISSION[placeParam]) m.setMission(PLACE_MISSION[placeParam]);
+    // Opened without a place: the saved mission stays on first load; a later request for this address means Giza.
+    const target = PLACE_MISSION[placeParam ?? (key !== firstKey.current ? "giza" : "")];
+    if (target) m.setMission(target);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [placeParam]);
+  }, [placeParam, key]);
   const place = placeOf(m.lm?.id);
   const placeNow = useRef(place);
   placeNow.current = place;

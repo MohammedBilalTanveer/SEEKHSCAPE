@@ -23,6 +23,8 @@ export interface QuizHandlers {
   context: () => import("../../api/types").QuizContext | null;
   start: (topicId: string) => void;
   answer: (optionId: string) => void;
+  /** Close the card. False when no quiz is open. */
+  close?: () => boolean;
   control: (c: "next" | "repeat" | "hint" | "explain" | "finish" | "again") => void;
 }
 

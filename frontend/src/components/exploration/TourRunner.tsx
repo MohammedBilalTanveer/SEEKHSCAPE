@@ -14,6 +14,7 @@ import { playerLive, touchInput, useExploration } from "../../features/explorati
 import type { WorldDef } from "../../features/exploration/types";
 import { isFieldTour, tourById, type GuidedTour } from "../../features/tours/tourCatalog";
 import { isTourActive, useTour } from "../../features/tours/tourStore";
+import { learnerBusy } from "../../features/voice/voiceMachine";
 import { chiragSays, useVoice } from "../../features/voice/voiceSession";
 
 type FactMap = Record<string, string>;
@@ -160,7 +161,7 @@ export function TourRunner({ def }: { def: WorldDef }) {
     let waited = 0;
     const id = setInterval(() => {
       const ex = useExploration.getState();
-      if (useVoice.getState().phase !== "idle" || ex.inspectingId || ex.closeUp || Math.hypot(touchInput.x, touchInput.y) > 0.1) return setAuto(false);
+      if (learnerBusy(useVoice.getState().phase) || ex.inspectingId || ex.closeUp || Math.hypot(touchInput.x, touchInput.y) > 0.1) return setAuto(false);
       if (window.speechSynthesis?.speaking || document.hidden) return;
       waited += 1;
       const s = useTour.getState();

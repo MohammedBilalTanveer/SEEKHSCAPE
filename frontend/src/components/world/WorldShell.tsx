@@ -7,7 +7,11 @@ import { Bot, ChevronDown, ChevronLeft, CloudOff, ListChecks } from "lucide-reac
 import { useEffect, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { pageTitle } from "../../config/brand";
+import { CATALOG } from "../../features/conversation/catalog";
+import { registry } from "../../features/conversation/worldActions";
 import { useExploration } from "../../features/exploration/explorationStore";
+import { useQuiz } from "../../features/quiz/quizStore";
+import { QuizButton } from "../quiz/QuizButton";
 import { isTourActive, useTour } from "../../features/tours/tourStore";
 import { useVoice } from "../../features/voice/voiceSession";
 
@@ -49,6 +53,13 @@ export function WorldShell({ world, title, kicker, backTo, missions, activeMissi
   const railOpen = useExploration((s) => s.panel) === "mission";
   const setRailOpen = (open: boolean) => useExploration.getState().openPanel(open ? "mission" : "none");
   const historyOpen = useVoice((s) => s.dockOpen);
+  const worldId = useExploration((s) => s.worldId);
+  const here = registry.world.conversationWorld ?? worldId;
+  const quizTopic = CATALOG.topics.find((t) => t.world_id === here && t.status === "available");
+  const quizOpen = useQuiz((s) => s.phase !== "closed");
+  useEffect(() => {
+    if (quizOpen) useExploration.getState().openPanel("none"); // one large panel at a time
+  }, [quizOpen]);
   const overlay = useExploration((s) => s.mode) !== "explore" && Boolean(hud);
   useEffect(() => {
     document.title = pageTitle(title);
@@ -127,6 +138,7 @@ export function WorldShell({ world, title, kicker, backTo, missions, activeMissi
                 {companion}
               </div>
               {rail}
+              {quizTopic && <QuizButton topicId={quizTopic.id} mode="MISSION_CHECK" label="Check what I learned" className="btn-shell self-start" />}
             </section>
           )}
         </div>

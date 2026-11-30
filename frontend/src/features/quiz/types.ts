@@ -20,7 +20,7 @@ export interface QuizStart {
   question: QuizQuestion;
 }
 
-/** POST /api/quiz/{quiz_id}/answer { question_id, option_id } */
+/** POST /api/quiz/{quiz_id}/answer { anonymous_client_id, question_id, option_id } */
 export interface QuizAnswer {
   correct: boolean;
   correct_option_id: string;
@@ -37,7 +37,7 @@ export interface QuizAnswer {
   summary: string | null;
 }
 
-/** POST /api/quiz/{quiz_id}/hint { question_id } -> { hint } */
+/** POST /api/quiz/{quiz_id}/hint { anonymous_client_id, question_id } -> { hint } */
 export interface QuizHint {
   hint: string;
 }
