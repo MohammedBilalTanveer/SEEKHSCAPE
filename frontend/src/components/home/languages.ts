@@ -19,11 +19,11 @@ export interface HomeLanguage {
   status: readonly [LanguageStatus, LanguageStatus, LanguageStatus, LanguageStatus, LanguageStatus, LanguageStatus];
 }
 
-const NEW = ["unverified", "unverified", "unverified", "unverified", "none", "unverified"] as const;
+const NEW = ["beta", "unverified", "beta", "beta", "none", "unverified"] as const;
 export const HOME_LANGUAGES: HomeLanguage[] = [
   { id: "en", label: "English", native: "English", lang: "en", short: "", status: ["tested", "unverified", "tested", "tested", "tested", "unverified"] },
   { id: "hi", label: "Hindi", native: "हिन्दी", lang: "hi", short: "beta", status: ["beta", "unverified", "beta", "beta", "none", "unverified"] },
-  { id: "hinglish", label: "Hinglish", native: "Hindi + English", lang: "en", short: "beta", status: ["beta", "unverified", "beta", "unverified", "none", "unverified"] },
+  { id: "hinglish", label: "Hinglish", native: "Hindi + English", lang: "en", short: "beta", status: ["beta", "unverified", "beta", "beta", "none", "unverified"] },
   { id: "kn", label: "Kannada", native: "ಕನ್ನಡ", lang: "kn", short: "beta, not checked", status: NEW },
   { id: "ta", label: "Tamil", native: "தமிழ்", lang: "ta", short: "beta, not checked", status: NEW },
   { id: "te", label: "Telugu", native: "తెలుగు", lang: "te", short: "beta, not checked", status: NEW },

@@ -21,10 +21,10 @@ export interface VoiceLanguageInfo {
 export const VOICE_LANGUAGES: readonly VoiceLanguageInfo[] = [
   { id: "en", name: "English", english: "English", locale: "en-IN", status: { input: "unverified", intent: "supported", reply: "supported", content: "supported", tts: "unverified" } },
   { id: "hi", name: "हिन्दी", english: "Hindi", locale: "hi-IN", status: { input: "unverified", intent: "beta", reply: "beta", content: "none", tts: "unverified" } },
-  { id: "hinglish", name: "Hinglish", english: "Hinglish", locale: "hi-IN", status: { input: "unverified", intent: "beta", reply: "unverified", content: "none", tts: "unverified" } },
-  { id: "kn", name: "ಕನ್ನಡ", english: "Kannada", locale: "kn-IN", status: { input: "unverified", intent: "unverified", reply: "unverified", content: "none", tts: "unverified" } },
-  { id: "ta", name: "தமிழ்", english: "Tamil", locale: "ta-IN", status: { input: "unverified", intent: "unverified", reply: "unverified", content: "none", tts: "unverified" } },
-  { id: "te", name: "తెలుగు", english: "Telugu", locale: "te-IN", status: { input: "unverified", intent: "unverified", reply: "unverified", content: "none", tts: "unverified" } },
+  { id: "hinglish", name: "Hinglish", english: "Hinglish", locale: "hi-IN", status: { input: "unverified", intent: "beta", reply: "beta", content: "none", tts: "unverified" } },
+  { id: "kn", name: "ಕನ್ನಡ", english: "Kannada", locale: "kn-IN", status: { input: "unverified", intent: "beta", reply: "beta", content: "none", tts: "unverified" } },
+  { id: "ta", name: "தமிழ்", english: "Tamil", locale: "ta-IN", status: { input: "unverified", intent: "beta", reply: "beta", content: "none", tts: "unverified" } },
+  { id: "te", name: "తెలుగు", english: "Telugu", locale: "te-IN", status: { input: "unverified", intent: "beta", reply: "beta", content: "none", tts: "unverified" } },
 ];
 
 export type VoiceLanguage = ReplyLanguage | "auto";

@@ -136,7 +136,7 @@ def test_language_request_is_understood_and_answered_in_that_language(text, lang
 
 
 @pytest.mark.parametrize("text,lang", [
-    pytest.param(t, lang, marks=[pytest.mark.xfail(reason="validate_action (frozen, lead is changing it) only lets en, hi and kn through", strict=False)] if lang in ("ta", "te", "hinglish") else [])
+    pytest.param(t, lang)
     for t, lang in SET_LANGUAGE])
 def test_language_request_sets_the_language(text, lang):
     assert [(a.type, a.language) for a in ask(text).actions] == [("SET_LANGUAGE", lang)]
